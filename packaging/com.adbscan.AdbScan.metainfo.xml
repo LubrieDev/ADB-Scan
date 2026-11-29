@@ -31,7 +31,7 @@
   <url type="bugtracker">https://github.com/LubrieDev/ADB-Scan/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
-    <release version="1.5.0" date="2026-11-26">
+    <release version="1.5.0" date="2026-11-29">
       <description>
         <ul>
           <li>With no device, the Overview shows the ways to connect (USB cable, Wi-Fi with a QR code, basic analysis) and your devices.</li>
@@ -39,6 +39,8 @@
           <li>New Devices page (also from the device menu): the ones connected now, choose which one is shown or disconnect it, and reconnect the others while a phone is connected.</li>
           <li>Saved data can be deleted where it could not: forget a device (its history, battery, reports, snapshots, nickname and addresses), delete scrcpy profiles and settings snapshots, forget the Terminal commands and clear the cache (Preferences → Privacy and data). Clear history now also deletes the security reports and settings snapshots.</li>
           <li>The interface says “device” instead of “phone”, so it reads right with a tablet too.</li>
+          <li>Fedora: an .rpm package (Fedora 40 or newer) that installs adb, fastboot and the USB rule, and “Update now” installs new versions with dnf.</li>
+          <li>The hints to install adb, fastboot, scrcpy or TShark show the command of your distribution (apt, dnf or pacman).</li>
         </ul>
       </description>
     </release>
