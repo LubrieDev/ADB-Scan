@@ -42,8 +42,8 @@ impl NoteKind {
     /// needed (the basic analysis works without it).
     pub fn text(self) -> &'static str {
         match self {
-            Self::UsbDetected => tr("An Android phone was detected over USB. The basic analysis is already available; USB debugging is optional."),
-            Self::WaitingAuthorization => tr("Waiting for you to authorise the connection from your Android device. Check the phone's screen."),
+            Self::UsbDetected => tr("An Android device was detected over USB. The basic analysis is already available; USB debugging is optional."),
+            Self::WaitingAuthorization => tr("Waiting for you to authorise the connection from your Android device. Check the device's screen."),
             Self::Connected => tr("Connection established over USB. Device ready to use."),
             Self::Disconnected => tr("The Android device disconnected."),
             Self::Error => tr("The connection with the device could not be established. Check the diagnosis for more information."),

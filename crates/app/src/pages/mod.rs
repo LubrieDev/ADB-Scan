@@ -15,6 +15,7 @@ pub mod debloat;
 pub mod default_apps;
 pub mod developer;
 pub mod device;
+pub mod devices;
 pub mod facts;
 pub mod files;
 pub mod flasher;

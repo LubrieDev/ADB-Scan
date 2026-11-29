@@ -44,7 +44,7 @@ impl StabilityPage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let intro = adw::PreferencesGroup::builder()
             .title(tr("Stability"))
-            .description(tr("Apps that closed unexpectedly or stopped responding, and failures of the system itself, from the records Android keeps for a few days. Nothing is changed on the phone."))
+            .description(tr("Apps that closed unexpectedly or stopped responding, and failures of the system itself, from the records Android keeps for a few days. Nothing is changed on the device."))
             .build();
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read again"));
         refresh.add_css_class("flat");
@@ -144,7 +144,7 @@ impl StabilityPage {
         let Some(s) = data.as_ref() else { return };
         let mut notes = vec![t!("Last start: {}", boot_reason_text(&s.last_boot_reason))];
         if !s.readable {
-            notes.push(tr("Android did not allow reading its records on this phone.").into());
+            notes.push(tr("Android did not allow reading its records on this device.").into());
         } else if let Some(since) = &s.since {
             notes.push(t!("Records since {}", since));
         }
@@ -219,7 +219,7 @@ impl StabilityPage {
         util::confirm(
             parent,
             tr("Save a bug report?"),
-            tr("Android gathers its full report in one to three minutes: logs, system state and the list of apps. It contains personal data (accounts, networks, app names): share it only with someone you trust, such as the phone's or an app's support."),
+            tr("Android gathers its full report in one to three minutes: logs, system state and the list of apps. It contains personal data (accounts, networks, app names): share it only with someone you trust, such as the device's or an app's support."),
             tr("Choose a folder"),
             false,
             move || {

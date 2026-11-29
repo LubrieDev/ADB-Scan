@@ -58,7 +58,7 @@ impl UsageView {
         let titles = util::vbox(2);
         titles.set_hexpand(true);
         titles.append(&util::label(tr("Usage since the last full charge"), &["section-title"]));
-        let summary = util::label(tr("Which apps use the most, what drains with the screen off and what keeps the phone awake."), &["dim"]);
+        let summary = util::label(tr("Which apps use the most, what drains with the screen off and what keeps the device awake."), &["dim"]);
         summary.set_wrap(true);
         titles.append(&summary);
         head.append(&titles);
@@ -98,7 +98,7 @@ impl UsageView {
         self.analyze.set_sensitive(false);
         self.spinner.set_visible(true);
         self.spinner.start();
-        self.summary.set_text(tr("Reading the phone's battery statistics… (a few seconds)"));
+        self.summary.set_text(tr("Reading the device's battery statistics… (a few seconds)"));
         let weak = self.me.clone();
         let serial2 = serial.clone();
         util::run_bg(
@@ -153,7 +153,7 @@ impl UsageView {
             *self.data.borrow_mut() = None;
             self.clear();
             self.analyze.set_child(Some(&adw::ButtonContent::builder().icon_name("adb-chart-line-symbolic").label(tr("Analyse usage")).build()));
-            self.summary.set_text(tr("Which apps use the most, what drains with the screen off and what keeps the phone awake."));
+            self.summary.set_text(tr("Which apps use the most, what drains with the screen off and what keeps the device awake."));
         }
     }
 
@@ -203,7 +203,7 @@ impl UsageView {
             let empty = adw::StatusPage::builder()
                 .icon_name("adb-battery-symbolic")
                 .title(tr("No usage recorded"))
-                .description(tr("Android has no data yet since the last full charge: analyse again after using the phone on battery."))
+                .description(tr("Android has no data yet since the last full charge: analyse again after using the device on battery."))
                 .build();
             empty.add_css_class("compact");
             self.body.append(&empty);
@@ -242,7 +242,7 @@ impl UsageView {
         off.sort_by(|a, b| b.screen_off_mah.total_cmp(&a.screen_off_mah));
         if !off.is_empty() {
             let g =
-                adw::PreferencesGroup::builder().title(tr("With the screen off")).description(tr("What drains while you are not using the phone: the apps worth restricting are usually here")).build();
+                adw::PreferencesGroup::builder().title(tr("With the screen off")).description(tr("What drains while you are not using the device: the apps worth restricting are usually here")).build();
             for a in off.into_iter().take(TOP_SCREEN_OFF) {
                 let row = adw::ActionRow::builder().title(esc(&ctx.shown(&app_name(a)))).subtitle(esc(&t!("{} with the screen off", mah(a.screen_off_mah)))).build();
                 row.add_prefix(&util::icon("adb-night-light-symbolic"));
@@ -253,7 +253,7 @@ impl UsageView {
 
         // -- wakelocks ------------------------------------------------------------
         if !u.wakelocks.is_empty() {
-            let g = adw::PreferencesGroup::builder().title(tr("What keeps the phone awake")).description(tr("Wakelocks: they stop the CPU from sleeping even with the screen off")).build();
+            let g = adw::PreferencesGroup::builder().title(tr("What keeps the device awake")).description(tr("Wakelocks: they stop the CPU from sleeping even with the screen off")).build();
             for w in u.grouped_wakelocks().iter().take(TOP_WAKELOCKS) {
                 let owner = w.uid.map(&owner_name).unwrap_or_default();
                 let row = adw::ActionRow::builder().title(esc(&ctx.shown(&owner))).subtitle(esc(&ctx.shown(&w.short_tag()))).build();
@@ -288,10 +288,10 @@ impl UsageView {
         // -- alarms that wake the phone ------------------------------------------------
         let waking: Vec<_> = u.alarms.iter().filter(|a| a.wakeups > 0).take(TOP_ALARMS).collect();
         if !waking.is_empty() {
-            let since = u.alarms_since.as_deref().map(|s| t!("since the phone started ({})", s)).unwrap_or_else(|| tr("since the phone started").into());
+            let since = u.alarms_since.as_deref().map(|s| t!("since the device started ({})", s)).unwrap_or_else(|| tr("since the device started").into());
             let g = adw::PreferencesGroup::builder()
-                .title(tr("Who wakes the phone"))
-                .description(t!("Alarms that took the phone out of sleep, {}. Many wakeups with the screen off drain the battery.", since))
+                .title(tr("Who wakes the device"))
+                .description(t!("Alarms that took the device out of sleep, {}. Many wakeups with the screen off drain the battery.", since))
                 .build();
             for a in waking {
                 let mut sub = vec![t!("{} alarms", a.alarms)];
@@ -326,7 +326,7 @@ impl UsageView {
         }
 
         let note = util::label(
-            tr("Android's estimate (BatteryUsageStats), only while the phone runs on battery. “ADB shell” includes ADB Scan's telemetry while it is connected."),
+            tr("Android's estimate (BatteryUsageStats), only while the device runs on battery. “ADB shell” includes ADB Scan's telemetry while it is connected."),
             &["dim", "caption"],
         );
         note.set_wrap(true);

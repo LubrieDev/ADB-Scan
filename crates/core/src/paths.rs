@@ -167,9 +167,67 @@ pub fn home_dir() -> Option<PathBuf> {
     dirs::home_dir()
 }
 
+/// What can be deleted from the cache without losing anything: app names
+/// read from the APKs, file previews, the Magisk download and the update
+/// download. They are fetched again when needed. (The interface icons, also
+/// in the cache, are in use and are left.)
+const CLEARABLE_CACHE: [&str; 4] = ["labels.json", "preview", "magisk", "update"];
+
+fn size_of(path: &std::path::Path) -> u64 {
+    match std::fs::symlink_metadata(path) {
+        Ok(m) if m.is_dir() => std::fs::read_dir(path).map(|it| it.flatten().map(|e| size_of(&e.path())).sum()).unwrap_or(0),
+        Ok(m) => m.len(),
+        Err(_) => 0,
+    }
+}
+
+/// Bytes [`clear_cache_in`] would free.
+pub fn clearable_cache_size_in(root: &std::path::Path) -> u64 {
+    CLEARABLE_CACHE.iter().map(|n| size_of(&root.join(n))).sum()
+}
+
+/// Deletes the clearable cache under `root`; returns the bytes freed.
+pub fn clear_cache_in(root: &std::path::Path) -> std::io::Result<u64> {
+    let mut freed = 0;
+    for n in CLEARABLE_CACHE {
+        let p = root.join(n);
+        let size = size_of(&p);
+        let r = if p.is_dir() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
+        match r {
+            Ok(()) => freed += size,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(freed)
+}
+
 pub fn ensure_dirs() -> std::io::Result<()> {
     for d in [config_dir(), data_dir(), state_dir(), cache_dir(), logcat_dir()] {
         std::fs::create_dir_all(d)?;
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clear_cache_keeps_the_icons() {
+        let root = std::env::temp_dir().join(format!("adbscan-cache-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("preview")).unwrap();
+        std::fs::create_dir_all(root.join("icons")).unwrap();
+        std::fs::write(root.join("labels.json"), b"{}").unwrap();
+        std::fs::write(root.join("preview/a.png"), b"12345").unwrap();
+        std::fs::write(root.join("icons/x.svg"), b"<svg/>").unwrap();
+        assert_eq!(clearable_cache_size_in(&root), 7);
+        assert_eq!(clear_cache_in(&root).unwrap(), 7);
+        assert!(!root.join("preview").exists() && !root.join("labels.json").exists());
+        assert!(root.join("icons/x.svg").exists());
+        assert_eq!(clear_cache_in(&root).unwrap(), 0);
+        std::fs::remove_file(root.join("icons/x.svg")).unwrap();
+        std::fs::remove_dir(root.join("icons")).unwrap();
+        std::fs::remove_dir(root).unwrap();
+    }
 }

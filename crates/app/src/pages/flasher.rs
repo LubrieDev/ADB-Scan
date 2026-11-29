@@ -53,7 +53,7 @@ impl FlasherPage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let content = util::vbox(18);
 
-        let banner = adw::Banner::builder().title(tr("Flashing the wrong partitions can brick the phone. Use only images for your exact model.")).revealed(true).build();
+        let banner = adw::Banner::builder().title(tr("Flashing the wrong partitions can brick the device. Use only images for your exact model.")).revealed(true).build();
         content.append(&banner);
 
         // Status
@@ -172,7 +172,7 @@ impl FlasherPage {
 
         // Sideload
         let side = adw::PreferencesGroup::builder().title(tr("Sideload (recovery)")).description(tr("Sends an OTA update or a recovery ZIP with adb sideload")).build();
-        let sideload_row = adw::ActionRow::builder().title(tr("Send ZIP…")).subtitle(tr("The phone must be in “Apply update from ADB”")).activatable(true).build();
+        let sideload_row = adw::ActionRow::builder().title(tr("Send ZIP…")).subtitle(tr("The device must be in “Apply update from ADB”")).activatable(true).build();
         sideload_row.add_suffix(&util::icon("adb-send-to-symbolic"));
         side.add(&sideload_row);
         content.append(&side);
@@ -191,7 +191,7 @@ impl FlasherPage {
         content.append(&boot);
 
         // Dangerous
-        let danger = adw::PreferencesGroup::builder().title(tr("Danger zone")).description(tr("They erase all data on the phone. You are asked to type the serial number.")).build();
+        let danger = adw::PreferencesGroup::builder().title(tr("Danger zone")).description(tr("They erase all data on the device. You are asked to type the serial number.")).build();
         let wipe = adw::ActionRow::builder().title(tr("Erase user data")).subtitle(tr("fastboot -w (factory reset)")).activatable(true).build();
         let unlock = adw::ActionRow::builder().title(tr("Unlock the bootloader")).subtitle(tr("fastboot flashing unlock · erases everything and disables verified boot")).activatable(true).build();
         let lock = adw::ActionRow::builder().title(tr("Lock the bootloader")).subtitle(tr("fastboot flashing lock · erases everything; only with factory firmware")).activatable(true).build();
@@ -355,10 +355,10 @@ impl FlasherPage {
         match (&dev, self.ctx.fastboot()) {
             (_, None) => {
                 self.state_row.set_title(tr("fastboot is not installed"));
-                self.state_row.set_subtitle(if cfg!(windows) {
-                    tr("Reinstall ADB Scan: fastboot.exe comes in its platform-tools folder. Or set its path in Preferences")
+                self.state_row.set_subtitle(&if cfg!(windows) {
+                    tr("Reinstall ADB Scan: fastboot.exe comes in its platform-tools folder. Or set its path in Preferences").to_string()
                 } else {
-                    tr("Install it with “sudo apt install fastboot” or set its path in Preferences")
+                    t!("Install it with “{}” or set its path in Preferences", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Fastboot]))
                 });
             }
             (Some(d), _) if in_fb => {
@@ -378,7 +378,7 @@ impl FlasherPage {
             }
             _ => {
                 self.state_row.set_title(tr("No device in fastboot"));
-                self.state_row.set_subtitle(tr("Hold Volume − and Power with the phone off, or reboot into the bootloader from here"));
+                self.state_row.set_subtitle(tr("Hold Volume − and Power with the device off, or reboot into the bootloader from here"));
             }
         }
         if !in_fb {
@@ -394,7 +394,7 @@ impl FlasherPage {
         let part = self.part_entry.text().trim().to_string();
         let image_ok = self.image.borrow().as_ref().is_some_and(|p| p.is_file());
         let missing = if self.fb_device().is_none() {
-            Some(tr("Connect the phone in fastboot mode"))
+            Some(tr("Connect the device in fastboot mode"))
         } else if part.is_empty() || fastboot::validate_partition(&part).is_err() {
             Some(tr("Type a valid partition"))
         } else if !image_ok {
@@ -416,20 +416,20 @@ impl FlasherPage {
         };
         let product = self.info.borrow().as_ref().map(|i| i.product().to_string()).unwrap_or_default();
         if product.is_empty() {
-            return (None, tr("⚠ Could not read the model (“getvar product”): check by hand that the image is for this phone.").into());
+            return (None, tr("⚠ Could not read the model (“getvar product”): check by hand that the image is for this device.").into());
         }
         if !required.is_empty() && !fastboot::product_matches(&product, required) {
-            return (Some(false), t!("✖ The ROM is for {} and the phone is a {}.", required.join(" / "), product));
+            return (Some(false), t!("✖ The ROM is for {} and the device is a {}.", required.join(" / "), product));
         }
         let known = self.ctx.settings.borrow().device_ids.get(&serial).cloned().unwrap_or_default();
         if known.is_empty() {
             let rom = if required.is_empty() { String::new() } else { tr(" It matches what the ROM requires.").into() };
-            return (None, t!("Model in fastboot: {}. ADB Scan has not seen this phone in Android yet, so it cannot compare it.{}", product, rom));
+            return (None, t!("Model in fastboot: {}. ADB Scan has not seen this device in Android yet, so it cannot compare it.{}", product, rom));
         }
         if fastboot::product_matches(&product, &known) {
             (Some(true), t!("✔ Model checked: {} (the same one ADB saw: {}).", product, known.join(", ")))
         } else {
-            (Some(false), t!("✖ The phone in fastboot claims to be a {}, but ADB saw {} with this serial number.", product, known.join(", ")))
+            (Some(false), t!("✖ The device in fastboot claims to be a {}, but ADB saw {} with this serial number.", product, known.join(", ")))
         }
     }
 
@@ -437,7 +437,7 @@ impl FlasherPage {
     fn flash_warnings(&self, partitions: &[&str], slot: Option<Slot>) -> String {
         let mut out = Vec::new();
         if partitions.iter().any(|p| fastboot::base_partition(p).starts_with("vbmeta")) {
-            out.push(tr("⚠ vbmeta controls verified boot. A wrong image, or “--disable-verity/verification” with a locked bootloader, leaves the phone unable to boot.").to_string());
+            out.push(tr("⚠ vbmeta controls verified boot. A wrong image, or “--disable-verity/verification” with a locked bootloader, leaves the device unable to boot.").to_string());
         }
         let active = self.info.borrow().as_ref().and_then(|i| i.current_slot());
         match (slot, active.as_deref()) {
@@ -522,7 +522,7 @@ impl FlasherPage {
             Err(e) => self.part_hint.set_text(&e.to_string()),
             Ok(()) => {
                 let mut text = match fastboot::required_confirmation(&p) {
-                    Confirm::Critical => tr("⚠ Critical boot or modem partition: a mistake can brick the phone.").to_string(),
+                    Confirm::Critical => tr("⚠ Critical boot or modem partition: a mistake can brick the device.").to_string(),
                     Confirm::Destructive => tr("⚠ Erases user data.").to_string(),
                     Confirm::None => tr("Valid partition.").to_string(),
                 };
@@ -616,14 +616,14 @@ impl FlasherPage {
         };
         let (matches, identity) = self.identity_check(&[]);
         if matches == Some(false) {
-            util::show_error(&self.root, tr("The model does not match"), &t!("{}\n\nNothing will be flashed: an image for another model can brick the phone.", identity));
+            util::show_error(&self.root, tr("The model does not match"), &t!("{}\n\nNothing will be flashed: an image for another model can brick the device.", identity));
             self.log(&t!("✖ Flashing cancelled: {}", identity));
             return;
         }
         let image_desc =
             format!("{} ({})", image.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), format::human_bytes(std::fs::metadata(&image).ok().map(|m| m.len() as f64)));
         let danger = match needed {
-            Confirm::Critical => tr("⚠ CRITICAL boot or modem partition: a mistake can brick the phone.\n\n"),
+            Confirm::Critical => tr("⚠ CRITICAL boot or modem partition: a mistake can brick the device.\n\n"),
             Confirm::Destructive => tr("⚠ This partition contains your data: it will be erased.\n\n"),
             Confirm::None => "",
         };
@@ -837,7 +837,7 @@ impl FlasherPage {
     fn sideload(&self, zip: PathBuf) {
         let Some(adb) = self.ctx.adb() else { return };
         let Some(dev) = self.ctx.selected_device().filter(|d| d.state == DeviceState::Sideload) else {
-            self.ctx.toast(tr("The phone is not in sideload mode"));
+            self.ctx.toast(tr("The device is not in sideload mode"));
             return;
         };
         let serial = dev.serial;
@@ -912,7 +912,7 @@ impl FlasherPage {
             let code = entry.text().trim().to_string();
             let body = t!(
                 "{}\n\nType the serial number ({}) to confirm.",
-                tr("ALL DATA WILL BE ERASED. The phone will show a warning on every boot, some apps (banking, payments) may stop working and the warranty may be affected."),
+                tr("ALL DATA WILL BE ERASED. The device will show a warning on every boot, some apps (banking, payments) may stop working and the warranty may be affected."),
                 serial
             );
             let masked = t.masked(&body);
@@ -928,7 +928,7 @@ impl FlasherPage {
                         let Some(t) = w3.upgrade() else { return };
                         t.ctx.audit("oem_unlock", None, r.is_ok(), None);
                         t.log(&match r {
-                            Ok(r) => t!("{}\n✔ Command sent. Follow the instructions on the phone's screen.", r.combined()),
+                            Ok(r) => t!("{}\n✔ Command sent. Follow the instructions on the device's screen.", r.combined()),
                             Err(e) => format!("✖ {e}"),
                         });
                     },
@@ -943,14 +943,14 @@ impl FlasherPage {
             return;
         };
         let (title, body) = match what {
-            "wipe" => (tr("Erase all data?"), tr("Apps, photos, accounts and settings will be deleted from the phone. This cannot be undone.")),
+            "wipe" => (tr("Erase all data?"), tr("Apps, photos, accounts and settings will be deleted from the device. This cannot be undone.")),
             "unlock" => (
                 tr("Unlock the bootloader?"),
-                tr("ALL DATA WILL BE ERASED. The phone will show a warning on every boot, some apps (banking, payments) may stop working and the warranty may be affected. On many models you must first turn on “OEM unlocking” in Developer options and confirm with the phone's buttons."),
+                tr("ALL DATA WILL BE ERASED. The device will show a warning on every boot, some apps (banking, payments) may stop working and the warranty may be affected. On many models you must first turn on “OEM unlocking” in Developer options and confirm with the device's buttons."),
             ),
             _ => (
                 tr("Lock the bootloader?"),
-                tr("ALL DATA WILL BE ERASED. Lock only with the original factory firmware: locking with a modified system can stop the phone from booting."),
+                tr("ALL DATA WILL BE ERASED. Lock only with the original factory firmware: locking with a modified system can stop the device from booting."),
             ),
         };
         let w = self.me.clone();
@@ -972,7 +972,7 @@ impl FlasherPage {
                     let Some(t) = w2.upgrade() else { return };
                     t.ctx.audit(what, None, r.is_ok(), None);
                     t.log(&match r {
-                        Ok(r) => t!("{}\n✔ Command sent. Follow the instructions on the phone's screen.", r.combined()),
+                        Ok(r) => t!("{}\n✔ Command sent. Follow the instructions on the device's screen.", r.combined()),
                         Err(e) => format!("✖ {e}"),
                     });
                 },

@@ -108,7 +108,7 @@ impl Session {
         let empty = adw::StatusPage::builder()
             .icon_name("adb-smartphone-symbolic")
             .title(tr("Connect a device"))
-            .description(tr("The `adb shell` session will open by itself as soon as the phone is authorised."))
+            .description(tr("The `adb shell` session will open by itself as soon as the device is authorised."))
             .build();
         empty.add_css_class("compact");
         let stack = gtk::Stack::builder().transition_type(gtk::StackTransitionType::Crossfade).transition_duration(160).build();
@@ -199,7 +199,7 @@ impl TerminalPage {
         top.set_margin_bottom(8);
         let modes = util::hbox(0);
         modes.add_css_class("linked");
-        let switch_phone = gtk::ToggleButton::with_label(tr("Phone · adb shell"));
+        let switch_phone = gtk::ToggleButton::with_label(tr("Device · adb shell"));
         let switch_pc = gtk::ToggleButton::with_label(tr("PC · adb and fastboot"));
         switch_pc.set_group(Some(&switch_phone));
         switch_phone.set_active(true);
@@ -508,7 +508,7 @@ impl TerminalPage {
         s.pid.set(None);
         let disconnected = kind == Kind::Phone && self.ctx.ready_serial().as_deref() != s.serial.borrow().as_deref();
         let msg = if disconnected {
-            tr("Session closed: the phone disconnected. It will reopen when it comes back.").to_string()
+            tr("Session closed: the device disconnected. It will reopen when it comes back.").to_string()
         } else if status == 0 {
             tr("The session ended").to_string()
         } else {
@@ -543,7 +543,7 @@ impl TerminalPage {
         self.select(kind);
         let s = self.session();
         if !s.running() {
-            self.ctx.toast(if kind == Kind::Phone { tr("Connect and authorise the phone to use adb shell") } else { tr("The session is not active") });
+            self.ctx.toast(if kind == Kind::Phone { tr("Connect and authorise the device to use adb shell") } else { tr("The session is not active") });
             return;
         }
         // Ctrl+U clears whatever was half-typed before the command.

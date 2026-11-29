@@ -21,7 +21,7 @@ const TOOLS: [Tool; 3] = [Tool::Adb, Tool::Fastboot, Tool::Scrcpy];
 
 fn purpose(t: Tool) -> &'static str {
     match t {
-        Tool::Adb => tr("Essential: connection with the phone"),
+        Tool::Adb => tr("Essential: connection with the device"),
         Tool::Fastboot => tr("For flashing and bootloader mode"),
         Tool::Scrcpy => tr("For mirroring and controlling the screen"),
     }

@@ -231,7 +231,7 @@ impl DataPage {
         let public_btn =
             choice("adb-globe-symbolic", "public", tr("Public information"), tr("Model, system and hardware. Useful to ask for help on a forum or from technical support."), tr("Can be shared"), "ok");
         let private_btn =
-            choice("adb-system-lock-screen-symbolic", "private", tr("Private information"), tr("IMEI, SIM, accounts, MAC addresses and public IP. They identify the phone and you."), tr("Only for you"), "warn");
+            choice("adb-system-lock-screen-symbolic", "private", tr("Private information"), tr("IMEI, SIM, accounts, MAC addresses and public IP. They identify the device and you."), tr("Only for you"), "warn");
         private_btn.set_group(Some(&public_btn));
         public_btn.set_active(true);
         choices.append(&public_btn);
@@ -304,7 +304,7 @@ impl DataPage {
             r
         };
         let phone_group = adw::PreferencesGroup::builder().title(tr("Phone")).build();
-        let imei1 = secret("IMEI 1", tr("Identifies the phone on the mobile network; it can be used to block it if stolen"));
+        let imei1 = secret("IMEI 1", tr("Identifies the device on the mobile network; it can be used to block it if stolen"));
         let imei2 = secret("IMEI 2", "");
         let serial = secret(tr("Serial number"), "");
         let android_id = secret("Android ID", tr("Different for each signing app and user since Android 8"));
@@ -324,7 +324,7 @@ impl DataPage {
         private_view.append(&sim_group);
 
         let net_group = adw::PreferencesGroup::builder().title(tr("Network")).build();
-        let public_ip = secret(tr("Public IP"), &t!("Queried from {} by the phone, only when you press", identity::PUBLIC_IP_SERVICE.trim_start_matches("https://")));
+        let public_ip = secret(tr("Public IP"), &t!("Queried from {} by the device, only when you press", identity::PUBLIC_IP_SERVICE.trim_start_matches("https://")));
         let public_ip_btn = gtk::Button::with_label(tr("Query"));
         public_ip_btn.add_css_class("pill");
         public_ip_btn.set_valign(gtk::Align::Center);
@@ -339,7 +339,7 @@ impl DataPage {
         }
         private_view.append(&net_group);
 
-        let accounts_group = adw::PreferencesGroup::builder().title(tr("Accounts on the phone")).build();
+        let accounts_group = adw::PreferencesGroup::builder().title(tr("Accounts on the device")).build();
         private_view.append(&accounts_group);
         private_view.append(&crate::pages::personal_copy::group(ctx));
         let before_reset = crate::pages::personal_copy::BeforeReset::new(ctx);
@@ -506,7 +506,7 @@ impl DataPage {
         let Some(adb) = self.ctx.adb() else { return };
         self.loading.set(true);
         self.refresh.set_sensitive(false);
-        self.status.set_text(tr("Reading from the phone…"));
+        self.status.set_text(tr("Reading from the device…"));
         let generation = self.generation.get();
         let weak = self.me.clone();
         let serial2 = serial.clone();

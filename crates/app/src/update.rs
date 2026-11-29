@@ -1,7 +1,7 @@
 //! “Update now”: downloads the new version with its progress, checks it and
 //! installs it (see `adbscan_core::updater`). On Linux apt installs the
-//! `.deb` after `pkexec` asks for the password, and ADB Scan offers to
-//! restart; on Windows the installer runs silently, after ADB Scan closes,
+//! `.deb`, or dnf the `.rpm`, after `pkexec` asks for the password, and ADB
+//! Scan offers to restart; on Windows the installer runs silently, after ADB Scan closes,
 //! and opens it again.
 
 use adbscan_core::format::human_bytes;
@@ -121,7 +121,7 @@ fn open_page(url: &str) {
 }
 
 #[cfg(unix)]
-fn install(ctx: &Rc<Ctx>, dialog: &adw::AlertDialog, bar: &gtk::ProgressBar, deb: PathBuf, version: String) {
+fn install(ctx: &Rc<Ctx>, dialog: &adw::AlertDialog, bar: &gtk::ProgressBar, package: PathBuf, version: String) {
     dialog.set_body(tr("Installing… Type your password in the window that opens."));
     bar.pulse();
     dialog.set_response_enabled("cancel", false);
@@ -135,7 +135,7 @@ fn install(ctx: &Rc<Ctx>, dialog: &adw::AlertDialog, bar: &gtk::ProgressBar, deb
         })
     };
     crate::util::run_bg(
-        move || updater::install_deb(&deb).map_err(|e| e.to_string()),
+        move || updater::install_package(&package).map_err(|e| e.to_string()),
         move |r| {
             pulse.remove();
             ctx.audit("app_update", Some(&version), r.is_ok(), r.as_ref().err().map(String::as_str));

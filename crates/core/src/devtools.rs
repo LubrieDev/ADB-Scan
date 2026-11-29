@@ -36,7 +36,7 @@ impl Switch {
             Switch::ShowTouches => tr("A circle where you touch: useful when recording the screen."),
             Switch::PointerLocation => tr("Coordinates and trail of every touch at the top of the screen."),
             Switch::LayoutBounds => tr("Outlines every view and its margins. Apps already open update when they redraw."),
-            Switch::StayAwake => tr("The screen never turns off while the phone is charging."),
+            Switch::StayAwake => tr("The screen never turns off while the device is charging."),
         }
     }
 

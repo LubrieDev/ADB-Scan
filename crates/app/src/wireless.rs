@@ -139,7 +139,7 @@ impl Ui {
     fn root_page(self: &Rc<Self>) -> adw::NavigationPage {
         let c = util::vbox(18);
         c.append(&text(
-            tr("Choose how you want ADB Scan to recognise your phone. The modes are independent: the basic analysis works without turning anything on, and debugging (USB or wireless) is a voluntary upgrade."),
+            tr("Choose how you want ADB Scan to recognise your device. The modes are independent: the basic analysis works without turning anything on, and debugging (USB or wireless) is a voluntary upgrade."),
             &["dim"],
         ));
         let g = adw::PreferencesGroup::builder().title(tr("Without debugging")).build();
@@ -152,7 +152,7 @@ impl Ui {
         basic.connect_activated(self.push("basic"));
         g.add(&basic);
         c.append(&g);
-        let g = adw::PreferencesGroup::builder().title(tr("Advanced analysis (voluntary)")).description(tr("Requires turning on developer options and authorising this computer on the phone.")).build();
+        let g = adw::PreferencesGroup::builder().title(tr("Advanced analysis (voluntary)")).description(tr("Requires turning on developer options and authorising this computer on the device.")).build();
         let usb = nav_row(tr("USB debugging"), tr("With a cable. Performance, detailed battery, apps, files, screen, security…"), "adb-usb-symbolic");
         usb.connect_activated(self.push("usb"));
         g.add(&usb);
@@ -170,14 +170,14 @@ impl Ui {
         if !adbscan_core::usb::HOST_USB {
             c.append(&text(tr("Not available on Windows"), &["heading"]));
             c.append(&text(
-                tr("The basic analysis reads the phone straight from the USB bus, without debugging, and that only works on Linux. On Windows, turn on USB debugging or wireless debugging to see the phone in the other sections."),
+                tr("The basic analysis reads the device straight from the USB bus, without debugging, and that only works on Linux. On Windows, turn on USB debugging or wireless debugging to see the device in the other sections."),
                 &["dim"],
             ));
             return page(tr("Basic analysis"), "basic", &c);
         }
-        c.append(&text(tr("Nothing needs to be turned on on the phone. ADB Scan does not use ADB in this mode."), &[]));
+        c.append(&text(tr("Nothing needs to be turned on on the device. ADB Scan does not use ADB in this mode."), &[]));
         c.append(&text(
-            tr("• With the cable, in any mode with data: manufacturer, model, serial number, speed, USB mode and whether it was connected before.\n• With “File transfer” and the screen unlocked: confirmation that it is Android, battery and free space (descriptive data only, no files).\n• In “Charging only” mode many phones share no data at all.\n• There is no basic analysis over Wi-Fi: without wireless debugging the phone does not announce itself on the network."),
+            tr("• With the cable, in any mode with data: manufacturer, model, serial number, speed, USB mode and whether it was connected before.\n• With “File transfer” and the screen unlocked: confirmation that it is Android, battery and free space (descriptive data only, no files).\n• In “Charging only” mode many devices share no data at all.\n• There is no basic analysis over Wi-Fi: without wireless debugging the device does not announce itself on the network."),
             &["dim"],
         ));
         c.append(&text(tr("Performance, apps, files, screen or security need debugging (advanced analysis)."), &["dim"]));
@@ -196,27 +196,31 @@ impl Ui {
     fn usb_state(&self) -> (&'static str, String, String) {
         let ctx = &self.ctx;
         if ctx.adb().is_none() {
-            let how = if cfg!(windows) { tr("Reinstall ADB Scan: adb.exe comes in its platform-tools folder") } else { tr("Install it (apt install adb) or download it from Preferences → Tools") };
-            return ("adb-circle-x-symbolic", tr("ADB not found").into(), how.into());
+            let how = if cfg!(windows) {
+                tr("Reinstall ADB Scan: adb.exe comes in its platform-tools folder").to_string()
+            } else {
+                t!("Install it ({}) or download it from Preferences → Tools", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Adb]))
+            };
+            return ("adb-circle-x-symbolic", tr("ADB not found").into(), how);
         }
         let devices = ctx.devices();
         let usb_dev = devices.iter().find(|d| d.is_usb() && !d.is_wireless());
         match usb_dev.map(|d| (d, d.state)) {
             Some((d, DeviceState::Device)) => ("adb-emblem-ok-symbolic", tr("Connected and authorised").into(), ctx.device_label(d)),
-            Some((_, DeviceState::Unauthorized | DeviceState::Authorizing)) => ("adb-key-round-symbolic", tr("Authorisation needed").into(), tr("Unlock the phone and accept “Allow USB debugging?”").into()),
+            Some((_, DeviceState::Unauthorized | DeviceState::Authorizing)) => ("adb-key-round-symbolic", tr("Authorisation needed").into(), tr("Unlock the device and accept “Allow USB debugging?”").into()),
             Some((_, DeviceState::NoPermissions)) => {
-                let how = if cfg!(windows) { tr("Install the phone's USB driver (Google USB Driver or the manufacturer's)") } else { tr("Install ADB Scan's udev rules") };
+                let how = if cfg!(windows) { tr("Install the device's USB driver (Google USB Driver or the manufacturer's)") } else { tr("Install ADB Scan's udev rules") };
                 ("adb-triangle-alert-symbolic", tr("No USB permissions").into(), how.into())
             }
             Some((d, _)) => ("adb-info-symbolic", d.state_label(), String::new()),
             None => {
                 let usb = ctx.usb_devices();
                 if usb.iter().any(|u| u.has_adb_interface()) {
-                    ("adb-key-round-symbolic", tr("Debugging on").into(), tr("Accept the authorisation prompt on the phone").into())
+                    ("adb-key-round-symbolic", tr("Debugging on").into(), tr("Accept the authorisation prompt on the device").into())
                 } else if let Some(u) = usb.iter().find(|u| u.mode == UsbMode::Other) {
-                    ("adb-info-symbolic", tr("Phone without debugging").into(), t!("{} · the basic analysis already works", ctx.shown(&u.display_name())))
+                    ("adb-info-symbolic", tr("Device without debugging").into(), t!("{} · the basic analysis already works", ctx.shown(&u.display_name())))
                 } else {
-                    ("adb-smartphone-symbolic", tr("No phone over USB").into(), tr("Plug in the cable").into())
+                    ("adb-smartphone-symbolic", tr("No device over USB").into(), tr("Plug in the cable").into())
                 }
             }
         }
@@ -231,7 +235,7 @@ impl Ui {
         list.append(&row);
         c.append(&list);
         c.append(&text(
-            tr("1. On the phone, open Settings → About phone and tap “Build number” 7 times.\n2. In Settings → System → Developer options, turn on “USB debugging”.\n3. Plug in the cable and accept “Allow USB debugging?”. Tick “Always allow from this computer” if you do not want to be asked again."),
+            tr("1. On the device, open Settings → About device and tap “Build number” 7 times.\n2. In Settings → System → Developer options, turn on “USB debugging”.\n3. Plug in the cable and accept “Allow USB debugging?”. Tick “Always allow from this computer” if you do not want to be asked again."),
             &[],
         ));
         c.append(&text(
@@ -282,7 +286,7 @@ impl Ui {
     fn wireless_page(self: &Rc<Self>) -> adw::NavigationPage {
         let c = util::vbox(18);
         c.append(&text(
-            tr("Phone and computer on the same Wi-Fi network, Android 11 or later. On the phone: Developer options → “Wireless debugging”. Pairing is done only once; after that, connecting is enough."),
+            tr("Device and computer on the same Wi-Fi network, Android 11 or later. On the device: Developer options → “Wireless debugging”. Pairing is done only once; after that, connecting is enough."),
             &["dim"],
         ));
         let g = adw::PreferencesGroup::builder().title(tr("Pair")).build();
@@ -295,7 +299,7 @@ impl Ui {
         c.append(&g);
 
         // Connect (already paired or with “adb tcpip”).
-        let connect = adw::PreferencesGroup::builder().title(tr("Connect to an already paired phone")).description(tr("IP address and port shown by “Wireless debugging” (or those of “adb tcpip”).")).build();
+        let connect = adw::PreferencesGroup::builder().title(tr("Connect to an already paired device")).description(tr("IP address and port shown by “Wireless debugging” (or those of “adb tcpip”).")).build();
         let addr = self.ip_row(tr("Address (IP:port)"));
         addr.set_show_apply_button(true);
         if let Some(last) = self.ctx.settings.borrow().wireless_history.first() {
@@ -358,13 +362,13 @@ impl Ui {
                         }
                         if services.is_empty() {
                             let hint = if cfg!(windows) {
-                                tr("Turn on “Wireless debugging” on the phone. On Windows the phone is found with adb's mDNS: if the firewall asks, allow adb on private networks")
+                                tr("Turn on “Wireless debugging” on the device. On Windows the device is found with adb's mDNS: if the firewall asks, allow adb on private networks")
                             } else if adbscan_core::exec::which("avahi-browse").is_none() {
                                 tr("Turn on “Wireless debugging”. Without avahi-utils, it is only visible if your adb has mDNS")
                             } else {
-                                tr("Turn on “Wireless debugging” on the phone")
+                                tr("Turn on “Wireless debugging” on the device")
                             };
-                            list.append(&adw::ActionRow::builder().title(tr("No phone was found")).subtitle(hint).build());
+                            list.append(&adw::ActionRow::builder().title(tr("No device was found")).subtitle(hint).build());
                         }
                         for s in services {
                             let pairing = s.kind == ServiceKind::Pairing;
@@ -467,7 +471,7 @@ impl Ui {
     fn qr_page(self: &Rc<Self>) -> adw::NavigationPage {
         let c = util::vbox(14);
         c.append(&text(
-            tr("1. On the phone: Developer options → “Wireless debugging” → “Pair device with QR code”.\n2. Scan this code. ADB Scan pairs and connects by itself."),
+            tr("1. On the device: Developer options → “Wireless debugging” → “Pair device with QR code”.\n2. Scan this code. ADB Scan pairs and connects by itself."),
             &[],
         ));
         let matrix: Rc<RefCell<Option<QrMatrix>>> = Rc::new(RefCell::new(None));
@@ -511,7 +515,7 @@ impl Ui {
         again.set_halign(gtk::Align::Center);
         c.append(&again);
         c.append(&text(
-            tr("The code only works for this pairing and expires after 3 minutes or when leaving this screen. ADB Scan listens for the phone's mDNS announcement on your network; it does not scan the network. If it does not work (some networks block mDNS), use manual pairing."),
+            tr("The code only works for this pairing and expires after 3 minutes or when leaving this screen. ADB Scan listens for the device's mDNS announcement on your network; it does not scan the network. If it does not work (some networks block mDNS), use manual pairing."),
             &["dim", "caption"],
         ));
         if cfg!(windows) {
@@ -537,7 +541,7 @@ impl Ui {
                     status.set_text(tr("ADB is not available: install it to pair."));
                     return;
                 }
-                status.set_text(tr("Waiting for the phone to scan the code…"));
+                status.set_text(tr("Waiting for the device to scan the code…"));
                 spinner.start();
                 let deadline = std::time::Instant::now() + QR_TTL;
                 me.qr_poll(creds, my, deadline, status.clone(), spinner.clone());
@@ -615,7 +619,7 @@ impl Ui {
     fn manual_page(self: &Rc<Self>) -> adw::NavigationPage {
         let c = util::vbox(14);
         c.append(&text(
-            tr("On the phone: Developer options → “Wireless debugging” → “Pair device with pairing code”. The IP address with the pairing port and a 6-digit code appear."),
+            tr("On the device: Developer options → “Wireless debugging” → “Pair device with pairing code”. The IP address with the pairing port and a 6-digit code appear."),
             &[],
         ));
         let g = adw::PreferencesGroup::builder().title(tr("Pairing")).build();

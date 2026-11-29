@@ -74,7 +74,7 @@ impl Fact {
     fn from_probe<T>(label: &str, p: &Probe<T>, source: &'static str, f: impl FnOnce(&T) -> String) -> Self {
         match p {
             Probe::Ok(v) => Self::ok(label, f(v), source),
-            Probe::Missing => Self::missing(label, tr("The phone does not publish it"), source),
+            Probe::Missing => Self::missing(label, tr("The device does not publish it"), source),
             other => Self::missing(label, other.status_text().unwrap_or_default(), source),
         }
     }
@@ -102,9 +102,9 @@ pub enum AndroidEvidence {
 impl AndroidEvidence {
     pub fn label(self) -> &'static str {
         match self {
-            Self::MtpExtension => tr("Android (confirmed by the phone itself over MTP)"),
+            Self::MtpExtension => tr("Android (confirmed by the device itself over MTP)"),
             Self::DebugInterface => tr("Android (Android debugging interface present)"),
-            Self::Vendor => tr("Probably Android (Android phone manufacturer)"),
+            Self::Vendor => tr("Probably Android (Android device manufacturer)"),
             Self::Unconfirmed => tr("Unconfirmed"),
         }
     }
@@ -148,10 +148,10 @@ pub fn evidence(usb: &UsbDevice, mtp: &MtpState) -> AndroidEvidence {
     AndroidEvidence::Unconfirmed
 }
 
-const SRC_USB: &str = "USB descriptor published by the phone (sysfs)";
-const SRC_IFACES: &str = "The phone's USB interfaces (sysfs)";
-const SRC_MTP: &str = "MTP: information the phone shares in “File transfer” mode";
-const SRC_GVFS: &str = "GVfs (the file manager has the phone mounted)";
+const SRC_USB: &str = "USB descriptor published by the device (sysfs)";
+const SRC_IFACES: &str = "The device's USB interfaces (sysfs)";
+const SRC_MTP: &str = "MTP: information the device shares in “File transfer” mode";
+const SRC_GVFS: &str = "GVfs (the file manager has the device mounted)";
 const SRC_HISTORY: &str = "ADB Scan's local history (previous connections; not live data)";
 
 fn bytes(v: u64) -> String {
@@ -171,16 +171,16 @@ fn identity(i: &Inputs) -> Group {
     } else if !vendor_table.is_empty() {
         Fact::ok(tr("Manufacturer"), vendor_table, tr("USB vendor identifier (VID)"))
     } else {
-        Fact::missing(tr("Manufacturer"), tr("The phone does not publish it over USB"), SRC_USB)
+        Fact::missing(tr("Manufacturer"), tr("The device does not publish it over USB"), SRC_USB)
     };
     let facts = vec![
         Fact::ok(tr("System"), evidence(u, i.mtp).label(), tr("USB interfaces and, if available, MTP")),
         manufacturer,
-        Fact::text(tr("Product"), &u.product, SRC_USB, tr("The phone does not publish it over USB")),
-        Fact::text(tr("Serial number"), &u.serial, SRC_USB, tr("The phone does not publish it over USB")).private(),
+        Fact::text(tr("Product"), &u.product, SRC_USB, tr("The device does not publish it over USB")),
+        Fact::text(tr("Serial number"), &u.serial, SRC_USB, tr("The device does not publish it over USB")).private(),
         Fact::ok(tr("USB identifier"), format!("{}:{}", u.vendor_id, u.product_id), SRC_USB),
     ];
-    Group { title: tr("Identification"), description: tr("What the phone says about itself when plugged in, in any USB mode with data."), facts }
+    Group { title: tr("Identification"), description: tr("What the device says about itself when plugged in, in any USB mode with data."), facts }
 }
 
 fn connection(i: &Inputs) -> Group {
@@ -196,11 +196,11 @@ fn connection(i: &Inputs) -> Group {
     let debug = if funcs.contains(&UsbFunction::Adb) {
         match i.adb_state {
             Some(DeviceState::Device) => tr("On and authorised on this computer"),
-            Some(DeviceState::Unauthorized) | Some(DeviceState::Authorizing) => tr("On, waiting for authorisation on the phone"),
-            _ => tr("On in the phone"),
+            Some(DeviceState::Unauthorized) | Some(DeviceState::Authorizing) => tr("On, waiting for authorisation on the device"),
+            _ => tr("On in the device"),
         }
     } else if u.mode == UsbMode::Fastboot {
-        tr("Not applicable: the phone is in fastboot")
+        tr("Not applicable: the device is in fastboot")
     } else {
         tr("Off (it is optional)")
     };
@@ -213,14 +213,14 @@ fn connection(i: &Inputs) -> Group {
         Some(false) => facts.push(Fact::missing(tr("USB access"), tr("No permission: install ADB Scan's udev rules"), tr("Permissions of /dev/bus/usb"))),
         None => {}
     }
-    Group { title: tr("USB connection"), description: tr("How it is connected and which USB mode the phone chose."), facts }
+    Group { title: tr("USB connection"), description: tr("How it is connected and which USB mode the device chose."), facts }
 }
 
 fn transfer(i: &Inputs) -> Group {
     const TITLE: &str = "File transfer (MTP)";
-    const DESC: &str = "With “File transfer” chosen on the phone and the screen unlocked. Only descriptive data is read: no files.";
+    const DESC: &str = "With “File transfer” chosen on the device and the screen unlocked. Only descriptive data is read: no files.";
     let mut facts = Vec::new();
-    let need = tr("Needs “File transfer” on the phone");
+    let need = tr("Needs “File transfer” on the device");
     match i.mtp {
         MtpState::Pending => {
             for label in [tr("Status"), tr("Battery"), tr("Storage")] {
@@ -230,7 +230,7 @@ fn transfer(i: &Inputs) -> Group {
         MtpState::Read(Ok(r)) => {
             let proto = if r.function == UsbFunction::Ptp { tr("PTP (photo transfer)") } else { "MTP" };
             facts.push(Fact::ok(tr("Status"), t!("Read over {}", proto), SRC_MTP));
-            facts.push(Fact::text(tr("Manufacturer (according to the phone)"), &r.info.manufacturer, SRC_MTP, tr("Does not publish it")));
+            facts.push(Fact::text(tr("Manufacturer (according to the device)"), &r.info.manufacturer, SRC_MTP, tr("Does not publish it")));
             facts.push(Fact::text(tr("Model"), &r.info.model, SRC_MTP, tr("Does not publish it")));
             facts.push(Fact::from_probe(tr("Device name"), &r.friendly_name, SRC_MTP, |n| n.clone()).private());
             facts.push(Fact::text(tr("Declared version"), &r.info.device_version, SRC_MTP, trc("fem", "Does not publish it")));
@@ -240,7 +240,7 @@ fn transfer(i: &Inputs) -> Group {
             facts.push(Fact::from_probe(tr("Battery"), &r.battery, SRC_MTP, |b| format!("{b} %")));
             match &r.storages {
                 Probe::Ok(list) if list.is_empty() => {
-                    facts.push(Fact::missing(tr("Storage"), tr("The phone does not share it: unlock it and press Refresh"), SRC_MTP));
+                    facts.push(Fact::missing(tr("Storage"), tr("The device does not share it: unlock it and press Refresh"), SRC_MTP));
                 }
                 Probe::Ok(list) => {
                     for s in list {
@@ -262,7 +262,7 @@ fn transfer(i: &Inputs) -> Group {
             facts.push(Fact::missing(tr("Status"), e.message(), SRC_MTP));
             let reason = match e {
                 MtpError::NotOffered => need.to_string(),
-                MtpError::Busy => tr("Not available while the file manager has the phone mounted. If you unmount it (without unplugging the cable), press Refresh").to_string(),
+                MtpError::Busy => tr("Not available while the file manager has the device mounted. If you unmount it (without unplugging the cable), press Refresh").to_string(),
                 other => other.message(),
             };
             facts.push(Fact::missing(tr("Battery"), reason.clone(), SRC_MTP));
@@ -295,7 +295,7 @@ fn recognition(i: &Inputs) -> Group {
                 facts.push(Fact::ok(tr("Recorded name"), k.model.clone(), SRC_HISTORY));
             }
         }
-        None if i.usb.serial.is_empty() => facts.push(Fact::missing(tr("Seen before"), tr("Cannot tell: the phone does not publish a serial number"), SRC_HISTORY)),
+        None if i.usb.serial.is_empty() => facts.push(Fact::missing(tr("Seen before"), tr("Cannot tell: the device does not publish a serial number"), SRC_HISTORY)),
         None => facts.push(Fact::ok(tr("Seen before"), tr("Not on record (the history only records connections with authorised debugging)"), SRC_HISTORY)),
     }
     if let Some(n) = i.nickname.filter(|n| !n.trim().is_empty()) {
@@ -335,7 +335,7 @@ pub fn without_usb() -> Group {
         facts: vec![
             Fact::missing(
                 tr("Over the network (Wi-Fi)"),
-                tr("Only with wireless debugging (advanced analysis). Without it, the phone does not announce itself on the network in an identifiable way and ADB Scan does not scan the network"),
+                tr("Only with wireless debugging (advanced analysis). Without it, the device does not announce itself on the network in an identifiable way and ADB Scan does not scan the network"),
                 tr("Wireless debugging mDNS"),
             ),
             Fact::missing(tr("No connection at all"), tr("There is no live data. History keeps what was recorded in previous connections"), "—"),
@@ -447,7 +447,7 @@ mod tests {
         let mtp = MtpState::Read(Ok(r));
         let g = report(&inputs(&usb, &mtp));
         assert_eq!(find(&g, "Storage").status, Status::Unavailable);
-        assert_eq!(find(&g, "Battery").value, "The phone does not publish it");
+        assert_eq!(find(&g, "Battery").value, "The device does not publish it");
     }
 
     #[test]
@@ -456,7 +456,7 @@ mod tests {
         let usb = phone(vec![mtp_iface(), adb_iface], UsbMode::Adb);
         let mtp = MtpState::Pending;
         let g = report(&Inputs { adb_state: Some(DeviceState::Unauthorized), ..inputs(&usb, &mtp) });
-        assert_eq!(find(&g, "USB debugging").value, "On, waiting for authorisation on the phone");
+        assert_eq!(find(&g, "USB debugging").value, "On, waiting for authorisation on the device");
         assert_eq!(find(&g, "USB mode").value, "File transfer (MTP)");
         assert_eq!(find(&g, "Battery").status, Status::Pending);
     }

@@ -39,9 +39,9 @@ impl AutomationsPage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let content = util::vbox(18);
         let list = adw::PreferencesGroup::builder()
-            .title(tr("When a phone connects"))
+            .title(tr("When a device connects"))
             .description(t!(
-                "ADB Scan runs these actions by itself when the phone connects (by cable or Wi-Fi) or when it starts with the phone connected, while it is open or in the tray. Each one runs at most once every {} minutes per phone, and every run is recorded in History.",
+                "ADB Scan runs these actions by itself when the device connects (by cable or Wi-Fi) or when it starts with the device connected, while it is open or in the tray. Each one runs at most once every {} minutes per device, and every run is recorded in History.",
                 adbscan_core::automation::COOLDOWN_SECS as u32 / 60
             ))
             .build();
@@ -50,7 +50,7 @@ impl AutomationsPage {
         let add_group = adw::PreferencesGroup::builder().title(tr("New automation")).build();
         let labels: Vec<&str> = AutoAction::ALL.iter().map(|a| a.label()).collect();
         let action = adw::ComboRow::builder().title(tr("Action")).model(&gtk::StringList::new(&labels)).build();
-        let phone = adw::ComboRow::builder().title(tr("Phone")).build();
+        let phone = adw::ComboRow::builder().title(tr("Device")).build();
         add_group.add(&action);
         add_group.add(&phone);
         let add = gtk::Button::with_label(tr("Add"));
@@ -77,9 +77,9 @@ impl AutomationsPage {
     }
 
     fn fill_phone_choice(&self) {
-        let mut items = vec![tr("Any phone").to_string()];
+        let mut items = vec![tr("Any device").to_string()];
         if let Some((_, model)) = this_phone(&self.ctx) {
-            items.push(t!("Only this phone ({})", model));
+            items.push(t!("Only this device ({})", model));
         }
         let refs: Vec<&str> = items.iter().map(String::as_str).collect();
         let selected = self.phone.selected().min(refs.len() as u32 - 1);
@@ -99,7 +99,7 @@ impl AutomationsPage {
             rows.push(r);
         }
         for a in list {
-            let who = if a.device.is_empty() { tr("Any phone").to_string() } else { t!("Only {}", self.ctx.shown_device_name(&a.device_name)) };
+            let who = if a.device.is_empty() { tr("Any device").to_string() } else { t!("Only {}", self.ctx.shown_device_name(&a.device_name)) };
             let row = adw::ActionRow::builder().title(a.action.label()).subtitle(glib::markup_escape_text(&who)).build();
             let sw = gtk::Switch::builder().active(a.enabled).valign(gtk::Align::Center).tooltip_text(tr("Enabled")).build();
             row.add_prefix(&sw);
@@ -148,7 +148,7 @@ impl AutomationsPage {
             s.automations.push(Automation { id, enabled: true, action, device, device_name });
         }
         self.ctx.save_settings();
-        self.ctx.toast(tr("Automation added: it runs the next time the phone connects"));
+        self.ctx.toast(tr("Automation added: it runs the next time the device connects"));
         self.render();
     }
 }

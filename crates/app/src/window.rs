@@ -43,6 +43,7 @@ pub fn page_defs() -> Vec<PageDef> {
     // The first nine have the Alt+1…9 shortcuts.
     vec![
         PageDef { id: "dashboard", title: tr("Overview"), icon: "adb-layout-dashboard-symbolic", section: tr("STATUS"), need: Need::Any, build: pages::dashboard::build },
+        PageDef { id: "devices", title: tr("Devices"), icon: "adb-tablet-smartphone-symbolic", section: tr("STATUS"), need: Need::Any, build: pages::devices::build },
         PageDef { id: "device", title: tr("Device"), icon: "adb-smartphone-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::device::build },
         PageDef { id: "performance", title: tr("Performance"), icon: "adb-activity-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::performance::build },
         PageDef { id: "battery", title: tr("Battery"), icon: "adb-battery-medium-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::battery::build },
@@ -58,9 +59,9 @@ pub fn page_defs() -> Vec<PageDef> {
         PageDef { id: "storage", title: tr("Storage"), icon: "adb-hard-drive-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::storage::build },
         // Without ADB: always available.
         PageDef { id: "basic", title: tr("Basic analysis"), icon: "adb-search-symbolic", section: tr("DATA"), need: Need::Any, build: pages::basic::build },
-        PageDef { id: "data", title: tr("Phone data"), icon: "adb-smartphone-lock-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::data::build },
+        PageDef { id: "data", title: tr("Device data"), icon: "adb-smartphone-lock-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::data::build },
         PageDef { id: "security", title: tr("Security"), icon: "adb-shield-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::security::build },
-        PageDef { id: "changes", title: tr("Phone changes"), icon: "adb-document-open-recent-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::changes::build },
+        PageDef { id: "changes", title: tr("Device changes"), icon: "adb-document-open-recent-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::changes::build },
         PageDef { id: "usage", title: tr("Usage"), icon: "adb-chart-line-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::usage::build },
         PageDef { id: "stability", title: tr("Stability"), icon: "adb-heart-pulse-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::stability::build },
         PageDef { id: "history", title: tr("History"), icon: "adb-history-symbolic", section: tr("DATA"), need: Need::Any, build: pages::history::build },
@@ -182,7 +183,7 @@ impl MainWindow {
 
         let device_name = util::label(tr("No device"), &["title"]);
         device_name.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        let device_sub = util::label(tr("Connect a phone over USB"), &["dim", "caption"]);
+        let device_sub = util::label(tr("Connect a device over USB"), &["dim", "caption"]);
         device_sub.set_ellipsize(gtk::pango::EllipsizeMode::End);
         let pill = StatusPill::new();
         let card = util::vbox(6);
@@ -285,7 +286,12 @@ impl MainWindow {
         wifi_btn.set_hexpand(true);
         let refresh_btn = util::icon_button("adb-refresh-cw-symbolic", tr("Refresh"));
         refresh_btn.set_action_name(Some("win.refresh-devices"));
+        // The Devices page: also the ones seen before (reconnect).
+        let all_btn = util::icon_button("adb-tablet-smartphone-symbolic", tr("All your devices"));
+        all_btn.set_action_name(Some("win.go"));
+        all_btn.set_action_target_value(Some(&"devices".to_variant()));
         pop_actions.append(&wifi_btn);
+        pop_actions.append(&all_btn);
         pop_actions.append(&refresh_btn);
         pop_box.append(&pop_actions);
         let popover = gtk::Popover::builder().child(&pop_box).build();
@@ -294,6 +300,8 @@ impl MainWindow {
         {
             let p = popover.clone();
             wifi_btn.connect_clicked(move |_| p.popdown());
+            let p = popover.clone();
+            all_btn.connect_clicked(move |_| p.popdown());
         }
         let device_menu = gtk::MenuButton::builder().icon_name("adb-smartphone-symbolic").tooltip_text(tr("Choose device")).popover(&popover).build();
 
@@ -573,19 +581,19 @@ impl MainWindow {
     fn empty_message(&self) -> (String, String, &'static str) {
         if self.ctx.adb().is_none() {
             let how = if cfg!(windows) {
-                tr("adb.exe should be in the platform-tools folder next to adb-scan.exe: reinstall ADB Scan, or set the path in Preferences → Tools.")
+                tr("adb.exe should be in the platform-tools folder next to adb-scan.exe: reinstall ADB Scan, or set the path in Preferences → Tools.").to_string()
             } else {
-                tr("Install the Android tools (sudo apt install adb) or set the path in Preferences → Tools.")
+                t!("Install the Android tools ({}) or set the path in Preferences → Tools.", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Adb]))
             };
-            return (tr("ADB was not found").into(), how.into(), "adb-triangle-alert-symbolic");
+            return (tr("ADB was not found").into(), how, "adb-triangle-alert-symbolic");
         }
         match self.ctx.selected_device().map(|d| d.state) {
             Some(DeviceState::Unauthorized) => {
-                (tr("Waiting for authorisation").into(), tr("Unlock the phone and accept “Allow USB debugging?”. Tick “Always allow from this computer”.").into(), "adb-key-round-symbolic")
+                (tr("Waiting for authorisation").into(), tr("Unlock the device and accept “Allow USB debugging?”. Tick “Always allow from this computer”.").into(), "adb-key-round-symbolic")
             }
             Some(DeviceState::NoPermissions) => {
                 let how = if cfg!(windows) {
-                    tr("Windows does not let adb open the phone: install its USB driver (Google USB Driver or the manufacturer's).")
+                    tr("Windows does not let adb open the device: install its USB driver (Google USB Driver or the manufacturer's).")
                 } else {
                     tr("The system does not allow access to the device. Install the package's udev rules or add your user to the plugdev group.")
                 };
@@ -601,21 +609,21 @@ impl MainWindow {
                 (tr("The device is in recovery").into(), tr("You can send a ZIP from the Flasher (sideload) or reboot into the system.").into(), "adb-system-reboot-symbolic")
             }
             _ if self.ctx.usb_devices().iter().any(|u| u.has_adb_interface()) => {
-                (tr("Phone detected over USB").into(), tr("USB debugging is on: accept the “Allow USB debugging?” prompt on the phone.").into(), "adb-key-round-symbolic")
+                (tr("Device detected over USB").into(), tr("USB debugging is on: accept the “Allow USB debugging?” prompt on the device.").into(), "adb-key-round-symbolic")
             }
             _ if !self.ctx.usb_devices().is_empty() => (
                 tr("Advanced analysis section").into(),
-                tr("This section uses ADB and needs USB debugging, which is optional. The basic analysis already shows what your phone shares without it.").into(),
+                tr("This section uses ADB and needs USB debugging, which is optional. The basic analysis already shows what your device shares without it.").into(),
                 "adb-smartphone-symbolic",
             ),
             _ if !adbscan_core::usb::HOST_USB => (
                 tr("Connect a device").into(),
-                tr("This section uses ADB: connect a phone with USB debugging turned on or over Wi-Fi with wireless debugging. If Windows does not see the phone, install its USB driver.").into(),
+                tr("This section uses ADB: connect a device with USB debugging turned on or over Wi-Fi with wireless debugging. If Windows does not see the device, install its USB driver.").into(),
                 "adb-smartphone-symbolic",
             ),
             _ => (
                 tr("Connect a device").into(),
-                tr("This section uses ADB: connect a phone with USB debugging turned on (optional) or over Wi-Fi with wireless debugging. Without debugging you get the basic analysis.").into(),
+                tr("This section uses ADB: connect a device with USB debugging turned on (optional) or over Wi-Fi with wireless debugging. Without debugging you get the basic analysis.").into(),
                 "adb-smartphone-symbolic",
             ),
         }
@@ -710,8 +718,8 @@ impl MainWindow {
             }
             None => {
                 let usb = self.ctx.usb_devices();
-                self.device_name.set_text(if usb.is_empty() { tr("No device") } else { tr("Phone over USB") });
-                self.device_sub.set_text(&usb.first().map(|u| self.ctx.shown(&u.display_name())).unwrap_or_else(|| tr("Connect a phone over USB").into()));
+                self.device_name.set_text(if usb.is_empty() { tr("No device") } else { tr("Device over USB") });
+                self.device_sub.set_text(&usb.first().map(|u| self.ctx.shown(&u.display_name())).unwrap_or_else(|| tr("Connect a device over USB").into()));
                 // With debugging on, authorisation is missing; without it, the
                 // basic analysis already works: it is not an error.
                 let (text, kind) = if usb.is_empty() {

@@ -59,7 +59,7 @@ impl ChangesPage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let content = util::vbox(18);
         let intro = adw::PreferencesGroup::builder()
-            .title(tr("What changed on the phone"))
+            .title(tr("What changed on the device"))
             .description(tr("Apps installed, updated and removed, and restarts, from what Android itself keeps. Android keeps no dated history of its settings: the Settings tab compares snapshots kept by ADB Scan. What ADB Scan changed is in History → Operations."))
             .build();
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read again"));
@@ -67,7 +67,7 @@ impl ChangesPage {
         refresh.set_valign(gtk::Align::Center);
         intro.set_header_suffix(Some(&refresh));
         let system = gtk::CheckButton::with_label(tr("Include preinstalled apps"));
-        system.set_tooltip_text(Some(tr("Updates of the apps that came with the phone (Google, the manufacturer…).")));
+        system.set_tooltip_text(Some(tr("Updates of the apps that came with the device (Google, the manufacturer…).")));
         let status = util::label("", &["dim", "caption"]);
         status.set_wrap(true);
         status.set_xalign(0.0);
@@ -140,7 +140,7 @@ impl ChangesPage {
         if self.busy.replace(true) {
             return;
         }
-        self.status.set_text(tr("Reading what changed on the phone (about 15 seconds)…"));
+        self.status.set_text(tr("Reading what changed on the device (about 15 seconds)…"));
         *self.read_for.borrow_mut() = Some(serial.clone());
         let w = self.me.clone();
         util::run_bg(
@@ -196,7 +196,7 @@ impl ChangesPage {
         };
         match data.removals_since {
             Some(since) => status.push_str(&format!(" {}", t!("Uninstalled apps are known since {}.", format::date(Some(since as f64))))),
-            None => status.push_str(&format!(" {}", tr("This phone does not say which apps were uninstalled."))),
+            None => status.push_str(&format!(" {}", tr("This device does not say which apps were uninstalled."))),
         }
         self.status.set_text(&status);
         let labels = crate::pages::apps::cached_labels();

@@ -235,7 +235,7 @@ pub fn inspection_groups(ctx: &Rc<Ctx>, a: &AppInspection) -> Vec<adw::Preferenc
 
     // -- Status according to Android
     // ------------------------------------------------
-    let g = adw::PreferencesGroup::builder().title(tr("Status according to Android")).description(t!("Read at {}. Read-only: it changes nothing on the phone.", format::clock(a.read_at))).build();
+    let g = adw::PreferencesGroup::builder().title(tr("Status according to Android")).description(t!("Read at {}. Read-only: it changes nothing on the device.", format::clock(a.read_at))).build();
     g.add(&probe_row(ctx, tr("Processes"), &a.processes, "dumpsys activity lru", |procs| {
         if procs.is_empty() {
             return tr("Not running").into();
@@ -339,7 +339,7 @@ pub fn inspection_groups(ctx: &Rc<Ctx>, a: &AppInspection) -> Vec<adw::Preferenc
     let g = adw::PreferencesGroup::builder()
         .title(tr("Components"))
         .description(
-            tr("Read from the manifest of the installed APK. “Open”: exported and without a permission, any app on the phone can invoke it (normal for the main screen and share menus)."),
+            tr("Read from the manifest of the installed APK. “Open”: exported and without a permission, any app on the device can invoke it (normal for the main screen and share menus)."),
         )
         .build();
     match &a.manifest {

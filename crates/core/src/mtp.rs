@@ -170,10 +170,10 @@ pub enum MtpError {
 impl MtpError {
     pub fn message(&self) -> String {
         match self {
-            Self::NotOffered => tr("The phone does not share files over USB: choose “File transfer” in its USB notification").into(),
+            Self::NotOffered => tr("The device does not share files over USB: choose “File transfer” in its USB notification").into(),
             Self::NoPermission => tr("No access to the USB device: install ADB Scan's udev rules").into(),
-            Self::Busy => tr("The file manager has it open (Linux Mint mounts the phone when it is connected)").into(),
-            Self::Timeout => tr("The phone did not respond: unlock it and press Refresh").into(),
+            Self::Busy => tr("The file manager has it open (Linux Mint mounts the device when it is connected)").into(),
+            Self::Timeout => tr("The device did not respond: unlock it and press Refresh").into(),
             Self::Gone => tr("It disconnected during the read").into(),
             Self::Protocol(e) => t!("Invalid MTP response ({})", e),
             Self::Unsupported => tr("Not available on Windows").into(),

@@ -46,6 +46,9 @@ impl SettingsDiff {
         bar.append(&util::label(tr("Compare with"), &[]));
         bar.append(&compare);
         bar.append(&save_btn);
+        let delete_btn = util::icon_button("adb-edit-delete-symbolic", tr("Delete this device's snapshots"));
+        delete_btn.add_css_class("flat");
+        bar.append(&delete_btn);
         let status = util::label("", &["dim", "caption"]);
         status.set_wrap(true);
         let head = util::vbox(10);
@@ -88,6 +91,12 @@ impl SettingsDiff {
         save_btn.connect_clicked(move |_| {
             if let Some(t) = w.upgrade() {
                 t.load(true);
+            }
+        });
+        let w = this.me.clone();
+        delete_btn.connect_clicked(move |b| {
+            if let Some(t) = w.upgrade() {
+                t.delete_all(b);
             }
         });
         let w = this.me.clone();
@@ -181,7 +190,7 @@ impl SettingsDiff {
             if c.restorable() {
                 item.action = i.to_string();
             } else {
-                item.tooltip = tr("Not restored here: it could cut the connection or undo the phone's setup").into();
+                item.tooltip = tr("Not restored here: it could cut the connection or undo the device's setup").into();
             }
             items.push(item);
         }
@@ -200,7 +209,7 @@ impl SettingsDiff {
         util::confirm(
             button,
             &t!("Put back “{}”?", change.key),
-            &t!("{} → {}\n\nThe phone takes the value it had in the snapshot. Some settings only take effect after a restart.", self.ctx.shown(change.after.as_deref().unwrap_or("—")), before),
+            &t!("{} → {}\n\nThe device takes the value it had in the snapshot. Some settings only take effect after a restart.", self.ctx.shown(change.after.as_deref().unwrap_or("—")), before),
             tr("Put back"),
             false,
             move || {
@@ -212,6 +221,34 @@ impl SettingsDiff {
                         t.load(false);
                     }
                 });
+            },
+        );
+    }
+
+    /// Deletes the phone's saved snapshots, after confirming.
+    fn delete_all(&self, button: &gtk::Button) {
+        let Some(serial) = self.read_for.borrow().clone().or_else(|| self.ctx.ready_serial()) else {
+            return;
+        };
+        let w = self.me.clone();
+        util::confirm(
+            button,
+            tr("Delete the snapshots?"),
+            tr("The snapshots of this device's settings saved on this computer are deleted. The device does not change. The next time you open this tab a new first snapshot is saved."),
+            tr("Delete"),
+            true,
+            move || {
+                let Some(t) = w.upgrade() else { return };
+                match snap::delete(&serial) {
+                    Ok(()) => {
+                        t.snapshots.borrow_mut().clear();
+                        t.changes.borrow_mut().clear();
+                        t.fill_snapshots();
+                        t.list.set_items(Vec::new());
+                        t.status.set_text(tr("Snapshots deleted."));
+                    }
+                    Err(e) => t.ctx.toast(&t!("Could not delete them: {}", e)),
+                }
             },
         );
     }

@@ -141,7 +141,12 @@ pub struct Ctx {
     session_log: RefCell<VecDeque<SessionSample>>,
     /// Last GPU/FPS reading (time, GPU %, FPS).
     gpu_fps: Cell<(f64, Option<f64>, Option<f64>)>,
+    /// The model of each serial as the device says it (`ro.product.model`:
+    /// “NX809J”, “SM-X218U”), cleaner than what `adb devices` reports.
     market_names: RefCell<HashMap<String, String>>,
+    /// Its commercial name, when it differs from the model (“REDMAGIC 11S
+    /// Pro”): from `ro.product.marketname` or the USB product name.
+    commercial_names: RefCell<HashMap<String, String>>,
     monitor_problem: RefCell<Option<String>>,
     fastboot_polling: Cell<bool>,
     /// Battery capacity according to `batterystats` (design, learned), by
@@ -210,6 +215,7 @@ impl Ctx {
             session_log: RefCell::new(VecDeque::new()),
             gpu_fps: Cell::new((0.0, None, None)),
             market_names: RefCell::new(HashMap::new()),
+            commercial_names: RefCell::new(HashMap::new()),
             monitor_problem: RefCell::new(None),
             fastboot_polling: Cell::new(false),
             battery_capacity: RefCell::new(HashMap::new()),
@@ -383,6 +389,12 @@ impl Ctx {
     }
 
     // -- devices ---------------------------------------------------------------
+
+    /// The commercial name of a device when it differs from its model
+    /// (“REDMAGIC 11S Pro” for an NX809J).
+    pub fn commercial_name(&self, serial: &str) -> Option<String> {
+        self.commercial_names.borrow().get(serial).cloned()
+    }
 
     /// Combined list: ADB + fastboot (without duplicate serials).
     pub fn devices(&self) -> Vec<AdbDevice> {
@@ -777,11 +789,20 @@ impl Ctx {
             },
             move |(market, model): (String, String)| {
                 let Some(ctx) = weak.upgrade() else { return };
-                // Without `marketname`, the phone's USB product name (“REDMAGIC
-                // 11S Pro”) is better than the model (“NX809J”).
+                // The device is named by its model (“NX809J”), as on its
+                // About screen; the commercial name (`marketname` or, without
+                // it, the USB product name “REDMAGIC 11S Pro”) goes beside it.
                 let usb = || ctx.usb_devices().into_iter().find(|u| u.serial == serial).map(|u| u.product).filter(|p| !adbscan_core::usb::is_generic_product(p));
-                let name = if !market.is_empty() { market } else { usb().unwrap_or(model) };
+                let commercial = if !market.is_empty() { Some(market) } else { usb() };
+                if let Some(c) = commercial.filter(|c| !c.trim().is_empty() && !c.trim().eq_ignore_ascii_case(model.trim())) {
+                    ctx.commercial_names.borrow_mut().insert(serial.clone(), c.trim().to_string());
+                }
+                let name = model.trim().to_string();
                 if !name.is_empty() {
+                    // The home screen lists devices by the name of their sessions.
+                    if let Some(h) = &ctx.history {
+                        let _ = h.rename_session(&serial, &name);
+                    }
                     ctx.market_names.borrow_mut().insert(serial, name);
                     ctx.update_tray();
                     ctx.emit(Event::Devices);
@@ -842,7 +863,7 @@ impl Ctx {
                 log::warn!("Could not save the settings: {e}");
             }
         }
-        let name = |key: &str| self.devices().into_iter().find(|d| d.serial == key).map(|d| self.device_label(&d)).unwrap_or_else(|| tr("The phone").to_string());
+        let name = |key: &str| self.devices().into_iter().find(|d| d.serial == key).map(|d| self.device_label(&d)).unwrap_or_else(|| tr("The device").to_string());
         for alert in alerts {
             let (enabled, on) = {
                 let s = self.settings.borrow();
@@ -967,7 +988,9 @@ impl Ctx {
         // Model identity for the Flasher (almost never changes).
         if !snap.props.is_empty() {
             let ids = ["ro.product.model", "ro.product.device", "ro.product.name", "ro.product.vendor.device", "ro.build.product"].iter().map(|k| snap.prop(k).to_string()).collect();
-            if self.settings.borrow_mut().remember_device_ids(&snap.serial, ids) {
+            let changed = self.settings.borrow_mut().remember_device_ids(&snap.serial, ids);
+            let hw_changed = self.settings.borrow_mut().remember_hardware_serial(&snap.serial, snap.prop("ro.serialno"));
+            if changed || hw_changed {
                 if let Err(e) = self.settings.borrow().save() {
                     log::warn!("Could not save the settings: {e}");
                 }
@@ -1058,7 +1081,7 @@ impl Ctx {
                     self.hot_since.set(Some(since));
                     if now - since >= 30.0 && now - self.hot_alerted_at.get() >= 900.0 {
                         self.hot_alerted_at.set(now);
-                        let body = t!("{} ({}) has been at {} °C for more than 30 s. Close demanding apps or let the phone cool down.", t.name, t.kind(), format!("{:.1}", t.value_c));
+                        let body = t!("{} ({}) has been at {} °C for more than 30 s. Close demanding apps or let the device cool down.", t.name, t.kind(), format!("{:.1}", t.value_c));
                         drop(s);
                         self.send_notification("hot-sensor", tr("Very high temperature"), &body, "adb-scan-error", false);
                         return;
@@ -1133,7 +1156,7 @@ impl Ctx {
                 // At most three individual alerts; if there are more, one that
                 // summarises them.
                 if fresh.len() > 3 {
-                    ctx.send_notification("phone-many", tr("Phone notifications"), &t!("{} new notifications", fresh.len()), "adb-scan-connected", false);
+                    ctx.send_notification("phone-many", tr("Device notifications"), &t!("{} new notifications", fresh.len()), "adb-scan-connected", false);
                     return;
                 }
                 for (pkg, title, text) in fresh {
@@ -1161,9 +1184,9 @@ impl Ctx {
             let (Some(adb), Some(serial)) = (self.adb(), self.ready_serial()) else {
                 if now.minute >= item.minute + 4 {
                     self.schedule_runs.borrow_mut().insert(item.id, now.day);
-                    self.audit(&key, None, false, Some(tr("the phone was not connected")));
+                    self.audit(&key, None, false, Some(tr("the device was not connected")));
                     if notify {
-                        self.send_notification("scheduled", tr("Scheduled action not run"), &t!("{}: the phone was not connected.", what), "adb-scan-error", false);
+                        self.send_notification("scheduled", tr("Scheduled action not run"), &t!("{}: the device was not connected.", what), "adb-scan-error", false);
                     }
                 }
                 continue;
@@ -1267,12 +1290,12 @@ impl Ctx {
             move || adb.top_cpu(&serial, 3),
             move |top| {
                 let Some(ctx) = weak.upgrade() else { return };
-                let mut body = t!("The phone's CPU has been at {} % for more than a minute.", format!("{:.0}", load));
+                let mut body = t!("The device's CPU has been at {} % for more than a minute.", format!("{:.0}", load));
                 if !top.is_empty() {
                     let list: Vec<String> = top.iter().map(|(name, cpu)| format!("{name} ({cpu:.0} %)")).collect();
                     body.push_str(&t!(" Top consumers: {}.", list.join(", ")));
                 }
-                ctx.send_notification("cpu-high", tr("Phone CPU at full load"), &body, "adb-scan-error", false);
+                ctx.send_notification("cpu-high", tr("Device CPU at full load"), &body, "adb-scan-error", false);
             },
         );
     }
@@ -1300,7 +1323,7 @@ impl Ctx {
             }
             None if usb_waiting => {
                 let debug = self.usb.borrow().iter().any(|u| u.has_adb_interface());
-                (TrayIcon::Waiting, if debug { tr("USB device detected").into() } else { tr("Phone on USB · basic analysis").into() })
+                (TrayIcon::Waiting, if debug { tr("USB device detected").into() } else { tr("Device on USB · basic analysis").into() })
             }
             None => (TrayIcon::Disconnected, tr("No device").into()),
         }

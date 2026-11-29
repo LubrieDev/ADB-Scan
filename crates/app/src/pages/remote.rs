@@ -59,7 +59,7 @@ impl RemotePage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let content = util::vbox(18);
         let head =
-            adw::PreferencesGroup::builder().title(tr("Remote")).description(tr("Control the phone from the laptop. Each action runs immediately on the phone and is recorded in History.")).build();
+            adw::PreferencesGroup::builder().title(tr("Remote")).description(tr("Control the device from the laptop. Each action runs immediately on the device and is recorded in History.")).build();
         content.append(&head);
 
         // Media
@@ -80,7 +80,7 @@ impl RemotePage {
         content.append(&media);
 
         // Calls
-        let calls = adw::PreferencesGroup::builder().title(tr("Calls")).description(tr("The call is made with the phone: the sound comes out of it (or its headphones)")).build();
+        let calls = adw::PreferencesGroup::builder().title(tr("Calls")).description(tr("The call is made with the device: the sound comes out of it (or its headphones)")).build();
         let call_row = adw::ActionRow::builder().title(tr("Status")).subtitle("—").build();
         call_row.add_prefix(&util::icon("adb-call-start-symbolic"));
         let answer_button = util::pill_button("adb-call-start-symbolic", tr("Answer"));
@@ -102,11 +102,11 @@ impl RemotePage {
 
         // Send to the phone
         let send = adw::PreferencesGroup::builder()
-            .title(tr("Send to the phone"))
-            .description(tr("The SMS opens already written in the messaging app: Android does not allow sending it over ADB, so you send it on the phone"))
+            .title(tr("Send to the device"))
+            .description(tr("The SMS opens already written in the messaging app: Android does not allow sending it over ADB, so you send it on the device"))
             .build();
         let url = adw::EntryRow::builder().title(tr("Link (https://…)")).input_purpose(gtk::InputPurpose::Url).build();
-        let open = util::pill_button("adb-send-to-symbolic", tr("Open on the phone"));
+        let open = util::pill_button("adb-send-to-symbolic", tr("Open on the device"));
         open.set_valign(gtk::Align::Center);
         url.add_suffix(&open);
         send.add(&url);
@@ -120,10 +120,10 @@ impl RemotePage {
         content.append(&send);
 
         // Find the phone
-        let find = adw::PreferencesGroup::builder().title(tr("Find the phone")).build();
+        let find = adw::PreferencesGroup::builder().title(tr("Find the device")).build();
         let find_row = adw::ActionRow::builder()
-            .title(tr("Make the phone ring"))
-            .subtitle(tr("Sets a 1-second timer on its clock: it rings at alarm volume, even when silenced, until you stop it on the phone"))
+            .title(tr("Make the device ring"))
+            .subtitle(tr("Sets a 1-second timer on its clock: it rings at alarm volume, even when silenced, until you stop it on the device"))
             .build();
         find_row.add_prefix(&util::icon("adb-bell-ring-symbolic"));
         let ring = util::pill_button("adb-bell-ring-symbolic", tr("Ring"));
@@ -134,7 +134,7 @@ impl RemotePage {
 
         // Phone notifications
         let notif = adw::PreferencesGroup::builder()
-            .title(tr("Phone notifications"))
+            .title(tr("Device notifications"))
             .description(tr("Their text is private (messages, verification codes…): it is not stored anywhere and private mode hides it. They are read every 5 s only while this is on."))
             .build();
         let mirror = adw::SwitchRow::builder()
@@ -159,7 +159,7 @@ impl RemotePage {
         // Scheduled actions
         let sched_group = adw::PreferencesGroup::builder()
             .title(tr("Scheduled actions"))
-            .description(tr("ADB Scan runs them while it is open (also when hidden in the tray) and the phone is connected. You will get a notification each time."))
+            .description(tr("ADB Scan runs them while it is open (also when hidden in the tray) and the device is connected. You will get a notification each time."))
             .build();
         let add = adw::ExpanderRow::builder().title(tr("Add an action")).build();
         add.add_prefix(&util::icon("adb-alarm-symbolic"));
@@ -290,7 +290,7 @@ impl RemotePage {
                         if started {
                             t!("Calling {}…", clean)
                         } else {
-                            tr("Android does not allow calling over ADB: the dialer is open with the number, tap Call on the phone").into()
+                            tr("Android does not allow calling over ADB: the dialer is open with the number, tap Call on the device").into()
                         }
                     })
                 },
@@ -308,7 +308,7 @@ impl RemotePage {
                 t.ctx.toast(tr("Type a web link (https://…)"));
                 return;
             };
-            t.act("open_url", &url.clone(), move |adb, s| adb.open_url(&s, &url).map(|_| tr("Link opened on the phone").into()), false);
+            t.act("open_url", &url.clone(), move |adb, s| adb.open_url(&s, &url).map(|_| tr("Link opened on the device").into()), false);
         };
         let o = on_open.clone();
         open.connect_clicked(move |_| o());
@@ -323,13 +323,13 @@ impl RemotePage {
                 return;
             };
             let target = t.ctx.shown(&clean);
-            t.act("compose_sms", &target, move |adb, s| adb.compose_sms(&s, &clean, &text).map(|_| tr("SMS prepared: send it on the phone").into()), false);
+            t.act("compose_sms", &target, move |adb, s| adb.compose_sms(&s, &clean, &text).map(|_| tr("SMS prepared: send it on the device").into()), false);
         });
 
         let w = this.me.clone();
         ring.connect_clicked(move |_| {
             if let Some(t) = w.upgrade() {
-                t.act("find_phone", "", |adb, s| adb.find_phone(&s).map(|_| tr("The phone is ringing: stop the timer on it").into()), false);
+                t.act("find_phone", "", |adb, s| adb.find_phone(&s).map(|_| tr("The device is ringing: stop the timer on it").into()), false);
             }
         });
         this
@@ -455,7 +455,7 @@ impl RemotePage {
             }
             None => {
                 self.media_row.set_title(tr("Nothing playing"));
-                self.media_row.set_subtitle(tr("Open a music or video app on the phone"));
+                self.media_row.set_subtitle(tr("Open a music or video app on the device"));
                 self.play_button.set_icon_name("adb-media-playback-start-symbolic");
             }
         }

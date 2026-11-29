@@ -237,7 +237,7 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
             a if a <= 95 => (Severity::Ok, ""),
             a if a <= 185 => (Severity::Low, tr("Check for system updates.")),
             a if a <= 370 => (Severity::Medium, tr("The patch is more than six months old: install the available updates.")),
-            _ => (Severity::High, tr("The patch is more than a year old: the phone is vulnerable to public flaws. Update or consider a maintained ROM.")),
+            _ => (Severity::High, tr("The patch is more than a year old: the device is vulnerable to public flaws. Update or consider a maintained ROM.")),
         };
         c.add("patch_age", tr("Updates"), tr("Age of the security patch"), sev, t!("Patch of {} ({} days ago).", patch, age), rec);
     }
@@ -324,7 +324,7 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
             tr("ADB listening on the network"),
             Severity::Medium,
             t!("adbd accepts TCP connections on port {}.", port),
-            tr("Turn it off when you are not using it (restart the phone or run “adb usb”)."),
+            tr("Turn it off when you are not using it (restart the device or run “adb usb”)."),
         );
     }
     if c.setting("adb_wifi_enabled") == "1" {
@@ -343,8 +343,8 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
             tr("Debugging"),
             tr("USB debugging on"),
             Severity::Low,
-            tr("Anyone with the phone unlocked and an already authorised computer can read data and install apps."),
-            tr("Turn it off when you are not using it (it will cut the connection with ADB Scan until you turn it back on on the phone)."),
+            tr("Anyone with the device unlocked and an already authorised computer can read data and install apps."),
+            tr("Turn it off when you are not using it (it will cut the connection with ADB Scan until you turn it back on on the device)."),
         );
     }
     if c.setting("development_settings_enabled") == "1" {
@@ -353,7 +353,7 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
             tr("Debugging"),
             tr("Developer options on"),
             Severity::Info,
-            tr("Needed for ADB. USB debugging gives broad access to whoever has the phone unlocked."),
+            tr("Needed for ADB. USB debugging gives broad access to whoever has the device unlocked."),
             tr("Turn off USB debugging when you do not need it and revoke old authorisations."),
         );
     }
@@ -361,7 +361,7 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
     // -- Lock --------------------------------------------------------------------
     let lock = c.section("LOCK").trim().to_lowercase();
     if lock.starts_with("true") {
-        c.add("screen_lock", tr("Lock"), tr("No screen lock"), Severity::High, tr("Anyone holding the phone can access everything."), tr("Set up a PIN, pattern or password."));
+        c.add("screen_lock", tr("Lock"), tr("No screen lock"), Severity::High, tr("Anyone holding the device can access everything."), tr("Set up a PIN, pattern or password."));
     } else if lock.starts_with("false") {
         c.add("screen_lock", tr("Lock"), tr("Screen lock set up"), Severity::Ok, "", "");
     }
@@ -393,7 +393,7 @@ pub fn evaluate(serial: &str, output: &str, today: i64, now_ts: i64) -> Report {
         .into_iter()
         .collect();
     if !admins.is_empty() {
-        c.add("device_admins", "Apps", tr("Device administrators"), Severity::Low, admins.join(", "), tr("An administrator app can lock or wipe the phone. Remove the ones you do not recognise."));
+        c.add("device_admins", "Apps", tr("Device administrators"), Severity::Low, admins.join(", "), tr("An administrator app can lock or wipe the device. Remove the ones you do not recognise."));
         c.tag(&admins);
     }
     let installers: Vec<String> =

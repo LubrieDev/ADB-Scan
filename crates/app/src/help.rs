@@ -17,8 +17,14 @@ pub fn about(parent: &gtk::Widget) {
             tr("Monitors battery, performance, network and temperature live; manages apps and files; opens a real adb shell terminal; mirrors the screen with scrcpy and flashes with fastboot behind safeguards. Everything is processed on your computer: no telemetry, no accounts and no root."),
         )
         .release_notes(
-            tr("<p>1.4.1</p><ul><li>Overview no longer opens blank when it was the last section used.</li></ul>")
+            tr("<p>1.5.0 — home screen and devices</p><ul>\
+             <li>With no device, the Overview shows the ways to connect (USB cable, Wi-Fi with a QR code, basic analysis) and your devices.</li>\
+             <li>Your devices: the phones and tablets connected before, when they were seen and their battery then; the ones on Wi-Fi reconnect with one click, even if their port changed.</li>\
+             <li>New Devices page (also from the device menu): the ones connected now, choose which one is shown or disconnect it, and reconnect the others while a phone is connected.</li>\
+             <li>Saved data can be deleted where it could not: forget a device (its history, battery, reports, snapshots, nickname and addresses), delete scrcpy profiles and settings snapshots, forget the Terminal commands and clear the cache (Preferences → Privacy and data). Clear history now also deletes the security reports and settings snapshots.</li>\
+             <li>The interface says “device” instead of “phone”, so it reads right with a tablet too.</li></ul>")
                 .to_string()
+                + tr("<p>1.4.1</p><ul><li>Overview no longer opens blank when it was the last section used.</li></ul>")
                 + tr("<p>1.4.0 — root, more control without root, and more phones</p><ul>\
              <li>Root: what rooting needs to know about the phone, how to unlock each brand, and Magisk from its official site, checked before installing.</li>\
              <li>Flasher: Motorola's unlock data and unlocking with a code (Motorola, Sony).</li>\

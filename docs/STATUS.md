@@ -1,10 +1,17 @@
 # Status
 
-Version 1.4.1 · 26 November 2026 · Overview no longer opens blank when it
-was the last section used. Version 1.4.0 added the Root page (with Magisk from its
+Version 1.5.0 · 26 November 2026 · the home screen and the Devices page: with
+no device, the Overview shows the ways to connect and your devices, with
+Reconnect for the ones on Wi-Fi; the Devices page keeps them at hand with a
+phone connected too. Saved data can now be deleted where it was missing: forget
+a device, scrcpy profiles, settings snapshots, Terminal commands and the
+cache. The interface says “device” instead of “phone”, so it reads right with a
+tablet (it keeps “phone” for calls, the phone number, the Phone app and the
+mobile network). Version 1.4.1: Overview no longer opened blank when it was the
+last section used. Version 1.4.0 added the Root page (with Magisk from its
 official site), about twenty new features without root, and support for
 Android 11, Samsung and several devices at once. Version 1.3.0 added favorites
-in the sidebar, custom accent colour and intensity, and the Phone changes
+in the sidebar, custom accent colour and intensity, and the Device changes
 page. Version 1.2.1 published the
 Windows installer, which 1.2.0 could not build. Version 1.2.0 added updates from the app (“Update
 now”) and the installer for Windows. Version 1.1.0 added the Windows version and the
@@ -68,8 +75,10 @@ and on a Samsung tablet (Galaxy Tab A9+ 5G, One UI on Android 16): see
 - **Apps**: real names (56 of 62 apps), technical details of each app (manifest
   read in all 62 user apps, 426 ms on average), confirmations with name and
   package, sorting and filters by source.
-- **Marketing name**: without `ro.product.marketname`, it is taken from the USB
-  product (“REDMAGIC 11S Pro”).
+- **Device name**: the model as the device reports it (`ro.product.model`:
+  “NX809J”), the same everywhere; the commercial name (`ro.product.marketname`
+  or, without it, the USB product: “REDMAGIC 11S Pro”) is shown beside it on
+  the Overview.
 - **Terminal**: a real terminal (VTE) with two sessions and persistent history.
 - **Flasher**: confirmation by typing the serial number for every flash, model
   check (`getvar product` against what ADB saw and what the ROM requires),
@@ -187,6 +196,26 @@ and on a Samsung tablet (Galaxy Tab A9+ 5G, One UI on Android 16): see
     marked as not unlockable, with no fastboot buttons nor Magisk steps;
     Samsung without fastboot no longer offers “Restart to bootloader”; the
     chip shows `ro.soc.model` (SM6375 (blair)).
+- **Home screen** (Overview with no device): checked with a fake `adb` that
+  has no devices and the test history of the three devices (grouped: the
+  moto's several Wi-Fi ports are one entry). **Reconnect** checked with the
+  moto: it reconnected it after it dropped (0.8 s), and with a wrong port it
+  found the right one over mDNS (6.1 s). Overview opening blank when it was
+  the last section used was fixed in 1.4.1.
+- **Devices page**: checked with the moto connected over Wi-Fi (shown as
+  “In view” in both lists, the tablet and the REDMAGIC with when they were
+  seen) and the Overview's home screen with the fake `adb` (unchanged).
+- **Deleting saved data**: Forget checked in an isolated configuration with
+  made-up devices (only the forgotten one's sessions, battery samples and
+  security report were deleted); Clear cache freed what was there and left
+  the interface icons. With the REDMAGIC (isolated configuration, nothing
+  changed on the phone): deleting a scrcpy profile left the other two and
+  made the next one active; deleting the settings snapshots removed the
+  phone's file and the tab said so.
+- **Same model twice**: Your devices groups by the phone's serial number
+  (`ro.serialno`, remembered for each Wi-Fi connection), no longer by model
+  only, so two identical phones are two entries; checked with tests (two moto
+  e20, an IP the router gave to another phone).
 - **Research on ADB without root**: about 120 commands measured on the phone
   (time, size and whether Android blocks them), in `docs/ADB_RESEARCH.md`.
 

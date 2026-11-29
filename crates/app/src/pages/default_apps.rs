@@ -25,7 +25,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         .title(tr("Default apps"))
         .description(tr("The app Android opens for links, the home button, calls, SMS and the assistant, and the keyboard you type with. The same as in Settings: choosing the previous app undoes it."))
         .build();
-    let status = util::label(tr("Reading the phone…"), &["dim", "caption"]);
+    let status = util::label(tr("Reading the device…"), &["dim", "caption"]);
     status.set_wrap(true);
     group.add(&status);
     page.add(&group);
@@ -71,9 +71,9 @@ fn keyboard_row(ctx: &Rc<Ctx>, group: &adw::PreferencesGroup, k: adbscan_core::k
         .collect();
     let row = adw::ComboRow::builder().title(tr("Keyboard")).model(&gtk::StringList::new(&names.iter().map(String::as_str).collect::<Vec<_>>())).build();
     if k.enabled.len() < 2 {
-        row.set_subtitle(tr("Only one keyboard is enabled: others are enabled on the phone, in Settings → System → Keyboard"));
+        row.set_subtitle(tr("Only one keyboard is enabled: others are enabled on the device, in Settings → System → Keyboard"));
     } else {
-        row.set_subtitle(tr("Among the keyboards enabled on the phone"));
+        row.set_subtitle(tr("Among the keyboards enabled on the device"));
     }
     let current = k.current.as_ref().and_then(|c| k.enabled.iter().position(|e| e == c)).unwrap_or(0);
     row.set_selected(current as u32);
@@ -135,7 +135,7 @@ fn fill(ctx: &Rc<Ctx>, group: &adw::PreferencesGroup, roles: Vec<RoleState>) {
         let current = state.holders.first().and_then(|h| state.candidates.iter().position(|c| c == h)).map(|i| i + 1).unwrap_or(0);
         row.set_selected(current as u32);
         if state.candidates.len() < 2 {
-            row.set_subtitle(tr("No other app on the phone can do this"));
+            row.set_subtitle(tr("No other app on the device can do this"));
         }
         let candidates = Rc::new(state.candidates.clone());
         let previous = Rc::new(Cell::new(current as u32));

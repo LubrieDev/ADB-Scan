@@ -194,7 +194,7 @@ fn choose(ctx: &Rc<Ctx>, parent: &gtk::Widget, busy: &Rc<Cell<bool>>, dir: PathB
     let date = adbscan_core::format::timestamp(Some(m.created as f64));
     let dialog = adw::AlertDialog::new(
         Some(&t!("Install apps from {}", if m.source_model.is_empty() { "?" } else { &m.source_model })),
-        Some(&t!("{} apps exported on {}. Apps the phone already has are unchecked. Only the apps are installed: their data comes from each app's own backup.", m.apps.len(), date)),
+        Some(&t!("{} apps exported on {}. Apps the device already has are unchecked. Only the apps are installed: their data comes from each app's own backup.", m.apps.len(), date)),
     );
     let list = gtk::ListBox::new();
     list.add_css_class("boxed-list");

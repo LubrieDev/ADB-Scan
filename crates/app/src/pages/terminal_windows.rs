@@ -18,7 +18,7 @@ pub struct TerminalPage {
 }
 
 pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
-    let phone_btn = util::pill_button("adb-smartphone-symbolic", tr("Open the phone's shell"));
+    let phone_btn = util::pill_button("adb-smartphone-symbolic", tr("Open the device's shell"));
     phone_btn.add_css_class("suggested-action");
     let pc_btn = util::pill_button("adb-square-terminal-symbolic", tr("Open a command prompt with adb"));
     let buttons = gtk::Box::new(gtk::Orientation::Vertical, 12);
@@ -28,7 +28,7 @@ pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
     let root = adw::StatusPage::builder()
         .icon_name("adb-square-terminal-symbolic")
         .title(tr("Not available on Windows"))
-        .description(tr("The built-in terminal needs Linux. On Windows, the phone's shell (adb shell) and a command prompt with adb and fastboot open in a window of their own."))
+        .description(tr("The built-in terminal needs Linux. On Windows, the device's shell (adb shell) and a command prompt with adb and fastboot open in a window of their own."))
         .child(&buttons)
         .build();
     let page = Rc::new(TerminalPage { ctx: ctx.clone(), root, phone_btn: phone_btn.clone() });
@@ -70,7 +70,7 @@ impl TerminalPage {
     fn update(&self) {
         let ready = self.ctx.adb().is_some() && self.ctx.ready_serial().is_some();
         self.phone_btn.set_sensitive(ready);
-        self.phone_btn.set_tooltip_text(if ready { None } else { Some(tr("Connect a phone with debugging authorised")) });
+        self.phone_btn.set_tooltip_text(if ready { None } else { Some(tr("Connect a device with debugging authorised")) });
     }
 }
 

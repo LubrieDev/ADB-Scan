@@ -208,10 +208,10 @@ impl UsagePage {
         let Some(u) = usage.as_ref() else { return };
         let mut notes = Vec::new();
         if u.today.is_none() {
-            notes.push(tr("This phone did not give its screen time.").to_string());
+            notes.push(tr("This device did not give its screen time.").to_string());
         }
         if u.data.is_none() {
-            notes.push(tr("This phone did not give its data usage.").to_string());
+            notes.push(tr("This device did not give its data usage.").to_string());
         }
         if notes.is_empty() {
             notes.push(t!("Read at {}", format::clock(adbscan_core::models::now_secs())));
@@ -339,7 +339,7 @@ impl UsagePage {
     fn render_notifications(&self) {
         let usage = self.usage.borrow();
         let Some((u, list)) = usage.as_ref().and_then(|u| Some((u, u.notifications.as_ref()?))) else {
-            self.notif_total.set_text(tr("This phone did not give its notifications."));
+            self.notif_total.set_text(tr("This device did not give its notifications."));
             self.notif.set_items(Vec::new());
             return;
         };
@@ -371,7 +371,7 @@ impl UsagePage {
         let usage = self.usage.borrow();
         let Some(u) = usage.as_ref() else { return };
         let Some(year) = u.year.as_ref() else {
-            self.unused_total.set_text(tr("This phone did not give how long ago each app was used."));
+            self.unused_total.set_text(tr("This device did not give how long ago each app was used."));
             self.unused.set_items(Vec::new());
             return;
         };
@@ -391,7 +391,7 @@ impl UsagePage {
             .map(|a| {
                 let used = if a.last_used_ms > 0 { t!("last opened {}", format::date(Some(a.last_used_ms as f64 / 1000.0))) } else { t!("not opened since at least {}", since) };
                 // Apps that came with the phone have a 1970 date.
-                let installed = if a.installed_ms < 946_684_800_000 { tr("came with the phone").to_string() } else { t!("installed {}", format::date(Some(a.installed_ms as f64 / 1000.0))) };
+                let installed = if a.installed_ms < 946_684_800_000 { tr("came with the device").to_string() } else { t!("installed {}", format::date(Some(a.installed_ms as f64 / 1000.0))) };
                 let mut item = RowItem::new(self.name(&labels, &a.package), format!("{used} · {installed}"));
                 item.action = a.package.clone();
                 item

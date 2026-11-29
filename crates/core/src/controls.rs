@@ -293,7 +293,7 @@ pub const SETTINGS_SCREENS: [(&str, &str); 18] = [
     ("Security", "android.settings.SECURITY_SETTINGS"),
     ("Privacy", "android.settings.PRIVACY_SETTINGS"),
     ("Developer options", "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"),
-    ("About phone", "android.settings.DEVICE_INFO_SETTINGS"),
+    ("About device", "android.settings.DEVICE_INFO_SETTINGS"),
 ];
 
 /// Private DNS (DNS over TLS, Android 9+): where the phone sends its name
@@ -758,8 +758,8 @@ impl ParseProbe for Probe<String> {
 /// Message when Android did not apply a requested change.
 pub fn not_applied_hint(toggle: Toggle, on: bool, state: &ControlState) -> String {
     match toggle {
-        Toggle::BatterySaver if on && state.charging == Some(true) => tr("Android does not turn on battery saver while the phone is charging").into(),
+        Toggle::BatterySaver if on && state.charging == Some(true) => tr("Android does not turn on battery saver while the device is charging").into(),
         Toggle::MobileData if state.airplane.ok() == Some(&true) => tr("With airplane mode on there is no mobile data").into(),
-        _ => t!("The phone did not apply the change to “{}”", toggle.label()),
+        _ => t!("The device did not apply the change to “{}”", toggle.label()),
     }
 }

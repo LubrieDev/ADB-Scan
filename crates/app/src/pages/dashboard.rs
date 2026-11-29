@@ -1,5 +1,7 @@
 //! Overview: the device's status at a glance, quick actions and the state of
-//! the connection (its details are in Connection).
+//! the connection (its details are in Connection). With no device it is the
+//! home screen: ways to connect and the devices seen before (see
+//! `adbscan_core::home`).
 
 use adbscan_core::{i18n::{tr, trc}, t};
 use adw::prelude::*;
@@ -43,6 +45,13 @@ pub struct Dashboard {
     invite: gtk::Widget,
     animated: Cell<bool>,
     last_diag: std::cell::RefCell<String>,
+    /// Quick actions and battery gauge of the hero (only with a device).
+    hero_actions: gtk::Box,
+    /// The device's cards and health (hidden on the home screen).
+    device_only: Vec<gtk::Widget>,
+    /// Home screen: ways to connect and the devices seen before.
+    home: gtk::Box,
+    known: gtk::ListBox,
 }
 
 pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
@@ -74,7 +83,7 @@ impl Dashboard {
         left.set_valign(gtk::Align::Center);
         let hero_title = util::label(tr("No device"), &["hero-title"]);
         hero_title.set_wrap(true);
-        let hero_sub = util::label(tr("Connect an Android phone over USB"), &["hero-sub"]);
+        let hero_sub = util::label(tr("Connect an Android device over USB"), &["hero-sub"]);
         hero_sub.set_wrap(true);
         let chips = util::hbox(6);
         chips.set_margin_top(6);
@@ -108,6 +117,10 @@ impl Dashboard {
         content.append(&hero);
         let invite = crate::pages::basic::invite_card(ctx);
         content.append(&invite);
+
+        // -- home (no device) ------------------------------------------
+        let (home, known) = home_section();
+        content.append(&home);
 
         // -- cards -----------------------------------------------------
         let grid = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).homogeneous(true).min_children_per_line(1).max_children_per_line(4).column_spacing(12).row_spacing(12).build();
@@ -165,6 +178,7 @@ impl Dashboard {
         diag.set_selection_mode(gtk::SelectionMode::None);
         content.append(&diag);
 
+        let device_only: Vec<gtk::Widget> = vec![grid.clone().upcast(), health_head.clone().upcast(), health_grid.clone().upcast()];
         let root = util::page_scroller(&content, 1200);
         let this = Rc::new(Self {
             ctx: ctx.clone(),
@@ -193,6 +207,10 @@ impl Dashboard {
             invite,
             animated: Cell::new(false),
             last_diag: Default::default(),
+            hero_actions: actions,
+            device_only,
+            home,
+            known,
         });
         // Preloads charts with the telemetry already received.
         for m in ctx.metrics() {
@@ -222,21 +240,36 @@ impl Dashboard {
                 self.hero_title.set_text(&match phone {
                     Some(u) => ctx.shown(&u.display_name()),
                     None if usb.is_empty() => tr("No device").into(),
-                    None => tr("Phone detected over USB").into(),
+                    None => tr("Device detected over USB").into(),
                 });
                 self.hero_sub.set_text(match phone {
-                    Some(u) if u.has_adb_interface() => tr("Accept the “Allow USB debugging?” prompt on the phone"),
+                    Some(u) if u.has_adb_interface() => tr("Accept the “Allow USB debugging?” prompt on the device"),
                     Some(_) => tr("Basic analysis available · USB debugging is optional"),
-                    None if usb.is_empty() && !adbscan_core::usb::HOST_USB => tr("Connect an Android phone with USB debugging or wireless debugging turned on"),
-                    None if usb.is_empty() => tr("Connect an Android phone over USB. Without debugging you get the basic analysis"),
-                    None => tr("The phone is not in normal Android mode"),
+                    None if usb.is_empty() && !adbscan_core::usb::HOST_USB => tr("Connect an Android device with USB debugging or wireless debugging turned on"),
+                    None if usb.is_empty() => tr("Connect an Android device over USB. Without debugging you get the basic analysis"),
+                    None => tr("The device is not in normal Android mode"),
                 });
                 self.gauge.set(None, "—", tr("Battery"), Level::Normal);
             }
         }
         self.invite.set_visible(ctx.wants_advanced_invite());
+        self.refresh_home();
         self.refresh_chips();
         self.refresh_diag();
+    }
+
+    /// Home screen while no device is selected; the device's view otherwise.
+    fn refresh_home(&self) {
+        let home = self.ctx.selected_device().is_none();
+        self.home.set_visible(home);
+        self.hero_actions.set_visible(!home);
+        self.gauge.root.set_visible(!home);
+        for w in &self.device_only {
+            w.set_visible(!home);
+        }
+        if home {
+            crate::pages::devices::load_known(&self.ctx, &self.known);
+        }
     }
 
     fn refresh_chips(&self) {
@@ -289,7 +322,11 @@ impl Dashboard {
         if let Some(d) = &d {
             self.hero_title.set_text(&self.ctx.device_label(d));
         }
-        let mut sub = vec![s.manufacturer(), s.android_version()];
+        let mut sub = vec![s.manufacturer()];
+        if let Some(c) = d.as_ref().and_then(|d| self.ctx.commercial_name(&d.serial)) {
+            sub.push(c);
+        }
+        sub.push(s.android_version());
         if s.security_patch() != "—" {
             sub.push(t!("Patch {}", s.security_patch()));
         }
@@ -372,7 +409,7 @@ impl Dashboard {
             sub.push(t!("{} of {} mAh", format::number(Some(full as f64), 0), format::number(Some(design as f64), 0)));
         }
         if sub.is_empty() {
-            sub.push(tr("The phone does not expose the capacity").into());
+            sub.push(tr("The device does not expose the capacity").into());
         }
         self.batt_health.set(&format::percent(pct), &sub.join(" · "));
         self.batt_health.root.set_tooltip_text(match h.battery_source {
@@ -418,7 +455,7 @@ impl Dashboard {
         };
         let worst = rows.iter().max_by_key(|r| rank(r.0));
         let (state, title, detail) = match worst {
-            Some((0, _, _)) | None => (0, tr("Everything in order").to_string(), rows.iter().find(|r| r.1 == tr("Phone connected over USB")).map(|r| r.2.clone()).unwrap_or_default()),
+            Some((0, _, _)) | None => (0, tr("Everything in order").to_string(), rows.iter().find(|r| r.1 == tr("Device connected over USB")).map(|r| r.2.clone()).unwrap_or_default()),
             Some((s, t, d)) => (*s, t.clone(), d.clone()),
         };
         let row = adw::ActionRow::builder()
@@ -520,4 +557,14 @@ pub fn save_health_report(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         }
         Err(e) => ctx.toast(&t!("Could not save the report: {}", e)),
     });
+}
+
+/// Home screen: the ways to connect and the devices seen before (the same
+/// pieces as the Devices page).
+fn home_section() -> (gtk::Box, gtk::ListBox) {
+    let home = util::vbox(18);
+    home.append(&crate::pages::devices::connect_section(tr("Connect a device")));
+    let (known_box, known) = crate::pages::devices::known_section();
+    home.append(&known_box);
+    (home, known)
 }

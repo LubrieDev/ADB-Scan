@@ -54,9 +54,9 @@ pub fn menu_button(ctx: &Rc<Ctx>) -> gtk::MenuButton {
     list.set_selection_mode(gtk::SelectionMode::None);
     let actions: [MenuAction; 6] = [
         ("adb-circle-x-symbolic", tr("Close open apps"), tr("Like “Clear all” in Recents"), close_open_apps),
-        ("adb-media-playback-stop-symbolic", tr("Stop all apps"), tr("Also those running in the background, except the ones the phone needs"), stop_all),
+        ("adb-media-playback-stop-symbolic", tr("Stop all apps"), tr("Also those running in the background, except the ones the device needs"), stop_all),
         ("adb-edit-clear-symbolic", tr("Clear all caches"), tr("Frees space. No data, accounts or settings are deleted"), clear_all_caches),
-        ("adb-save-symbolic", tr("Export apps…"), tr("Copies your apps (APKs) to a folder, to install them on another phone"), super::migration::export),
+        ("adb-save-symbolic", tr("Export apps…"), tr("Copies your apps (APKs) to a folder, to install them on another device"), super::migration::export),
         ("adb-system-software-install-symbolic", tr("Install from an export…"), tr("Installs the apps of a folder exported by ADB Scan"), super::migration::import),
         ("adb-star-symbolic", tr("Default apps…"), tr("Browser, home screen, phone, SMS and assistant"), |ctx, parent, _| super::default_apps::show(ctx, parent)),
     ];

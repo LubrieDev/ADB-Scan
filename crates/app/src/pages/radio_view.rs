@@ -45,7 +45,7 @@ impl RadioView {
     pub fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let root = util::vbox(24);
 
-        let mobile = adw::PreferencesGroup::builder().title(tr("Mobile signal")).description(tr("Of the SIM in use, as the phone receives it now")).build();
+        let mobile = adw::PreferencesGroup::builder().title(tr("Mobile signal")).description(tr("Of the SIM in use, as the device receives it now")).build();
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read again"));
         refresh.add_css_class("flat");
         mobile.set_header_suffix(Some(&refresh));
@@ -61,7 +61,7 @@ impl RadioView {
 
         let wifi = adw::PreferencesGroup::builder()
             .title(tr("Nearby Wi-Fi networks"))
-            .description(tr("What the phone hears around it: to choose your router's least crowded channel or find where the signal is weak. Only names and channels; nothing is joined."))
+            .description(tr("What the device hears around it: to choose your router's least crowded channel or find where the signal is weak. Only names and channels; nothing is joined."))
             .build();
         let scan_btn = util::pill_button("adb-wifi-symbolic", tr("Scan"));
         scan_btn.add_css_class("pill");

@@ -1,6 +1,7 @@
 # Publishes a release when a version tag is pushed (see RELEASING.md):
 # checks that the tag matches Cargo.toml, builds the .deb with cargo-deb and
-# attaches it to a new GitHub Release.
+# the .rpm (Fedora) with cargo-generate-rpm from the same binary, installs the
+# .rpm once in a Fedora container, and attaches both to a new GitHub Release.
 name: Release
 
 on:
@@ -16,12 +17,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deb:
-    name: Build the .deb and publish the release
+  linux:
+    name: Build the .deb and the .rpm and publish the release
     # Ubuntu 24.04 and not 22.04: the app is built against GTK 4.14,
     # libadwaita 1.5 and VTE 0.76, and 22.04 only has GTK 4.6,
     # libadwaita 1.1 and VTE 0.68. The .deb installs on Ubuntu 24.04+ and
-    # Linux Mint 22+.
+    # Linux Mint 22+; the .rpm, with the same binary, on Fedora 40+.
     runs-on: ubuntu-24.04
     permissions:
       # Create the release and upload the .deb.
@@ -61,19 +62,45 @@ jobs:
       - name: Cache the Rust build
         uses: Swatinem/rust-cache@v2
 
-      - name: Install cargo-deb
+      - name: Install cargo-deb and cargo-generate-rpm
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-deb
+          tool: cargo-deb,cargo-generate-rpm
 
       - name: Build the .deb
         run: cargo deb -p adb-scan --locked
+
+      # The binary cargo-deb built (target/release/adb-scan, already
+      # stripped by the release profile) goes into the .rpm as well.
+      - name: Build the .rpm
+        shell: bash
+        run: |
+          # RPM versions cannot contain “-”: 1.2.0-beta.1 becomes
+          # 1.2.0~beta.1, which rpm sorts before 1.2.0.
+          version="$(printf '%s' "${GITHUB_REF_NAME#v}" | tr '-' '~')"
+          cargo generate-rpm -p crates/app -s "version = \"${version}\""
+
+      # Installs the .rpm with dnf in a clean Fedora, so a package name in
+      # `requires` that Fedora does not have stops the release here, and
+      # checks that every library the binary needs is there.
+      - name: Install the .rpm on Fedora
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/target/generate-rpm:/rpm:ro" fedora:latest sh -euc '
+            dnf install -y --setopt=install_weak_deps=False /rpm/*.rpm
+            rpm -q adb-scan
+            test -f /usr/lib/udev/rules.d/51-adb-scan.rules
+            if ldd /usr/bin/adb-scan | grep "not found"; then exit 1; fi
+            command -v adb
+          '
 
       - name: Create the release and attach the .deb
         uses: softprops/action-gh-release@v3
         with:
           name: ADB Scan ${{ github.ref_name }}
-          files: target/debian/*.deb
+          files: |
+            target/debian/*.deb
+            target/generate-rpm/*.rpm
           fail_on_unmatched_files: true
           generate_release_notes: true
           # v1.2.0-beta.1 and the like are published as pre-releases, which

@@ -62,7 +62,7 @@ impl DeveloperPage {
     fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let content = util::vbox(18);
 
-        let sw_group = adw::PreferencesGroup::builder().title(tr("Developer switches")).description(tr("The same switches as in Developer options, without looking for them on the phone.")).build();
+        let sw_group = adw::PreferencesGroup::builder().title(tr("Developer switches")).description(tr("The same switches as in Developer options, without looking for them on the device.")).build();
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read again"));
         refresh.add_css_class("flat");
         refresh.set_valign(gtk::Align::Center);
@@ -77,7 +77,7 @@ impl DeveloperPage {
             .collect();
         let labels: Vec<String> = ANIMATION_SCALES.iter().map(|s| scale_label(s)).collect();
         let refs: Vec<&str> = labels.iter().map(String::as_str).collect();
-        let anim = adw::ComboRow::builder().title(tr("Animation speed")).subtitle(tr("Window, transition and animator scale. Off makes the phone feel faster.")).model(&gtk::StringList::new(&refs)).build();
+        let anim = adw::ComboRow::builder().title(tr("Animation speed")).subtitle(tr("Window, transition and animator scale. Off makes the device feel faster.")).model(&gtk::StringList::new(&refs)).build();
         sw_group.add(&anim);
         content.append(&sw_group);
 
@@ -122,10 +122,10 @@ impl DeveloperPage {
 
         let rules = adw::PreferencesGroup::builder()
             .title(tr("Port forwarding"))
-            .description(tr("“Phone → PC” makes a server running on the PC reachable on the phone as localhost (web development, Metro, Vite). “PC → phone” does the opposite. Rules last until ADB or the phone restarts."))
+            .description(tr("“Device → PC” makes a server running on the PC reachable on the device as localhost (web development, Metro, Vite). “PC → device” does the opposite. Rules last until ADB or the device restarts."))
             .build();
-        let direction = adw::ComboRow::builder().title(tr("Direction")).model(&gtk::StringList::new(&[tr("Phone → PC (adb reverse)"), tr("PC → phone (adb forward)")])).build();
-        let port_phone = spin(tr("Port on the phone"), 1.0, 65535.0);
+        let direction = adw::ComboRow::builder().title(tr("Direction")).model(&gtk::StringList::new(&[tr("Device → PC (adb reverse)"), tr("PC → device (adb forward)")])).build();
+        let port_phone = spin(tr("Port on the device"), 1.0, 65535.0);
         let port_pc = spin(tr("Port on the PC"), 1.0, 65535.0);
         port_phone.set_value(3000.0);
         port_pc.set_value(3000.0);
@@ -144,7 +144,7 @@ impl DeveloperPage {
         // Maintenance
         let upkeep = adw::PreferencesGroup::builder()
             .title(tr("Maintenance"))
-            .description(tr("After a system update apps can feel slow for a few days while Android optimizes them at night, while charging. This does it now: it takes several minutes and the phone may get warm. Nothing is deleted."))
+            .description(tr("After a system update apps can feel slow for a few days while Android optimizes them at night, while charging. This does it now: it takes several minutes and the device may get warm. Nothing is deleted."))
             .build();
         let optimize = util::pill_button("adb-power-profile-performance-symbolic", tr("Optimize apps now"));
         optimize.add_css_class("pill");
@@ -272,9 +272,9 @@ impl DeveloperPage {
         }
         for rule in rules {
             let (title, dir) = if rule.reverse {
-                (t!("Phone {} → PC {}", rule.local, rule.remote), "adb reverse")
+                (t!("Device {} → PC {}", rule.local, rule.remote), "adb reverse")
             } else {
-                (t!("PC {} → phone {}", rule.local, rule.remote), "adb forward")
+                (t!("PC {} → device {}", rule.local, rule.remote), "adb forward")
             };
             let r = adw::ActionRow::builder().title(title).subtitle(dir).build();
             let del = util::icon_button("adb-edit-delete-symbolic", tr("Remove the rule"));

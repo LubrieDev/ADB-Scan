@@ -465,7 +465,7 @@ impl AppsPage {
         let loading_title = util::label("", &["title-2"]);
         loading_title.set_xalign(0.5);
         loading_title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        let loading_sub = util::label(tr("Reading data from the phone…"), &["dim"]);
+        let loading_sub = util::label(tr("Reading data from the device…"), &["dim"]);
         loading_sub.set_xalign(0.5);
         loading.append(&spinner);
         loading.append(&loading_title);
@@ -1003,7 +1003,7 @@ impl AppsPage {
         .collect();
         let protected = adbscan_core::app_limits::is_protected(&info.package);
         if protected {
-            group.set_description(Some(tr("The phone needs this app: it cannot be paused or restricted.")));
+            group.set_description(Some(tr("The device needs this app: it cannot be paused or restricted.")));
         }
         let rows = Rc::new(rows);
         // Painting what was read must not trigger changes.
@@ -1276,7 +1276,7 @@ impl AppsPage {
         open.connect_clicked(move |_| ctx.emit(Event::ShowPage("security")));
         group.set_header_suffix(Some(&open));
         match report {
-            None => group.set_description(Some(tr("There is no audit of this phone yet. Scan it in Security to see each app's risks here."))),
+            None => group.set_description(Some(tr("There is no audit of this device yet. Scan it in Security to see each app's risks here."))),
             Some(r) => {
                 let hits: Vec<_> = r.findings.iter().filter(|f| f.packages.contains(&info.package)).collect();
                 group.set_description(Some(&t!("According to the audit of {}.", format::timestamp(Some(r.timestamp as f64)))));
@@ -1350,7 +1350,7 @@ impl AppsPage {
             "uninstall-user" => util::confirm(
                 parent,
                 &t!("Remove {} from the main user?", name),
-                &t!("{} ({})\n\nThis is a system app: it is uninstalled only for user 0 and kept on the system partition. It may affect how the phone works. It can be restored with “cmd package install-existing” or with a factory reset.", name, target),
+                &t!("{} ({})\n\nThis is a system app: it is uninstalled only for user 0 and kept on the system partition. It may affect how the device works. It can be restored with “cmd package install-existing” or with a factory reset.", name, target),
                 tr("Remove"),
                 true,
                 move || ctx.device_op("uninstall_user0", &target, &t!("{} removed", name), move |adb, s| adb.uninstall_for_user(&s, &pkg).map(|r| r.summary()), after),
@@ -1536,7 +1536,7 @@ impl AppsPage {
                     let mut warn = Vec::new();
                     if let (Some(min), Some(dev)) = (i.min_sdk, sdk) {
                         if min as i64 > dev {
-                            warn.push(t!("requires API {} and the phone has {}", min, dev));
+                            warn.push(t!("requires API {} and the device has {}", min, dev));
                         }
                     }
                     if !i.native_abis.is_empty() && !abis.is_empty() && !i.native_abis.iter().any(|a| abis.split(',').any(|d| d == a)) {

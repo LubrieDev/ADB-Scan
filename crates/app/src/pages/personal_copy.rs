@@ -15,11 +15,11 @@ use crate::util;
 pub fn group(ctx: &Rc<Ctx>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title(tr("Copy to this computer"))
-        .description(tr("Read from the phone and saved only in the file you choose: nothing is uploaded and nothing changes on the phone. Contact photos and MMS are not included."))
+        .description(tr("Read from the device and saved only in the file you choose: nothing is uploaded and nothing changes on the device. Contact photos and MMS are not included."))
         .build();
     for kind in Kind::ALL {
         let subtitle = match kind {
-            Kind::Contacts => tr("vCard file: opens in any address book and imports on any phone"),
+            Kind::Contacts => tr("vCard file: opens in any address book and imports on any device"),
             Kind::Calls => tr("CSV file for a spreadsheet: date, type, duration and number"),
             Kind::Messages => tr("CSV file for a spreadsheet: date, number and text of each message"),
         };
@@ -107,8 +107,8 @@ pub struct BeforeReset {
 impl BeforeReset {
     pub fn new(ctx: &Rc<Ctx>) -> Self {
         let group = adw::PreferencesGroup::builder()
-            .title(tr("Before selling or resetting the phone"))
-            .description(tr("What to keep and what to remove first. ADB Scan never erases the phone: the reset is done on the phone."))
+            .title(tr("Before selling or resetting the device"))
+            .description(tr("What to keep and what to remove first. ADB Scan never erases the device: the reset is done on the device."))
             .build();
         let step = |icon: &str, title: &str, subtitle: &str| {
             let row = adw::ActionRow::builder().title(title).subtitle(subtitle).build();
@@ -126,11 +126,11 @@ impl BeforeReset {
         };
         let photos = step("adb-images-symbolic", tr("Photos and videos"), tr("Copy them to this computer: Files → Copy new photos and videos to the laptop"));
         link(&photos, tr("Open Files"), "files");
-        let apps = step("adb-package-symbolic", tr("Apps"), tr("Save them to install them on the new phone: Apps → ⋮ → Export apps"));
+        let apps = step("adb-package-symbolic", tr("Apps"), tr("Save them to install them on the new device: Apps → ⋮ → Export apps"));
         link(&apps, tr("Open Apps"), "apps");
         step("adb-file-text-symbolic", tr("Contacts, calls and messages"), tr("Copy them with the buttons above. WhatsApp and other chats keep their own backup inside the app."));
         let accounts = step("adb-key-round-symbolic", tr("Accounts"), tr("reading…"));
-        let open = gtk::Button::with_label(tr("Open on the phone"));
+        let open = gtk::Button::with_label(tr("Open on the device"));
         open.add_css_class("flat");
         open.set_valign(gtk::Align::Center);
         let c = ctx.clone();
@@ -145,17 +145,17 @@ impl BeforeReset {
             });
         });
         accounts.add_suffix(&open);
-        step("adb-system-reboot-symbolic", tr("Reset"), tr("On the phone: Settings → System → Reset options → Erase all data."));
+        step("adb-system-reboot-symbolic", tr("Reset"), tr("On the device: Settings → System → Reset options → Erase all data."));
         Self { group, accounts }
     }
 
     pub fn set_accounts(&self, accounts: &[adbscan_core::identity::Account]) {
         let google = accounts.iter().filter(|a| a.kind == "com.google").count();
         self.accounts.set_subtitle(&match google {
-            0 if accounts.is_empty() => tr("No accounts on the phone: nothing to remove.").to_string(),
-            0 => t!("{} accounts on the phone, none from Google: remove them in Settings → Accounts if you want.", accounts.len()),
+            0 if accounts.is_empty() => tr("No accounts on the device: nothing to remove.").to_string(),
+            0 => t!("{} accounts on the device, none from Google: remove them in Settings → Accounts if you want.", accounts.len()),
             _ => t!(
-                "{} Google accounts on the phone: remove them in Settings → Accounts before resetting, or after the reset the phone will ask for them again (Factory Reset Protection).",
+                "{} Google accounts on the device: remove them in Settings → Accounts before resetting, or after the reset the device will ask for them again (Factory Reset Protection).",
                 google
             ),
         });

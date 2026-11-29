@@ -6,8 +6,8 @@
 //! tag that is not a version) means “no update”: it never fails loudly.
 //!
 //! Nothing is downloaded until the user presses “Update now”. Then the
-//! release's file for this system (the `.deb` on Linux, the installer on
-//! Windows) is downloaded from this repository's releases only, and it is
+//! release's file for this system (the `.deb` or the `.rpm` on Linux, the
+//! installer on Windows) is downloaded from this repository's releases only, and it is
 //! installed only if its SHA-256 sum is the one GitHub publishes for it.
 //! Without that sum, or for a copy that was not installed by those packages
 //! (a build of your own, the portable zip), only the release page is offered.
@@ -68,15 +68,18 @@ pub struct Package {
 pub enum Platform {
     /// `adb-scan_1.2.0-1_amd64.deb`, installed with apt.
     LinuxDeb,
+    /// `adb-scan-1.2.0-1.x86_64.rpm`, installed with dnf.
+    LinuxRpm,
     /// `ADB-Scan-1.2.0-setup-x64.exe`, the NSIS installer.
     WindowsSetup,
 }
 
 impl Platform {
-    /// The platform of this build, if its packages are published.
+    /// The platform of this build, if its packages are published. On Linux,
+    /// the package this system installs (see [`linux_package`]).
     pub fn current() -> Option<Platform> {
         if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
-            Some(Platform::LinuxDeb)
+            linux_package()
         } else if cfg!(all(windows, target_arch = "x86_64")) {
             Some(Platform::WindowsSetup)
         } else {
@@ -87,6 +90,7 @@ impl Platform {
     fn matches(self, name: &str) -> bool {
         match self {
             Platform::LinuxDeb => name.starts_with("adb-scan_") && name.ends_with("_amd64.deb"),
+            Platform::LinuxRpm => name.starts_with("adb-scan-") && name.ends_with(".x86_64.rpm"),
             Platform::WindowsSetup => name.starts_with("ADB-Scan-") && name.ends_with("-setup-x64.exe"),
         }
     }
@@ -271,9 +275,28 @@ fn fetch_to(pkg: &Package, part: &Path, progress: &dyn Fn(u64, u64), cancel: &At
 
 // -- install -----------------------------------------------------------------------
 
-/// Where the `.deb` puts the program.
+/// Where the `.deb` and the `.rpm` put the program.
 #[cfg(unix)]
-const DEB_EXE: &str = "/usr/bin/adb-scan";
+const PACKAGE_EXE: &str = "/usr/bin/adb-scan";
+
+const APT_GET: &str = "/usr/bin/apt-get";
+const DNF: &str = "/usr/bin/dnf";
+/// The list of files dpkg keeps for the installed `.deb`.
+const DPKG_LIST: &str = "/var/lib/dpkg/info/adb-scan.list";
+
+/// The package this Linux system installs: the `.deb` where the `.deb` is
+/// installed or only apt is there, the `.rpm` where dnf is (Fedora). `None`
+/// with neither (Arch, openSUSE…): the notice then offers the release page.
+fn linux_package() -> Option<Platform> {
+    let has = |p: &str| Path::new(p).exists();
+    if has(DPKG_LIST) && has(APT_GET) {
+        Some(Platform::LinuxDeb)
+    } else if has(DNF) {
+        Some(Platform::LinuxRpm)
+    } else {
+        has(APT_GET).then_some(Platform::LinuxDeb)
+    }
+}
 
 /// The running executable. On Linux, once the package is replaced, the
 /// kernel reports the old file as “… (deleted)”.
@@ -287,12 +310,13 @@ pub fn running_exe() -> Option<PathBuf> {
 }
 
 /// Whether this copy can update itself: on Linux, the one installed from the
-/// `.deb` (with `pkexec` to ask for the password and apt to install); on
-/// Windows, one installed with the installer (its `uninstall.exe` next to it).
+/// `.deb` or the `.rpm` (with `pkexec` to ask for the password, and apt or
+/// dnf to install); on Windows, one installed with the installer (its
+/// `uninstall.exe` next to it).
 pub fn can_install() -> bool {
     #[cfg(unix)]
     {
-        running_exe().is_some_and(|e| e == Path::new(DEB_EXE)) && Path::new("/usr/bin/pkexec").exists() && Path::new("/usr/bin/apt-get").exists()
+        running_exe().is_some_and(|e| e == Path::new(PACKAGE_EXE)) && Path::new("/usr/bin/pkexec").exists() && Platform::current().is_some()
     }
     #[cfg(windows)]
     {
@@ -307,15 +331,21 @@ pub fn installed_dir() -> Option<PathBuf> {
     dir.join("uninstall.exe").is_file().then_some(dir)
 }
 
-/// Installs the downloaded `.deb` with apt, as administrator: `pkexec` asks
-/// for the password in a window of the desktop. Blocks until apt finishes.
+/// Installs the downloaded package as administrator, with apt (`.deb`) or
+/// dnf (`.rpm`): `pkexec` asks for the password in a window of the desktop.
+/// Blocks until the package manager finishes.
 #[cfg(unix)]
-pub fn install_deb(deb: &Path) -> Result<()> {
+pub fn install_package(file: &Path) -> Result<()> {
+    let (manager, name) = match Platform::current() {
+        Some(Platform::LinuxRpm) => (DNF, "dnf"),
+        Some(Platform::LinuxDeb) => (APT_GET, "apt"),
+        _ => return Err(Error::Invalid(tr("this system has neither apt nor dnf; nothing was installed").into())),
+    };
     let out = std::process::Command::new("/usr/bin/pkexec")
-        .args(["/usr/bin/apt-get", "install", "-y"])
-        // Absolute (it starts with “/”): apt reads it as a file, not a package
-        // name or an option.
-        .arg(deb)
+        .args([manager, "install", "-y"])
+        // Absolute (it starts with “/”): apt and dnf read it as a file, not a
+        // package name or an option.
+        .arg(file)
         .stdin(std::process::Stdio::null())
         .output()
         .map_err(|e| Error::Spawn { program: "pkexec".into(), source: e })?;
@@ -327,7 +357,7 @@ pub fn install_deb(deb: &Path) -> Result<()> {
             let err = String::from_utf8_lossy(&out.stderr);
             let last: Vec<&str> = err.lines().filter(|l| !l.trim().is_empty() && !l.starts_with("N:") && !l.starts_with("W:")).collect();
             let summary = last.iter().rev().take(3).rev().copied().collect::<Vec<_>>().join(" · ");
-            Err(Error::Command { summary: if summary.is_empty() { t!("apt failed (code {})", code.unwrap_or(-1)) } else { summary }, code })
+            Err(Error::Command { summary: if summary.is_empty() { t!("{} failed (code {})", name, code.unwrap_or(-1)) } else { summary }, code })
         }
     }
 }

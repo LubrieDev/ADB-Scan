@@ -438,7 +438,7 @@ impl ComponentHealth {
     /// Why there is no storage data (or the block reserve).
     pub fn storage_detail(&self) -> String {
         match &self.storage {
-            StorageWear::Unknown => tr("The phone does not expose the wear").into(),
+            StorageWear::Unknown => tr("The device does not expose the wear").into(),
             StorageWear::Denied { kind } => t!("{}: reading restricted to root", kind),
             StorageWear::Read { kind, eol, .. } => {
                 let reserve = match eol {

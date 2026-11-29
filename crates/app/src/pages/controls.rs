@@ -99,7 +99,7 @@ fn open_row(title: &str, subtitle: &str, icon: &str) -> (adw::ActionRow, gtk::La
     let row = adw::ActionRow::builder().title(title).subtitle(subtitle).build();
     row.add_prefix(&util::icon(icon));
     let label = util::label("", &["dim"]);
-    let open = gtk::Button::with_label(tr("Open on the phone"));
+    let open = gtk::Button::with_label(tr("Open on the device"));
     open.add_css_class("flat");
     open.set_valign(gtk::Align::Center);
     row.add_suffix(&label);
@@ -113,8 +113,8 @@ impl ControlsPage {
 
         // Notice: this page changes the phone.
         let head = adw::PreferencesGroup::builder()
-            .title(tr("Phone controls"))
-            .description(tr("These controls change the phone immediately, like its quick settings. Every change is checked on the phone and recorded in History."))
+            .title(tr("Device controls"))
+            .description(tr("These controls change the device immediately, like its quick settings. Every change is checked on the device and recorded in History."))
             .build();
         let status = util::label("", &["dim", "caption"]);
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read the state again"));
@@ -127,7 +127,7 @@ impl ControlsPage {
         // Profiles
         let profiles = adw::PreferencesGroup::builder()
             .title(tr("Profiles"))
-            .description(tr("Save the phone's current switches, Do Not Disturb, brightness and screen timeout under a name, and apply them later with one click. Only what differs is changed."))
+            .description(tr("Save the device's current switches, Do Not Disturb, brightness and screen timeout under a name, and apply them later with one click. Only what differs is changed."))
             .build();
         let save_profile = util::pill_button("adb-list-add-symbolic", tr("Save as a profile…"));
         save_profile.add_css_class("flat");
@@ -153,16 +153,16 @@ impl ControlsPage {
         add_switch(&net, Toggle::Bluetooth, "");
         add_switch(&net, Toggle::Airplane, tr("Cuts off the mobile network, Wi-Fi and Bluetooth"));
         add_switch(&net, Toggle::Location, "");
-        let (hotspot_row, hotspot, hotspot_open) = open_row(tr("Wi-Fi hotspot"), tr("Android only lets you turn it on from the phone (without root)"), "adb-link-symbolic");
+        let (hotspot_row, hotspot, hotspot_open) = open_row(tr("Wi-Fi hotspot"), tr("Android only lets you turn it on from the device (without root)"), "adb-link-symbolic");
         net.add(&hotspot_row);
-        let (nfc_row, nfc, nfc_open) = open_row("NFC", tr("Android does not allow changing it over ADB on this phone"), "adb-smartphone-symbolic");
+        let (nfc_row, nfc, nfc_open) = open_row("NFC", tr("Android does not allow changing it over ADB on this device"), "adb-smartphone-symbolic");
         net.add(&nfc_row);
         content.append(&net);
 
         // Private DNS
         let dns_group = adw::PreferencesGroup::builder()
             .title(tr("Private DNS (ad blocking)"))
-            .description(tr("Sends the phone's name lookups, encrypted, to the server you choose. A filtering server blocks ads and trackers in every app, without root or a VPN. If the server cannot be reached, the phone has no Internet until you change it back here or in Settings → Network → Private DNS."))
+            .description(tr("Sends the device's name lookups, encrypted, to the server you choose. A filtering server blocks ads and trackers in every app, without root or a VPN. If the server cannot be reached, the device has no Internet until you change it back here or in Settings → Network → Private DNS."))
             .build();
         let mut dns_names: Vec<String> = vec![tr("Off").into(), tr("Automatic (Android's default)").into()];
         dns_names.extend(controls::dns_presets().iter().map(|p| format!("{} · {}", p.name, p.blurb)));
@@ -191,7 +191,7 @@ impl ControlsPage {
         // Readability
         let read = adw::PreferencesGroup::builder()
             .title(tr("Readability"))
-            .description(tr("To set up the phone of someone who sees less or finds it hard to use: the same options as in Settings → Accessibility, so they can be undone there too."))
+            .description(tr("To set up the device of someone who sees less or finds it hard to use: the same options as in Settings → Accessibility, so they can be undone there too."))
             .build();
         let font_scale = adw::ComboRow::builder().title(tr("Text size")).model(&gtk::StringList::new(&controls::FONT_SCALES.iter().map(|(_, l)| tr(l)).collect::<Vec<_>>())).build();
         font_scale.add_prefix(&util::icon("adb-file-text-symbolic"));
@@ -211,7 +211,7 @@ impl ControlsPage {
         let sound = adw::PreferencesGroup::builder().title(tr("Sound")).build();
         let media = slider_row(tr("Media volume"), "adb-audio-volume-high-symbolic");
         let ring = slider_row(tr("Ring volume"), "adb-audio-volume-low-symbolic");
-        ring.0.set_tooltip_text(Some(tr("Some phones do not allow changing it over ADB: you are then told so and the value goes back to the real one")));
+        ring.0.set_tooltip_text(Some(tr("Some devices do not allow changing it over ADB: you are then told so and the value goes back to the real one")));
         sound.add(&media.0);
         sound.add(&ring.0);
         let dnd = adw::ComboRow::builder().title(tr("Do Not Disturb")).model(&gtk::StringList::new(&Dnd::ALL.iter().map(|d| d.label()).collect::<Vec<_>>())).build();
@@ -228,12 +228,12 @@ impl ControlsPage {
         // Flashlight and panels
         let panels = adw::PreferencesGroup::builder()
             .title(tr("Flashlight and panels"))
-            .description(tr("Android has no shell command for the flashlight: without root you can only open the quick settings panel and tap it on the phone."))
+            .description(tr("Android has no shell command for the flashlight: without root you can only open the quick settings panel and tap it on the device."))
             .build();
         let flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(5).column_spacing(8).row_spacing(8).build();
         let panel_buttons: Vec<(gtk::Button, Action, &str)> = vec![
-            (util::pill_button("adb-weather-clear-symbolic", tr("Quick settings (flashlight)")), Action::QuickSettings, tr("Quick settings opened on the phone")),
-            (util::pill_button("adb-list-symbolic", tr("Notifications")), Action::Notifications, tr("Notifications opened on the phone")),
+            (util::pill_button("adb-weather-clear-symbolic", tr("Quick settings (flashlight)")), Action::QuickSettings, tr("Quick settings opened on the device")),
+            (util::pill_button("adb-list-symbolic", tr("Notifications")), Action::Notifications, tr("Notifications opened on the device")),
             (util::pill_button("adb-chevron-down-symbolic", tr("Close panels")), Action::ClosePanels, tr("Panels closed")),
             (util::pill_button("adb-weather-clear-symbolic", tr("Turn screen on")), Action::ScreenOn, tr("Screen turned on")),
             (util::pill_button("adb-system-lock-screen-symbolic", tr("Turn screen off")), Action::ScreenOff, tr("Screen turned off")),
@@ -245,7 +245,7 @@ impl ControlsPage {
         content.append(&panels);
 
         // Power
-        let power = adw::PreferencesGroup::builder().title(tr("Power")).description(tr("To turn the phone back on, hold down its power button.")).build();
+        let power = adw::PreferencesGroup::builder().title(tr("Power")).description(tr("To turn the device back on, hold down its power button.")).build();
         let pflow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(5).column_spacing(8).row_spacing(8).build();
         let reboot_button = util::pill_button("adb-system-reboot-symbolic", tr("Restart"));
         let off_button = util::pill_button("adb-system-shutdown-symbolic", tr("Power off"));
@@ -256,7 +256,7 @@ impl ControlsPage {
         content.append(&power);
 
         // Open Settings screens
-        let screens = adw::PreferencesGroup::builder().title(tr("Open on the phone")).description(tr("Opens that Settings screen on the phone (unlock it to see it)")).build();
+        let screens = adw::PreferencesGroup::builder().title(tr("Open on the device")).description(tr("Opens that Settings screen on the device (unlock it to see it)")).build();
         let sflow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(4).column_spacing(8).row_spacing(8).homogeneous(true).build();
         let mut screen_buttons = Vec::new();
         for (label, action) in controls::SETTINGS_SCREENS {
@@ -449,7 +449,7 @@ impl ControlsPage {
             let w = this.me.clone();
             b.connect_clicked(move |_| {
                 if let Some(p) = w.upgrade() {
-                    p.run_action(Action::OpenSettings(action), &t!("“{}” opened on the phone", label));
+                    p.run_action(Action::OpenSettings(action), &t!("“{}” opened on the device", label));
                 }
             });
         }
@@ -457,7 +457,7 @@ impl ControlsPage {
             let w = this.me.clone();
             b.connect_clicked(move |_| {
                 if let Some(p) = w.upgrade() {
-                    p.run_action(Action::OpenSettings(action), &t!("{} settings opened on the phone", label));
+                    p.run_action(Action::OpenSettings(action), &t!("{} settings opened on the device", label));
                 }
             });
         }
@@ -587,7 +587,7 @@ impl ControlsPage {
             for (_, r) in &self.access {
                 r.set_sensitive(false);
             }
-            self.status.set_text(tr("Reading the phone's state…"));
+            self.status.set_text(tr("Reading the device's state…"));
         }
         drop(state);
         self.updating.set(false);
@@ -666,7 +666,7 @@ impl ControlsPage {
         let list = self.ctx.settings.borrow().control_profiles.clone();
         let mut rows = Vec::new();
         if list.is_empty() {
-            let row = adw::ActionRow::builder().title(tr("No profiles yet")).subtitle(tr("Set the phone as you like it (for example, for the night) and press “Save as a profile”.")).build();
+            let row = adw::ActionRow::builder().title(tr("No profiles yet")).subtitle(tr("Set the device as you like it (for example, for the night) and press “Save as a profile”.")).build();
             self.profiles.add(&row);
             rows.push(row);
         }
@@ -691,7 +691,7 @@ impl ControlsPage {
             let name = profile.name.clone();
             delete.connect_clicked(move |b| {
                 let w = w.clone();
-                util::confirm(b, &t!("Delete the profile “{}”?", name), tr("Only the profile is deleted: the phone does not change."), tr("Delete"), true, move || {
+                util::confirm(b, &t!("Delete the profile “{}”?", name), tr("Only the profile is deleted: the device does not change."), tr("Delete"), true, move || {
                     let Some(p) = w.upgrade() else { return };
                     {
                         let mut s = p.ctx.settings.borrow_mut();
@@ -711,10 +711,10 @@ impl ControlsPage {
 
     fn ask_profile_name(&self, parent: &gtk::Widget) {
         let Some(state) = self.state.borrow().clone() else {
-            self.ctx.toast(tr("Reading the phone's state…"));
+            self.ctx.toast(tr("Reading the device's state…"));
             return;
         };
-        let dialog = adw::AlertDialog::new(Some(tr("Save as a profile")), Some(tr("The phone's current switches, Do Not Disturb, brightness and screen timeout are saved. Airplane mode and the volumes are not.")));
+        let dialog = adw::AlertDialog::new(Some(tr("Save as a profile")), Some(tr("The device's current switches, Do Not Disturb, brightness and screen timeout are saved. Airplane mode and the volumes are not.")));
         let entry = gtk::Entry::builder().placeholder_text(tr("Name (for example, Night)")).activates_default(true).build();
         dialog.set_extra_child(Some(&entry));
         dialog.add_responses(&[("cancel", tr("Cancel")), ("save", tr("Save"))]);
@@ -837,13 +837,13 @@ impl ControlsPage {
             return;
         };
         let name = self.ctx.device_label(&device);
-        let mut body = t!("{} will shut down cleanly, as with its power button: apps save their state.\n\nADB Scan will lose the connection. To turn it back on, hold down the phone's power button.", name);
+        let mut body = t!("{} will shut down cleanly, as with its power button: apps save their state.\n\nADB Scan will lose the connection. To turn it back on, hold down the device's power button.", name);
         if device.is_wireless() {
             body.push_str(tr("\n\nIt is connected over Wi-Fi: when you turn it on you will have to enable wireless ADB again or connect it over USB."));
         }
         let ctx = self.ctx.clone();
         util::confirm(parent, &t!("Power off {}?", name), &body, tr("Power off"), true, move || {
-            ctx.device_op("power_off", &name, tr("Powering off the phone…"), |adb, serial| adb.power_off(&serial).map(|_| "svc power shutdown".to_string()), |_| {});
+            ctx.device_op("power_off", &name, tr("Powering off the device…"), |adb, serial| adb.power_off(&serial).map(|_| "svc power shutdown".to_string()), |_| {});
         });
     }
 
@@ -864,7 +864,7 @@ impl ControlsPage {
             util::confirm(
                 row,
                 &t!("{} {}?", if on { tr("Turn on") } else { tr("Turn off") }, t.label().to_lowercase()),
-                tr("The phone is connected over Wi-Fi: ADB Scan will lose the connection and will not be able to undo the change. You will have to turn it back on from the phone or connect it over USB."),
+                tr("The device is connected over Wi-Fi: ADB Scan will lose the connection and will not be able to undo the change. You will have to turn it back on from the device or connect it over USB."),
                 if on { tr("Turn on") } else { tr("Turn off") },
                 true,
                 move || {

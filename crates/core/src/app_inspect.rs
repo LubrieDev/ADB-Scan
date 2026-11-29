@@ -574,7 +574,7 @@ pub fn op_label(op: &str) -> String {
         "READ_CALENDAR" => tr("Read the calendar"),
         "GET_ACCOUNTS" => tr("See accounts"),
         "POST_NOTIFICATION" => tr("Show notifications"),
-        "WAKE_LOCK" => tr("Keep the phone awake"),
+        "WAKE_LOCK" => tr("Keep the device awake"),
         "START_FOREGROUND" => tr("Foreground service"),
         "SYSTEM_ALERT_WINDOW" => tr("Display over other apps"),
         "GET_USAGE_STATS" => tr("Usage statistics"),

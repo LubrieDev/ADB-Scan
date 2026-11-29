@@ -156,7 +156,7 @@ returns to its real value and the reason is explained.
 - CPU, GPU, display and the rest have no wear measurement at all in Android: a
   percentage that does not exist is not shown.
 
-## Phone data
+## Device data
 
 - IMEI, IMSI and ICCID are read with `service call iphonesubinfo`, whose
   numbering changes between Android versions. Each value is only accepted if
@@ -194,7 +194,7 @@ returns to its real value and the reason is explained.
 
 - The **Terminal** is a real terminal: what the phone prints (for example,
   `ip addr` or `getprop ro.serialno`) appears as is. Its title is hidden.
-- On the **Phone data** page, the eye and “Show all” still reveal values: it is
+- On the **Device data** page, the eye and “Show all” still reveal values: it is
   a deliberate action.
 - The **copy** buttons copy the real value, and **exports** (CSV, reports,
   logcat) contain the real data: they are not display.

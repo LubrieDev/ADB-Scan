@@ -160,7 +160,8 @@ fn scroll_longest(root: &gtk::Widget, fraction: f64) {
 }
 
 /// Capture mode: clicks the first visible button whose text is `label`, also
-/// a button with an icon and a text (`util::pill_button`).
+/// a button with an icon and a text (`util::pill_button`) or only an icon
+/// whose tooltip is `label`.
 fn click_button(root: &gtk::Widget, label: &str) -> bool {
     use gtk::prelude::*;
     fn has_label(w: &gtk::Widget, label: &str) -> bool {
@@ -180,7 +181,8 @@ fn click_button(root: &gtk::Widget, label: &str) -> bool {
         return false;
     }
     if let Some(b) = root.downcast_ref::<gtk::Button>() {
-        if b.label().is_some_and(|l| l == label) || (b.label().is_none() && has_label(b.upcast_ref(), label)) {
+        let icon_only = || b.label().is_none() && b.tooltip_text().is_some_and(|t| t == label);
+        if b.label().is_some_and(|l| l == label) || (b.label().is_none() && has_label(b.upcast_ref(), label)) || icon_only() {
             b.emit_clicked();
             return true;
         }

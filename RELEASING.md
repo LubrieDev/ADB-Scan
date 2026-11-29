@@ -2,8 +2,10 @@
 
 Pushing a tag `vX.Y.Z` runs [`.github/workflows/release.yml`](.github/workflows/release.yml):
 it checks that the tag matches the version in `Cargo.toml`, builds the `.deb`
-on Ubuntu 24.04 with `cargo-deb` and publishes a GitHub Release with the
-`.deb` attached. Installed copies of ADB Scan see the new release the next
+on Ubuntu 24.04 with `cargo-deb`, packs the same binary into the `.rpm` for
+Fedora with `cargo-generate-rpm`, installs that `.rpm` with dnf in a
+`fedora:latest` container (a dependency Fedora does not have stops the release
+there), and publishes a GitHub Release with both packages attached. Installed copies of ADB Scan see the new release the next
 time they start, with an **Update now** button that downloads and installs
 it. That button needs the SHA-256 sum GitHub computes when a file is uploaded
 to a release: upload the files with the workflows (or by hand on the release
@@ -43,7 +45,8 @@ from the Actions tab; the other's file stays.
    ```
 
 5. Only then tag and push the tag, which publishes the release. Tagging
-   before Windows is green can publish a release with the `.deb` alone.
+   before Windows is green can publish a release with the Linux packages
+   alone.
 
    ```sh
    git tag v1.1.0
@@ -55,7 +58,9 @@ from the Actions tab; the other's file stays.
    (they can be edited there).
 
 Tags with a suffix, such as `v1.2.0-beta.1`, are published as pre-releases:
-the app's update check ignores them.
+the app's update check ignores them. RPM versions cannot contain `-`, so the
+`.rpm` of `v1.2.0-beta.1` is version `1.2.0~beta.1` (rpm sorts it before
+`1.2.0`).
 
 If the tag and `Cargo.toml` do not match, the workflow stops with an error
 and nothing is published. Delete the tag, fix the version and tag again:
@@ -74,3 +79,18 @@ cargo deb -p adb-scan     # → target/debian/adb-scan_<version>-1_amd64.deb
 
 The package metadata (maintainer, description, dependencies, files) is in
 `[package.metadata.deb]` of `crates/app/Cargo.toml`.
+
+## Building the .rpm locally
+
+It packs the binary of the release build, so build it first (`cargo deb`
+does, or `cargo build --release -p adb-scan`):
+
+```sh
+cargo install cargo-generate-rpm   # once
+cargo generate-rpm -p crates/app   # → target/generate-rpm/adb-scan-<version>-1.x86_64.rpm
+```
+
+The package metadata (dependencies, files, the udev scriptlets) is in
+`[package.metadata.generate-rpm]` of `crates/app/Cargo.toml`. Its
+dependencies are Fedora package names, written by hand: the binary is linked
+on Ubuntu, so reading its libraries there would name Ubuntu's.

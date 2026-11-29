@@ -688,7 +688,7 @@ impl FilesPage {
         util::confirm(
             &self.root,
             &t!("Delete {} items?", sel.len()),
-            &t!("{}{}\n\nThey will be permanently deleted from the phone (there is no trash).", names, more),
+            &t!("{}{}\n\nThey will be permanently deleted from the device (there is no trash).", names, more),
             tr("Delete"),
             true,
             move || {
@@ -734,7 +734,7 @@ impl FilesPage {
         let pick = move || {
             let w = w.clone();
             let Some(t) = w.upgrade() else { return };
-            util::pick_folder(&t.root, tr("Folder for the phone's photos"), move |dest| {
+            util::pick_folder(&t.root, tr("Folder for the device's photos"), move |dest| {
                 if let Some(t) = w.upgrade() {
                     t.ctx.settings.borrow_mut().photos_dir = dest.display().to_string();
                     t.ctx.save_settings();
@@ -746,7 +746,7 @@ impl FilesPage {
             pick();
             return;
         }
-        let dialog = adw::AlertDialog::new(Some(tr("Copy new photos")), Some(&t!("The photos and videos not yet in this folder will be copied:\n{}\n\nNothing on the phone is deleted or changed.", dir)));
+        let dialog = adw::AlertDialog::new(Some(tr("Copy new photos")), Some(&t!("The photos and videos not yet in this folder will be copied:\n{}\n\nNothing on the device is deleted or changed.", dir)));
         dialog.add_responses(&[("cancel", tr("Cancel")), ("other", tr("Another folder…")), ("copy", tr("Copy"))]);
         dialog.set_response_appearance("copy", adw::ResponseAppearance::Suggested);
         dialog.set_default_response(Some("copy"));

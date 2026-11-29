@@ -24,8 +24,8 @@ impl ScheduledAction {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::PowerOff => tr("Power off the phone"),
-            Self::Reboot => tr("Restart the phone"),
+            Self::PowerOff => tr("Power off the device"),
+            Self::Reboot => tr("Restart the device"),
             Self::StopAll => tr("Stop all apps"),
             Self::DndOn => tr("Turn on Do Not Disturb"),
             Self::DndOff => tr("Turn off Do Not Disturb"),

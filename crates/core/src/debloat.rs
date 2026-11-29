@@ -72,7 +72,7 @@ pub fn list() -> Vec<Bloat> {
         b("Facebook", "com.facebook.system", "Facebook App Installer", tr("Installs Facebook apps without Play Store. Not needed to use Facebook."), Recommended),
         b("Facebook", "com.facebook.katana", "Facebook", tr("The Facebook app preinstalled by the manufacturer. It can be installed again from Play Store."), Optional),
         // Other preinstalled third-party apps.
-        b("Netflix", "com.netflix.partner.activation", "Netflix Partner Activation", tr("Tells Netflix the phone came with the app preinstalled. Not needed to use Netflix."), Recommended),
+        b("Netflix", "com.netflix.partner.activation", "Netflix Partner Activation", tr("Tells Netflix the device came with the app preinstalled. Not needed to use Netflix."), Recommended),
         b("Netflix", "com.netflix.mediaclient", "Netflix", tr("Preinstalled Netflix app. It can be installed again from Play Store."), Optional),
         b("Microsoft", "com.microsoft.skydrive", "OneDrive", tr("Preinstalled Microsoft cloud storage."), Optional),
         b("Microsoft", "com.linkedin.android", "LinkedIn", tr("Preinstalled LinkedIn app."), Recommended),
@@ -101,10 +101,10 @@ pub fn list() -> Vec<Bloat> {
         b("Google", "com.google.android.calendar", "Google Calendar", tr("Calendar app. Your events stay in your Google account."), Optional),
         b("Google", "com.google.android.apps.translate", "Google Translate", tr("Translator."), Optional),
         b("Google", "com.google.android.apps.wellbeing", "Digital Wellbeing", tr("Screen time, app timers and bedtime mode."), Optional),
-        b("Google", "com.google.android.projection.gearhead", "Android Auto", tr("Phone on the car's screen. Needed only if you use Android Auto."), Optional),
+        b("Google", "com.google.android.projection.gearhead", "Android Auto", tr("Device on the car's screen. Needed only if you use Android Auto."), Optional),
         b("Google", "com.google.ar.core", "Google Play Services for AR", tr("Augmented reality. Some games and shops with AR need it."), Optional),
         b("Google", "com.google.android.apps.googleassistant", "Google Assistant", tr("Shortcut to the assistant. The Google app still provides it."), Optional),
-        b("Google", "com.google.android.apps.restore", "Data Restore Tool", tr("Copies apps and data from another phone during setup. Not used afterwards."), Expert),
+        b("Google", "com.google.android.apps.restore", "Data Restore Tool", tr("Copies apps and data from another device during setup. Not used afterwards."), Expert),
         b("Google", "com.google.android.googlequicksearchbox", "Google", tr("Google search, Discover and the assistant. The search widget and “Hey Google” stop working."), Expert),
         // Xiaomi (MIUI / HyperOS).
         b("Xiaomi", "com.miui.analytics", "MIUI Analytics", tr("Collects usage data for Xiaomi."), Recommended),

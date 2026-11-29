@@ -97,24 +97,24 @@ fn freed_memory() {
 /// of them in picture-in-picture, and the split-screen containers.
 const STACKS: &str = "@@@STACKS@@@
 RootTask id=1 bounds=[0,0][1216,2688] displayId=0 userId=0
- configuration={1.0 334mcc20mnc [es_MX] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
+ configuration={1.0 1mcc1mnc [en_US] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
   taskId=2: com.zte.mifavor.launcher/com.android.launcher3.uioverrides.QuickstepLauncher bounds=[0,0][1216,2688] userId=0 visible=true topActivity=ComponentInfo{com.zte.mifavor.launcher/com.android.launcher3.uioverrides.QuickstepLauncher}
 
 RootTask id=3 bounds=[0,0][1216,2688] displayId=0 userId=0
- configuration={1.0 334mcc20mnc [es_MX] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
+ configuration={1.0 1mcc1mnc [en_US] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
   taskId=4: unknown bounds=[0,0][1216,2688] userId=0 visible=false
   taskId=5: unknown bounds=[0,2688][1216,4032] userId=0 visible=false
 
 RootTask id=190 bounds=[0,0][1216,2688] displayId=0 userId=0
- configuration={1.0 334mcc20mnc [es_MX] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
+ configuration={1.0 1mcc1mnc [en_US] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
   taskId=190: com.example.chat/.MainActivity bounds=[0,0][1216,2688] userId=0 visible=false topActivity=ComponentInfo{com.example.chat/com.example.chat.MainActivity}
 
 RootTask id=191 bounds=[0,0][1216,2688] displayId=0 userId=0
- configuration={1.0 334mcc20mnc [es_MX] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
+ configuration={1.0 1mcc1mnc [en_US] ldltr sw374dp winConfig={ mBounds=Rect(0, 0 - 1216, 2688) mWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.980}
   taskId=191: com.android.settings/.Settings bounds=[0,0][1216,2688] userId=0 visible=false topActivity=ComponentInfo{com.android.settings/com.android.settings.Settings}
 
 RootTask id=192 bounds=[800,2000][1216,2400] displayId=0 userId=0
- configuration={1.0 334mcc20mnc [es_MX] ldltr sw374dp winConfig={ mBounds=Rect(800, 2000 - 1216, 2400) mWindowingMode=pinned mActivityType=standard mAlwaysOnTop=on mRotation=ROTATION_0} s.980}
+ configuration={1.0 1mcc1mnc [en_US] ldltr sw374dp winConfig={ mBounds=Rect(800, 2000 - 1216, 2400) mWindowingMode=pinned mActivityType=standard mAlwaysOnTop=on mRotation=ROTATION_0} s.980}
   taskId=192: com.example.video/.PlayerActivity bounds=[800,2000][1216,2400] userId=0 visible=true
 @@@MEM@@@
 MemAvailable:    6535292 kB

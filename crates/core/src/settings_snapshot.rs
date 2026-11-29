@@ -143,6 +143,26 @@ pub fn load(serial: &str) -> Vec<Snapshot> {
     std::fs::read_to_string(file(serial)).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default()
 }
 
+/// Deletes a phone's saved snapshots (nothing to do if there are none).
+pub fn delete(serial: &str) -> std::io::Result<()> {
+    match std::fs::remove_file(file(serial)) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Deletes the snapshots of every phone (History → Clear history).
+pub fn delete_all() -> std::io::Result<()> {
+    let dir = crate::paths::data_dir().join("settings-snapshots");
+    let Ok(entries) = std::fs::read_dir(&dir) else { return Ok(()) };
+    for e in entries.flatten() {
+        if e.path().extension().is_some_and(|x| x == "json") {
+            std::fs::remove_file(e.path())?;
+        }
+    }
+    Ok(())
+}
+
 /// Adds a snapshot and keeps the newest [`MAX_SNAPSHOTS`].
 pub fn save(serial: &str, snapshot: Snapshot) -> std::io::Result<Vec<Snapshot>> {
     let mut all = load(serial);
@@ -162,7 +182,7 @@ pub fn save(serial: &str, snapshot: Snapshot) -> std::io::Result<Vec<Snapshot>> 
 /// Readable namespace.
 pub fn namespace_label(ns: &str) -> &'static str {
     match ns {
-        "global" => tr("Global (whole phone)"),
+        "global" => tr("Global (whole device)"),
         "system" => tr("System (screen and sound)"),
         _ => tr("Secure (privacy and security)"),
     }

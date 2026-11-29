@@ -87,7 +87,7 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
     match ctx.adb() {
         Some(a) => rows.push((0, tr("ADB available").into(), a.path().display().to_string())),
         None if cfg!(windows) => rows.push((2, tr("ADB not found").into(), tr("Reinstall ADB Scan: adb.exe comes in its platform-tools folder").into())),
-        None => rows.push((2, tr("ADB not found").into(), tr("Install adb: sudo apt install adb").into())),
+        None => rows.push((2, tr("ADB not found").into(), t!("Install adb: {}", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Adb])))),
     }
     if let Some(p) = ctx.monitor_problem() {
         rows.push((1, tr("ADB server").into(), p));
@@ -95,14 +95,14 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
     let selected_usb = ctx.selected_usb();
     let phone = selected_usb.as_ref();
     if !usb::HOST_USB {
-        rows.push((3, tr("Phone over USB").into(), tr("Not available on Windows: the phone is seen only through adb").into()));
+        rows.push((3, tr("Device over USB").into(), tr("Not available on Windows: the device is seen only through adb").into()));
     }
     match phone {
         Some(u) => {
-            rows.push((0, tr("Phone connected over USB").into(), format!("{} · {}", u.display_name(), u.speed_label())));
+            rows.push((0, tr("Device connected over USB").into(), format!("{} · {}", u.display_name(), u.speed_label())));
             match u.mode {
                 UsbMode::Adb => rows.push((0, tr("USB debugging interface").into(), tr("Present (ADB)").into())),
-                UsbMode::Fastboot => rows.push((1, tr("Fastboot mode").into(), tr("The phone is in the bootloader").into())),
+                UsbMode::Fastboot => rows.push((1, tr("Fastboot mode").into(), tr("The device is in the bootloader").into())),
                 UsbMode::Edl => rows.push((1, tr("EDL mode (Qualcomm)").into(), tr("Emergency download mode").into())),
                 // No debugging is not a failure: the basic analysis works.
                 UsbMode::Other => rows.push((
@@ -118,11 +118,11 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
             }
         }
         None if dev.as_ref().is_some_and(|d| d.is_wireless()) || !usb::HOST_USB => {}
-        None => rows.push((3, tr("Phone over USB").into(), tr("No connected Android phone detected").into())),
+        None => rows.push((3, tr("Device over USB").into(), tr("No connected Android device detected").into())),
     }
     match dev.as_ref().map(|d| d.state) {
         Some(DeviceState::Device) => rows.push((0, tr("Debugging authorised").into(), tr("ADB has full access").into())),
-        Some(DeviceState::Unauthorized) => rows.push((1, tr("Waiting for authorisation").into(), tr("Accept the “Allow USB debugging?” prompt on the phone").into())),
+        Some(DeviceState::Unauthorized) => rows.push((1, tr("Waiting for authorisation").into(), tr("Accept the “Allow USB debugging?” prompt on the device").into())),
         Some(s) => rows.push((1, t!("State: {}", s.label()), String::new())),
         None if phone.is_some_and(|u| u.mode == UsbMode::Adb) => rows.push((3, tr("Authorisation").into(), tr("ADB does not see the device yet").into())),
         None => {}
@@ -197,20 +197,20 @@ impl ConnectionPage {
         summary.group.set_header_suffix(Some(&refresh));
         let cable = Section::new(tr("Cable"), Some(tr("What is read from the hardware and what is deduced (marked as probable).")));
         let pc = Section::new(tr("PC port"), None);
-        let phone = Section::new(tr("Phone's port"), None);
+        let phone = Section::new(tr("Device's port"), None);
         let power = Section::new(tr("Power"), None);
         let stability = Section::new(tr("Stability"), None);
         let speed = adw::PreferencesGroup::builder().title(tr("Real speed")).build();
         let speed_row = adw::ActionRow::builder()
             .title(tr("Measure the transfer speed"))
-            .subtitle(tr("Sends 128 MB to the phone and reads them back. Nothing is left on the phone."))
+            .subtitle(tr("Sends 128 MB to the device and reads them back. Nothing is left on the device."))
             .build();
         let speed_button = util::pill_button("adb-activity-symbolic", tr("Measure"));
         speed_button.set_valign(gtk::Align::Center);
         speed_row.add_suffix(&speed_button);
         speed.add(&speed_row);
-        let speed_up = util::info_row(tr("PC → phone"));
-        let speed_down = util::info_row(tr("Phone → PC"));
+        let speed_up = util::info_row(tr("PC → device"));
+        let speed_down = util::info_row(tr("Device → PC"));
         for (r, _) in [&speed_up, &speed_down] {
             r.set_visible(false);
             speed.add(r);
@@ -229,7 +229,7 @@ impl ConnectionPage {
         wifi_box.append(&now_group);
         let wireless = adw::PreferencesGroup::builder()
             .title(tr("Wireless ADB"))
-            .description(tr("Turns on ADB over TCP (port 5555) and connects over Wi-Fi so you can unplug the cable. The phone and the PC must be on the same network."))
+            .description(tr("Turns on ADB over TCP (port 5555) and connects over Wi-Fi so you can unplug the cable. The device and the PC must be on the same network."))
             .build();
         let enable_row = adw::ActionRow::builder().title(tr("Switch this device to Wi-Fi")).subtitle("adb tcpip 5555 + adb connect IP:5555").build();
         let enable_btn = gtk::Button::with_label(tr("Turn on"));
@@ -256,11 +256,11 @@ impl ConnectionPage {
         let diag_box = util::vbox(18);
         let diag = Section::new(tr("Connection diagnosis"), None);
         diag_box.append(&diag.group);
-        let usb_mode = adw::PreferencesGroup::builder().title(tr("Phone USB mode")).description(tr("Switching to MTP or PTP without ADB cuts USB debugging until the cable is reconnected.")).build();
+        let usb_mode = adw::PreferencesGroup::builder().title(tr("Device USB mode")).description(tr("Switching to MTP or PTP without ADB cuts USB debugging until the cable is reconnected.")).build();
         for (func, title, sub) in [
             ("mtp", tr("File transfer (MTP)"), tr("Turns off ADB over USB")),
             ("ptp", tr("Photos (PTP)"), tr("Turns off ADB over USB")),
-            ("rndis", tr("USB tethering"), tr("The PC uses the phone's data")),
+            ("rndis", tr("USB tethering"), tr("The PC uses the device's data")),
             ("none", tr("Charging only"), tr("Turns off ADB over USB")),
         ] {
             let row = adw::ActionRow::builder().title(title).subtitle(sub).activatable(true).build();
@@ -272,7 +272,7 @@ impl ConnectionPage {
                 util::confirm(
                     r,
                     &t!("Switch to “{}”?", title),
-                    tr("The ADB connection over USB may close. To get it back, unplug and replug the cable or choose “File transfer” on the phone."),
+                    tr("The ADB connection over USB may close. To get it back, unplug and replug the cable or choose “File transfer” on the device."),
                     tr("Switch"),
                     false,
                     move || {
@@ -441,14 +441,14 @@ impl ConnectionPage {
             self.summary.status(
                 Level::Info,
                 tr("PC side: not available on Windows"),
-                tr("The cable and the PC's port are read from Linux's USB system. The phone's port, the power, the cuts and the speed test come through adb and do work."),
+                tr("The cable and the PC's port are read from Linux's USB system. The device's port, the power, the cuts and the speed test come through adb and do work."),
             );
         } else if dev.is_none() {
             let wireless = self.ctx.selected_device().is_some_and(|d| d.is_wireless());
             self.summary.status(
                 Level::Info,
-                tr("No phone on the USB cable"),
-                if wireless { tr("The selected phone is connected over Wi-Fi: see the Wi-Fi tab.") } else { tr("Connect the phone with a cable to see the link, the cable and the ports.") },
+                tr("No device on the USB cable"),
+                if wireless { tr("The selected device is connected over Wi-Fi: see the Wi-Fi tab.") } else { tr("Connect the device with a cable to see the link, the cable and the ports.") },
             );
         }
         for f in &a.findings {
@@ -526,7 +526,7 @@ impl ConnectionPage {
                 self.pc.value(tr("Controller"), &c.name, Some(&sub));
             }
             if let Some(ma) = p.max_power_ma {
-                self.pc.value(tr("Power the phone asks for"), &format!("{ma} mA"), Some(tr("What its USB configuration declares; charging is negotiated separately")));
+                self.pc.value(tr("Power the device asks for"), &format!("{ma} mA"), Some(tr("What its USB configuration declares; charging is negotiated separately")));
             }
             let lpm = match p.lpm.as_str() {
                 "u1_u2" => tr("U1 and U2"),
@@ -574,13 +574,13 @@ impl ConnectionPage {
         }
         self.speed_group.set_visible(phone.is_some());
         if pc.is_some() && phone.is_none() {
-            self.summary.status(Level::Info, tr("Needs ADB"), tr("The phone's side (its port, power and cuts) is read with USB or wireless debugging turned on."));
+            self.summary.status(Level::Info, tr("Needs ADB"), tr("The device's side (its port, power and cuts) is read with USB or wireless debugging turned on."));
         }
         match &phone {
             None => {}
             Some(Err(e)) => {
                 for s in [&self.phone, &self.power, &self.stability] {
-                    s.status(Level::Warning, tr("Could not read the phone"), e);
+                    s.status(Level::Warning, tr("Could not read the device"), e);
                 }
             }
             Some(Ok(ph)) => self.render_phone(ph),
@@ -619,7 +619,7 @@ impl ConnectionPage {
         if !ph.data_role.is_empty() {
             let data = match ph.data_role.as_str() {
                 "device" => tr("Device: the PC is in charge"),
-                "host" => tr("Host: the phone is in charge"),
+                "host" => tr("Host: the device is in charge"),
                 other => other,
             };
             let power = match ph.power_role.as_str() {
@@ -631,7 +631,7 @@ impl ConnectionPage {
         }
         let (connector, level) = match ph.contaminant.as_str() {
             "not detected" => (tr("Clean"), None),
-            "not supported" => (tr("This phone does not check it"), None),
+            "not supported" => (tr("This device does not check it"), None),
             "disabled" => (tr("Check turned off"), None),
             "detected" => (tr("Moisture or dirt detected"), Some(Level::Problem)),
             "" => ("", None),
@@ -648,7 +648,7 @@ impl ConnectionPage {
             s.value(tr("Data over USB"), v, None);
         }
         let warnings = match ph.supports_compliance {
-            Some(false) => tr("This phone does not report them").to_string(),
+            Some(false) => tr("This device does not report them").to_string(),
             _ if ph.compliance.is_empty() => tr("None").to_string(),
             _ => ph.compliance.iter().map(|w| link::compliance_label(w)).collect::<Vec<_>>().join(" · "),
         };
@@ -677,7 +677,7 @@ impl ConnectionPage {
         p.value(tr("Android sees the cable"), source, Some(tr("A USB-C port that offers 1.5 A or 3 A counts as a charger")));
         if let (Some(ua), Some(uv)) = (ph.max_current_ua, ph.max_voltage_uv) {
             let (a, v) = (ua as f64 / 1e6, uv as f64 / 1e6);
-            p.value(tr("Offered"), &format!("{} V · {} A · {} W", format::number(Some(v), 1), format::number(Some(a), 1), format::number(Some(a * v), 1)), Some(tr("What the port announces; the phone may take less")));
+            p.value(tr("Offered"), &format!("{} V · {} A · {} W", format::number(Some(v), 1), format::number(Some(a), 1), format::number(Some(a * v), 1)), Some(tr("What the port announces; the device may take less")));
         }
         let kind = match ph.charge_type.as_str() {
             "Fast" => tr("fast charging"),
@@ -700,11 +700,11 @@ impl ConnectionPage {
                 p.value(tr("Charging now"), &value, Some(&sub));
             }
             Some(link::ChargeNow::PausedAtLimit(limit)) => {
-                p.status(Level::Info, &t!("Charging paused at {} %", limit), tr("The phone stops charging there to protect the battery; it is not a problem with the cable or the port."));
+                p.status(Level::Info, &t!("Charging paused at {} %", limit), tr("The device stops charging there to protect the battery; it is not a problem with the cable or the port."));
             }
             Some(link::ChargeNow::Full) => p.value(tr("Charging now"), tr("Battery full"), None),
             Some(link::ChargeNow::Discharging(w)) => {
-                let sub = w.map(|w| t!("The phone is using {} W from its battery", format::number(Some(w), 1)));
+                let sub = w.map(|w| t!("The device is using {} W from its battery", format::number(Some(w), 1)));
                 p.value(tr("Charging now"), tr("Not charging"), sub.as_deref());
             }
             None => {}
@@ -714,10 +714,10 @@ impl ConnectionPage {
         let st = link::stability(&ph.events, ph.now);
         let st_section = &self.stability;
         if st.disconnects == 0 {
-            st_section.status(Level::Ok, tr("No cuts recorded"), tr("The phone keeps its latest USB events: none is a cut."));
+            st_section.status(Level::Ok, tr("No cuts recorded"), tr("The device keeps its latest USB events: none is a cut."));
         } else {
             st_section.add(&cuts_timeline(&ph.events, ph.now));
-            st_section.value(tr("Cuts in the phone's log"), &st.disconnects.to_string(), Some(tr("Includes unplugging it and changing the USB mode")));
+            st_section.value(tr("Cuts in the device's log"), &st.disconnects.to_string(), Some(tr("Includes unplugging it and changing the USB mode")));
             let worst = t!("{} · {}", st.worst_minute, st.worst_at);
             if st.worst_minute >= link::UNSTABLE_CUTS_PER_MINUTE {
                 // An old burst stays as a note: the connection may be fine now.
@@ -753,7 +753,7 @@ impl ConnectionPage {
                 match res {
                     Ok(r) => {
                         let ceiling = t.last.borrow().1.as_ref().and_then(|p| p.speed_mbps).map(link::link_ceiling_mbs);
-                        let sub = ceiling.map(|c| t!("The link alone allows up to {} MB/s; ADB and the phone's storage are usually the limit.", format::number(Some(c), 0)));
+                        let sub = ceiling.map(|c| t!("The link alone allows up to {} MB/s; ADB and the device's storage are usually the limit.", format::number(Some(c), 0)));
                         for ((row, label), v) in [(&t.speed_up, r.upload_mbs), (&t.speed_down, r.download_mbs)] {
                             label.set_text(&format!("{} MB/s", format::number(Some(v), 1)));
                             if let Some(s) = &sub {
@@ -841,7 +841,7 @@ impl ConnectionPage {
             return;
         };
         let Some(ip) = self.ctx.snapshot().and_then(|s| s.network.wifi_ipv4()) else {
-            self.ctx.toast(tr("The phone has no Wi-Fi IP. Connect it to a network first."));
+            self.ctx.toast(tr("The device has no Wi-Fi IP. Connect it to a network first."));
             return;
         };
         button.set_sensitive(false);
@@ -958,6 +958,6 @@ fn cuts_timeline(events: &[link::UsbEvent], now: Option<f64>) -> adw::Preference
     let row = adw::PreferencesRow::new();
     row.set_activatable(false);
     row.set_child(Some(&content));
-    row.set_tooltip_text(Some(tr("Each mark is a cut recorded by the phone; a thick band is a burst of cuts")));
+    row.set_tooltip_text(Some(tr("Each mark is a cut recorded by the device; a thick band is a burst of cuts")));
     row
 }

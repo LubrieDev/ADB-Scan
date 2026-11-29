@@ -167,6 +167,10 @@ pub struct Settings {
     /// product): the Flasher uses them to check that the phone in fastboot is
     /// the expected model.
     pub device_ids: BTreeMap<String, Vec<String>>,
+    /// The phone's own serial number (`ro.serialno`) of each serial that is
+    /// not it (wireless `IP:port`): tells two phones of the same model apart
+    /// in Your devices (see `home`).
+    pub hardware_serials: BTreeMap<String, String>,
     pub wireless_history: Vec<String>,
     /// Fastest USB link (Mb/s) each phone has reached on this PC, by serial
     /// number: tells a slow cable from a slow phone.
@@ -247,6 +251,7 @@ impl Default for Settings {
             scrcpy_active_preset: tr("Balanced").into(),
             nicknames: BTreeMap::new(),
             device_ids: BTreeMap::new(),
+            hardware_serials: BTreeMap::new(),
             wireless_history: Vec::new(),
             usb_best_speed: BTreeMap::new(),
             speed_tests: Vec::new(),
@@ -356,6 +361,34 @@ impl Settings {
         }
     }
 
+    /// Forgets what is remembered of a device under these serials: nickname,
+    /// identifiers, USB speed, wireless addresses and speed tests. The
+    /// automations, made by the user, are kept.
+    pub fn forget_device(&mut self, serials: &[String]) {
+        for s in serials {
+            self.nicknames.remove(s);
+            self.device_ids.remove(s);
+            self.hardware_serials.remove(s);
+            self.usb_best_speed.remove(s);
+        }
+        self.wireless_history.retain(|a| !serials.contains(a));
+        self.speed_tests.retain(|t| !serials.contains(&t.serial));
+        if serials.contains(&self.last_device) {
+            self.last_device.clear();
+        }
+    }
+
+    /// Remembers the phone's serial number behind an ADB serial that is not it
+    /// (over Wi-Fi); `true` if it changed.
+    pub fn remember_hardware_serial(&mut self, serial: &str, serialno: &str) -> bool {
+        let hw = serialno.trim();
+        if hw.is_empty() || hw == serial || self.hardware_serials.get(serial).map(String::as_str) == Some(hw) {
+            return false;
+        }
+        self.hardware_serials.insert(serial.to_string(), hw.to_string());
+        true
+    }
+
     /// Saves a phone's identifiers; `true` if they changed.
     pub fn remember_device_ids(&mut self, serial: &str, ids: Vec<String>) -> bool {
         let mut clean: Vec<String> = Vec::new();
@@ -421,6 +454,27 @@ pub fn mksh_history_rc(history: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn forget_device_keeps_the_others() {
+        let mut s = Settings::default();
+        let moto = vec!["192.168.1.35:38343".to_string(), "ZY22".to_string()];
+        s.nicknames.insert("ZY22".into(), "Moto de prueba".into());
+        s.nicknames.insert("R92X".into(), "Tablet".into());
+        s.device_ids.insert("192.168.1.35:38343".into(), vec!["moto e20".into(), "aruba".into()]);
+        s.usb_best_speed.insert("ZY22".into(), 480);
+        s.wireless_history = vec!["192.168.1.35:38343".into(), "192.168.1.50:5555".into()];
+        s.last_device = "ZY22".into();
+        assert!(s.remember_hardware_serial("192.168.1.35:38343", "ZY22\n"));
+        assert!(!s.remember_hardware_serial("192.168.1.35:38343", "ZY22"), "unchanged");
+        assert!(!s.remember_hardware_serial("ZY22", "ZY22"), "over USB it is the serial itself");
+        s.forget_device(&moto);
+        assert!(s.hardware_serials.is_empty());
+        assert_eq!(s.nicknames.len(), 1);
+        assert!(s.device_ids.is_empty() && s.usb_best_speed.is_empty());
+        assert_eq!(s.wireless_history, vec!["192.168.1.50:5555".to_string()]);
+        assert!(s.last_device.is_empty());
+    }
 
     fn tmp(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("adbscan-test-{}-{name}", std::process::id()));

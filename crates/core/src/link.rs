@@ -651,9 +651,9 @@ pub fn compliance_label(code: &str) -> String {
         "DEBUG_ACCESSORY" => tr("A debug accessory is connected").into(),
         "BC_1_2" => tr("An old charger standard (BC 1.2) over USB-C").into(),
         "MISSING_RP" => tr("The cable or charger does not identify itself (missing Rp)").into(),
-        "INPUT_POWER_LIMITED" => tr("The charger gives less power than the phone needs").into(),
+        "INPUT_POWER_LIMITED" => tr("The charger gives less power than the device needs").into(),
         "MISSING_DATA_LINES" => tr("The cable has no data wires").into(),
-        "ENUMERATION_FAIL" => tr("The PC could not recognise the phone").into(),
+        "ENUMERATION_FAIL" => tr("The PC could not recognise the device").into(),
         "FLAKY_CONNECTION" => tr("The connection keeps dropping").into(),
         "UNRELIABLE_IO" => tr("Data transfers fail on this connection").into(),
         other => other.to_string(),
@@ -693,9 +693,9 @@ pub fn assess(pc: Option<&PcLink>, phone: Option<&PhoneLink>, best_mbps: Option<
         (_, Some(_)) => (Some(true), tr("According to the cable's chip").to_string()),
         (Some(s), _) if s >= 5000 => (Some(true), tr("The link runs at USB 3 speed, so the cable has the USB 3 wires").to_string()),
         (Some(s), _) if s <= 480 && port_ss && best_mbps.is_some_and(|b| b >= 5000) => {
-            (Some(false), tr("This port and this phone have reached USB 3 before; now they link at USB 2.0").to_string())
+            (Some(false), tr("This port and this device have reached USB 3 before; now they link at USB 2.0").to_string())
         }
-        (Some(s), _) if s <= 480 => (None, tr("At USB 2.0 speed it cannot be told whether the cable or the phone is the limit").to_string()),
+        (Some(s), _) if s <= 480 => (None, tr("At USB 2.0 speed it cannot be told whether the cable or the device is the limit").to_string()),
         _ => (None, String::new()),
     };
 
@@ -706,18 +706,18 @@ pub fn assess(pc: Option<&PcLink>, phone: Option<&PhoneLink>, best_mbps: Option<
             find!(
 Level::Warning,
                 tr("The cable limits the speed").into(),
-                t!("The link runs at {}, but this phone reached {} on this PC before. Use a USB 3 cable (or plug it in directly, without adapters).", speed_label(s), speed_label(best_mbps.unwrap_or(0))),
+                t!("The link runs at {}, but this device reached {} on this PC before. Use a USB 3 cable (or plug it in directly, without adapters).", speed_label(s), speed_label(best_mbps.unwrap_or(0))),
             );
         } else if s <= 480 && port_ss {
             find!(
 Level::Info,
                 tr("USB 2.0 link").into(),
-                tr("The PC's port supports USB 3, but the link runs at 480 Mb/s. Many phones only have USB 2.0; if yours has USB 3, try another cable.").into(),
+                tr("The PC's port supports USB 3, but the link runs at 480 Mb/s. Many devices only have USB 2.0; if yours has USB 3, try another cable.").into(),
             );
         } else if s <= 480 && !port_ss {
             find!(Level::Info, tr("USB 2.0 port").into(), tr("This PC port only supports USB 2.0 (480 Mb/s). A blue or USB-C port is usually faster.").into());
         } else if let Some(l) = limit.filter(|l| *l > s) {
-            find!(Level::Info, t!("Link at {}", speed_label(s)), t!("The PC's port reaches {}: the phone or the cable sets the limit.", speed_label(l)));
+            find!(Level::Info, t!("Link at {}", speed_label(s)), t!("The PC's port reaches {}: the device or the cable sets the limit.", speed_label(l)));
         } else {
             find!(Level::Ok, t!("Link at {}", speed_label(s)), tr("The fastest this port allows.").into());
         }
@@ -734,16 +734,16 @@ Level::Warning,
     }
     if let Some(ph) = phone {
         if ph.contaminant.contains("detected") && !ph.contaminant.contains("not") {
-            find!(Level::Problem, tr("Moisture or dirt in the phone's connector").into(), tr("The phone detected something in its USB-C port. Unplug it, let it dry and clean it carefully.").into());
+            find!(Level::Problem, tr("Moisture or dirt in the device's connector").into(), tr("The device detected something in its USB-C port. Unplug it, let it dry and clean it carefully.").into());
         }
         for w in &ph.compliance {
-            find!(Level::Warning, tr("Warning from the phone about the cable").into(), compliance_label(w));
+            find!(Level::Warning, tr("Warning from the device about the cable").into(), compliance_label(w));
         }
         if ph.power_limited == Some(true) {
-            find!(Level::Warning, tr("Charging is limited").into(), tr("The phone is limiting the power it takes through this connection.").into());
+            find!(Level::Warning, tr("Charging is limited").into(), tr("The device is limiting the power it takes through this connection.").into());
         }
         if !ph.data_status.is_empty() && !matches!(ph.data_status.as_str(), "enabled" | "unknown") {
-            find!(Level::Warning, tr("Data over USB is restricted on the phone").into(), t!("State: {}", ph.data_status));
+            find!(Level::Warning, tr("Data over USB is restricted on the device").into(), t!("State: {}", ph.data_status));
         }
         let st = stability(&ph.events, ph.now);
         if st.worst_minute >= UNSTABLE_CUTS_PER_MINUTE && st.is_recent() {
@@ -751,7 +751,7 @@ Level::Warning,
                 Level::Warning,
                 tr("Unstable connection").into(),
                 t!(
-                    "The phone recorded {} cuts in one minute ({}). A loose plug, a worn cable or a dirty port usually causes it.",
+                    "The device recorded {} cuts in one minute ({}). A loose plug, a worn cable or a dirty port usually causes it.",
                     st.worst_minute,
                     st.worst_at
                 ),

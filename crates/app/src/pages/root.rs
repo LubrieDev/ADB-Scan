@@ -72,19 +72,19 @@ impl RootPage {
 
         let intro = adw::PreferencesGroup::builder()
             .title(tr("Root"))
-            .description(tr("Root gives apps full control of the phone. Do it only on phones that are yours or whose owner agrees: unlocking the bootloader ERASES everything on the phone, the warranty may be lost, and banking, payment and some game apps may stop working."))
+            .description(tr("Root gives apps full control of the device. Do it only on devices that are yours or whose owner agrees: unlocking the bootloader ERASES everything on the device, the warranty may be lost, and banking, payment and some game apps may stop working."))
             .build();
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read again"));
         refresh.add_css_class("flat");
         intro.set_header_suffix(Some(&refresh));
-        let status = adw::ActionRow::builder().title(tr("Root on this phone")).subtitle(tr("reading…")).build();
+        let status = adw::ActionRow::builder().title(tr("Root on this device")).subtitle(tr("reading…")).build();
         status.add_prefix(&util::icon("adb-shield-symbolic"));
         intro.add(&status);
         content.append(&intro);
 
         let facts = adw::PreferencesGroup::builder()
             .title(tr("What rooting needs to know"))
-            .description(tr("The exact build matters: the image to patch must come from the same firmware the phone runs now."))
+            .description(tr("The exact build matters: the image to patch must come from the same firmware the device runs now."))
             .build();
         content.append(&facts);
 
@@ -95,11 +95,11 @@ impl RootPage {
         guide_group.add(&guide);
         let unlock = adw::ActionRow::builder()
             .title(tr("Steps from here"))
-            .subtitle(tr("Turn on “OEM unlocking” on the phone, restart it to the bootloader and unlock it in the Flasher (it asks you to type the serial number)."))
+            .subtitle(tr("Turn on “OEM unlocking” on the device, restart it to the bootloader and unlock it in the Flasher (it asks you to type the serial number)."))
             .build();
         unlock.set_subtitle_lines(0);
         let dev = button(tr("Developer options"));
-        dev.set_tooltip_text(Some(tr("Opens Developer options on the phone")));
+        dev.set_tooltip_text(Some(tr("Opens Developer options on the device")));
         let to_bl = button(tr("Restart to bootloader"));
         let flasher = button(tr("Open Flasher"));
         let unlock_box = util::hbox(6);
@@ -113,23 +113,23 @@ impl RootPage {
 
         let steps = adw::PreferencesGroup::builder()
             .title(tr("Root with Magisk"))
-            .description(tr("Magisk patches the boot image on the phone itself; the patched image is then flashed from the bootloader. The phone's data is not touched by these steps (only unlocking erases it)."))
+            .description(tr("Magisk patches the boot image on the device itself; the patched image is then flashed from the bootloader. The device's data is not touched by these steps (only unlocking erases it)."))
             .build();
         let magisk_page = gtk::LinkButton::with_label(root::MAGISK_PAGE, tr("About Magisk"));
         steps.set_header_suffix(Some(&magisk_page));
-        let backup = step(&steps, 1, tr("Back up first"), tr("Unlocking erases the phone: copy photos, contacts and apps (Phone data → private view)."));
-        let to_data = button(tr("Open Phone data"));
+        let backup = step(&steps, 1, tr("Back up first"), tr("Unlocking erases the device: copy photos, contacts and apps (Device data → private view)."));
+        let to_data = button(tr("Open Device data"));
         backup.add_suffix(&to_data);
         let image_step = step(&steps, 2, tr("The stock boot image"), "");
-        let send = button(tr("Send to the phone…"));
+        let send = button(tr("Send to the device…"));
         image_step.add_suffix(&send);
-        let magisk_step = step(&steps, 3, tr("Install Magisk"), tr("Downloads the latest Magisk from its official repository (github.com/topjohnwu/Magisk), checks its SHA-256 sum and installs it on the phone."));
+        let magisk_step = step(&steps, 3, tr("Install Magisk"), tr("Downloads the latest Magisk from its official repository (github.com/topjohnwu/Magisk), checks its SHA-256 sum and installs it on the device."));
         let install = button(tr("Download and install"));
         magisk_step.add_suffix(&install);
-        let patch = step(&steps, 4, tr("Patch it on the phone"), tr("In Magisk: Install → Select and patch a file → choose the image in Download. Magisk saves magisk_patched-….img next to it."));
+        let patch = step(&steps, 4, tr("Patch it on the device"), tr("In Magisk: Install → Select and patch a file → choose the image in Download. Magisk saves magisk_patched-….img next to it."));
         let open_magisk = button(tr("Open Magisk"));
         patch.add_suffix(&open_magisk);
-        let get = step(&steps, 5, tr("Bring the patched image here"), tr("Copies the newest magisk_patched-….img from the phone's Download folder to this computer."));
+        let get = step(&steps, 5, tr("Bring the patched image here"), tr("Copies the newest magisk_patched-….img from the device's Download folder to this computer."));
         let fetch = button(tr("Get it…"));
         get.add_suffix(&fetch);
         let flash_step = step(&steps, 6, tr("Flash it"), "");
@@ -195,7 +195,7 @@ impl RootPage {
 
     fn load(&self) {
         let (Some(adb), Some(serial)) = (self.ctx.adb(), self.ctx.ready_serial()) else {
-            self.status.set_subtitle(tr("Connect a phone with USB debugging to read it."));
+            self.status.set_subtitle(tr("Connect a device with USB debugging to read it."));
             return;
         };
         *self.read_for.borrow_mut() = Some(serial.clone());
@@ -248,7 +248,7 @@ impl RootPage {
             rows.push(row.upcast());
         };
         let p = |k: &str| r.prop(k).to_string();
-        add(tr("Phone"), format!("{} {} ({})", p("ro.product.manufacturer"), p("ro.product.model"), p("ro.product.device")), tr("The codename (in brackets) is what firmware and guides use"));
+        add(tr("Device"), format!("{} {} ({})", p("ro.product.manufacturer"), p("ro.product.model"), p("ro.product.device")), tr("The codename (in brackets) is what firmware and guides use"));
         let android = format!("Android {} (API {})", p("ro.build.version.release"), p("ro.build.version.sdk"));
         add("Android", android, "");
         add(tr("Security patch"), p("ro.build.version.security_patch"), "");
@@ -266,14 +266,14 @@ impl RootPage {
             match r.oem_unlock_allowed() {
                 Some(true) => tr("Allowed (the switch in Developer options is on)").to_string(),
                 Some(false) => tr("Not allowed: turn it on in Developer options").to_string(),
-                None => tr("This phone does not say: look in Developer options").to_string(),
+                None => tr("This device does not say: look in Developer options").to_string(),
             },
             "",
         );
         add(
             tr("Partition to patch"),
             format!("{}.img", r.target_partition()),
-            if r.target_partition() == "init_boot" { tr("This phone has init_boot (it launched with Android 13 or later): Magisk patches init_boot, not boot") } else { tr("Magisk patches boot") },
+            if r.target_partition() == "init_boot" { tr("This device has init_boot (it launched with Android 13 or later): Magisk patches init_boot, not boot") } else { tr("Magisk patches boot") },
         );
         add(
             tr("A/B slots"),
@@ -302,18 +302,18 @@ impl RootPage {
         let mut how = g.how.to_string();
         if r.unisoc() {
             how.push_str("\n\n");
-            how.push_str(tr("This phone has a Unisoc chip: the manufacturer's unlock programme usually leaves them out. Asking for the code (Flasher → Unlock data) is the safe way to know. Other methods exploit flaws of the chip and can leave the phone unusable."));
+            how.push_str(tr("This device has a Unisoc chip: the manufacturer's unlock programme usually leaves them out. Asking for the code (Flasher → Unlock data) is the safe way to know. Other methods exploit flaws of the chip and can leave the device unusable."));
         }
         self.guide.set_subtitle(&esc(&how));
         let mut desc = match r.bootloader() {
-            Bootloader::Unlocked => tr("This phone's bootloader is already unlocked: skip to the Magisk steps.").to_string(),
+            Bootloader::Unlocked => tr("This device's bootloader is already unlocked: skip to the Magisk steps.").to_string(),
             _ if g.difficulty == Difficulty::NotPossible => tr("This brand does not allow it: root is not possible without an exploit.").to_string(),
-            _ => tr("Required before any root. It erases the phone.").to_string(),
+            _ => tr("Required before any root. It erases the device.").to_string(),
         };
         // Connected over Wi-Fi: fastboot needs the cable.
         if self.ctx.ready_serial().is_some_and(|s| s.contains(':')) {
             desc.push(' ');
-            desc.push_str(tr("The phone is connected over Wi-Fi: the bootloader (fastboot) only works over a USB cable, so connect it before restarting."));
+            desc.push_str(tr("The device is connected over Wi-Fi: the bootloader (fastboot) only works over a USB cable, so connect it before restarting."));
         }
         self.guide_group.set_description(Some(&desc));
         // Without fastboot (Samsung) the unlocking is not done from here, and
@@ -324,15 +324,15 @@ impl RootPage {
             b.set_visible(g.fastboot);
         }
         self.unlock.set_subtitle(&esc(if g.fastboot {
-            tr("Turn on “OEM unlocking” on the phone, restart it to the bootloader and unlock it in the Flasher (it asks you to type the serial number).")
+            tr("Turn on “OEM unlocking” on the device, restart it to the bootloader and unlock it in the Flasher (it asks you to type the serial number).")
         } else {
-            tr("Turn on “OEM unlocking” on the phone. The unlocking itself is done on the phone in download mode, not from here.")
+            tr("Turn on “OEM unlocking” on the device. The unlocking itself is done on the device in download mode, not from here.")
         }));
 
         // Steps that depend on the phone.
         let target = r.target_partition();
         self.image_step.set_subtitle(&esc(&t!(
-            "{}.img from the official firmware of build {}: in Pixel factory images it is inside the zip; in most others, inside payload.bin of the full OTA. Send it to the phone's Download folder.",
+            "{}.img from the official firmware of build {}: in Pixel factory images it is inside the zip; in most others, inside payload.bin of the full OTA. Send it to the device's Download folder.",
             target,
             p("ro.build.display.id")
         )));
@@ -358,7 +358,7 @@ impl RootPage {
 
     fn reboot_bootloader(&self, b: &gtk::Button) {
         let w = self.me.clone();
-        util::confirm(b, tr("Restart to the bootloader?"), tr("The phone restarts into the bootloader (fastboot) and the connection over ADB ends. To leave it, choose Start on the phone or use the Flasher."), tr("Restart"), false, move || {
+        util::confirm(b, tr("Restart to the bootloader?"), tr("The device restarts into the bootloader (fastboot) and the connection over ADB ends. To leave it, choose Start on the device or use the Flasher."), tr("Restart"), false, move || {
             let Some(t) = w.upgrade() else { return };
             let Some((adb, serial)) = t.device() else { return };
             let ctx = t.ctx.clone();
@@ -390,7 +390,7 @@ impl RootPage {
             util::run_bg(
                 move || adb.push(&serial, &path, &remote, &CancelToken::new(), |_| {}),
                 move |r| match r {
-                    Ok(_) => ctx.toast(&t!("{} is in the phone's Download folder", name)),
+                    Ok(_) => ctx.toast(&t!("{} is in the device's Download folder", name)),
                     Err(e) => ctx.toast(&t!("Could not send it: {}", e)),
                 },
             );
@@ -418,7 +418,7 @@ impl RootPage {
                     util::confirm(
                         &b,
                         &t!("Install Magisk {}?", rel.tag),
-                        &t!("{} ({}) is downloaded from Magisk's official releases, checked against the SHA-256 sum GitHub publishes and installed on the phone. Installing the app does not root the phone by itself.", rel.apk.name, size),
+                        &t!("{} ({}) is downloaded from Magisk's official releases, checked against the SHA-256 sum GitHub publishes and installed on the device. Installing the app does not root the device by itself.", rel.apk.name, size),
                         tr("Install"),
                         false,
                         move || {
@@ -472,7 +472,7 @@ impl RootPage {
             move || adb.launch(&serial, "com.topjohnwu.magisk"),
             move |r| {
                 if r.is_err() {
-                    ctx.toast(tr("Magisk is not installed on the phone (step 3)"));
+                    ctx.toast(tr("Magisk is not installed on the device (step 3)"));
                 }
             },
         );
@@ -489,7 +489,7 @@ impl RootPage {
                 let (remote, size) = match r {
                     Ok(Some(found)) => found,
                     Ok(None) => {
-                        t.ctx.toast(tr("There is no magisk_patched-….img in the phone's Download folder yet (step 4)"));
+                        t.ctx.toast(tr("There is no magisk_patched-….img in the device's Download folder yet (step 4)"));
                         return;
                     }
                     Err(e) => {

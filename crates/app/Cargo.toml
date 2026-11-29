@@ -74,3 +74,58 @@ assets = [
     ["../../docs/LIMITATIONS.md", "usr/share/doc/adb-scan/", "644"],
     ["../../assets/icons/LICENSE-lucide", "usr/share/doc/adb-scan/", "644"],
 ]
+
+# RPM package for Fedora: `cargo generate-rpm -p crates/app` after the release
+# build (see RELEASING.md). It packs the same binary as the .deb, built on
+# Ubuntu 24.04 against GTK 4.14, libadwaita 1.5 and VTE 0.76, so it needs at
+# least those versions; every supported Fedora has them. Paths are relative to
+# the workspace, where the command runs.
+[package.metadata.generate-rpm]
+release = "1"
+summary = "Monitoring, diagnostics and tools for Android devices"
+# The binary was linked on Ubuntu: reading its libraries with ldd there would
+# name Ubuntu's sonames (ICU and others carry their version), which Fedora
+# does not have. The packages are listed by name below instead.
+auto-req = "no"
+post_install_script = """
+if command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload-rules 2>/dev/null || :
+    udevadm trigger --subsystem-match=usb --action=change 2>/dev/null || :
+fi
+"""
+post_uninstall_script = """
+if command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload-rules 2>/dev/null || :
+fi
+"""
+assets = [
+    { source = "target/release/adb-scan", dest = "/usr/bin/adb-scan", mode = "755" },
+    { source = "packaging/adb-scan.desktop", dest = "/usr/share/applications/adb-scan.desktop", mode = "644" },
+    { source = "packaging/com.adbscan.AdbScan.metainfo.xml", dest = "/usr/share/metainfo/com.adbscan.AdbScan.metainfo.xml", mode = "644" },
+    { source = "assets/icons/hicolor/scalable/apps/*.svg", dest = "/usr/share/icons/hicolor/scalable/apps/", mode = "644" },
+    # Fedora's /lib is a link to /usr/lib: the rule goes to the real folder.
+    { source = "packaging/51-adb-scan.rules", dest = "/usr/lib/udev/rules.d/51-adb-scan.rules", mode = "644" },
+    { source = "README.md", dest = "/usr/share/doc/adb-scan/README.md", mode = "644", doc = true },
+    { source = "docs/USAGE.md", dest = "/usr/share/doc/adb-scan/USAGE.md", mode = "644", doc = true },
+    { source = "docs/LIMITATIONS.md", dest = "/usr/share/doc/adb-scan/LIMITATIONS.md", mode = "644", doc = true },
+    { source = "assets/icons/LICENSE-lucide", dest = "/usr/share/licenses/adb-scan/LICENSE-lucide", mode = "644", doc = true },
+    { source = "LICENSE", dest = "/usr/share/licenses/adb-scan/LICENSE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+gtk4 = ">= 4.14"
+libadwaita = ">= 1.5"
+vte291-gtk4 = ">= 0.76"
+glibc = ">= 2.39"
+# adb and fastboot.
+android-tools = "*"
+
+# Weak dependencies: dnf installs them when it can, and skips the ones its
+# repositories do not have (scrcpy comes from a COPR on Fedora).
+[package.metadata.generate-rpm.recommends]
+scrcpy = "*"
+curl = "*"
+avahi-tools = "*"
+
+[package.metadata.generate-rpm.suggests]
+wireshark-cli = "*"

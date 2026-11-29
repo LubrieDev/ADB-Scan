@@ -2,8 +2,9 @@
 
 Native desktop app for Linux Mint Cinnamon that detects, monitors,
 diagnoses and manages Android devices over ADB and fastboot. Written in
-**Rust + GTK 4 + libadwaita**. It also runs on Windows 10 and 11, with its
-own installer (see [Windows](#windows)).
+**Rust + GTK 4 + libadwaita**. It is packaged as a `.deb` (Linux Mint,
+Ubuntu, Debian) and an `.rpm` (Fedora), and it also runs on Windows 10 and
+11, with its own installer (see [Windows](#windows)).
 
 ## Features
 
@@ -25,9 +26,9 @@ own installer (see [Windows](#windows)).
   EDL apart by their USB interfaces.
 - **Live telemetry every 500 ms** with a single `adb shell` per device; the
   rate drops when no window is visible.
-- **Pages**: Overview, Device, Performance, Battery (with history),
+- **Pages**: Overview, Devices, Device, Performance, Battery (with history),
   Connection, Network, Apps, Files, Screen (scrcpy), Control, Preinstalled
-  apps, Permissions, Storage, Basic analysis, Phone data, Security, Phone
+  apps, Permissions, Storage, Basic analysis, Device data, Security, Device
   changes, Usage, Stability, History, Terminal, Logcat, Tools, Flasher and
   Root.
   **Ctrl+K** searches pages and actions. The star next to a page adds it to
@@ -37,7 +38,7 @@ own installer (see [Windows](#windows)).
   location, controller, hubs), the phone's port (roles, moisture detection,
   cable warnings), the power offered, cuts and a real speed test; alerts for
   an unstable connection or a cable that limits the speed.
-- **Phone data**: a public sheet to share (model, system, hardware) and
+- **Device data**: a public sheet to share (model, system, hardware) and
   private information hidden until requested (IMEI, SIM, accounts, MAC,
   public IP), which is never stored.
 - **Flasher with safeguards**: validated partitions, confirmation by typing
@@ -104,7 +105,7 @@ own installer (see [Windows](#windows)).
   Do Not Disturb, keep the screen on while charging, stop all apps, clear
   caches or open the mirror when a phone (or a specific one) connects. At
   most once every 10 minutes per phone, recorded in History.
-- **Phone changes**: apps installed, updated and uninstalled, and restarts
+- **Device changes**: apps installed, updated and uninstalled, and restarts
   and shutdowns, by day, from what Android itself keeps (read-only).
 - **Private DNS (ad blocking)** (Control → Quick settings): AdGuard, Mullvad,
   Quad9, Cloudflare or your own server, for every app, without root or a VPN.
@@ -121,11 +122,11 @@ own installer (see [Windows](#windows)).
 - **Stability**: apps that closed unexpectedly or froze, native crashes,
   system failures and the reason of the last start; **bug report** to a
   folder.
-- **Settings snapshots** (Phone changes → Settings): what changed in the
+- **Settings snapshots** (Device changes → Settings): what changed in the
   phone's settings since a snapshot, and putting a value back.
 - **Default apps** (Apps → ⋮): browser, home screen, phone, SMS,
   assistant and keyboard.
-- **Contacts, calls and SMS to the computer** (Phone data → private view):
+- **Contacts, calls and SMS to the computer** (Device data → private view):
   vCard and CSV files, without a Google account, and a checklist before
   selling or resetting the phone.
 - **Root** (Advanced → Root): everything rooting a phone needs to know
@@ -162,8 +163,8 @@ own installer (see [Windows](#windows)).
 
 ## Requirements
 
-- Linux Mint 22.x / Ubuntu 24.04 or compatible (GTK ≥ 4.14, libadwaita ≥ 1.5,
-  VTE for GTK 4 ≥ 0.76: embedded terminal).
+- Linux Mint 22.x / Ubuntu 24.04, Fedora 40 or newer, or compatible
+  (GTK ≥ 4.14, libadwaita ≥ 1.5, VTE for GTK 4 ≥ 0.76: embedded terminal).
 - `adb`. Optional: `fastboot` (Flasher), `scrcpy` (Screen), `tshark` (network
   capture), `avahi-utils` (QR pairing and finding phones on the network) and
   `libglib2.0-bin` (`gio`: phone storage while the file manager has it
@@ -171,6 +172,15 @@ own installer (see [Windows](#windows)).
 
 ```bash
 sudo apt install adb fastboot scrcpy avahi-utils
+```
+
+On Fedora, `android-tools` brings adb and fastboot (the `.rpm` installs it),
+`avahi-tools` the QR pairing and `wireshark-cli` the capture. Fedora does not
+package scrcpy; its own instructions use a COPR:
+
+```bash
+sudo dnf install android-tools avahi-tools
+sudo dnf copr enable zeno/scrcpy && sudo dnf install scrcpy
 ```
 
 ## Building
@@ -191,19 +201,28 @@ building; it does not modify the system).
 
 ## Installing
 
-Download the `.deb` of the latest version from
+Download the package of the latest version from
 [Releases](https://github.com/LubrieDev/ADB-Scan/releases/latest) and install
-it (Linux Mint 22 / Ubuntu 24.04 or newer, amd64):
+it (amd64 / x86_64):
 
-```bash
-sudo apt install ./adb-scan_1.4.1-1_amd64.deb
-```
+- **Linux Mint 22 / Ubuntu 24.04 or newer**: the `.deb`.
 
-To build the package yourself, use `cargo deb -p adb-scan` (see
-[RELEASING.md](RELEASING.md)) or `scripts/build-deb.sh`, which writes
-`dist/adb-scan_<version>_amd64.deb`.
+  ```bash
+  sudo apt install ./adb-scan_1.5.0-1_amd64.deb
+  ```
 
-The package also installs the udev rules needed to access USB without root.
+- **Fedora 40 or newer**: the `.rpm`.
+
+  ```bash
+  sudo dnf install ./adb-scan-1.5.0-1.x86_64.rpm
+  ```
+
+To build the packages yourself, see [RELEASING.md](RELEASING.md)
+(`cargo deb -p adb-scan`, `cargo generate-rpm -p crates/app`), or use
+`scripts/build-deb.sh`, which writes `dist/adb-scan_<version>_amd64.deb`.
+
+Both packages also install the udev rules needed to access USB without
+root.
 
 ## Updates
 
@@ -211,9 +230,9 @@ When a newer version is published, a notice appears under the header bar.
 Its **Update now** button downloads the new version (with its progress),
 checks it and installs it:
 
-- **Linux**: it downloads the release's `.deb` and installs it with apt. A
-  window of the desktop asks for your password (`pkexec`). Then ADB Scan
-  offers to restart.
+- **Linux**: it downloads the release's `.deb` and installs it with apt, or
+  on Fedora the `.rpm` with dnf. A window of the desktop asks for your
+  password (`pkexec`). Then ADB Scan offers to restart.
 - **Windows**: it downloads the installer and runs it. ADB Scan closes and
   opens again by itself a few seconds later, already updated.
 

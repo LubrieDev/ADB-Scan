@@ -165,7 +165,7 @@ impl LogcatPage {
         let current = ctx.settings.borrow().logcat_buffers.clone();
         buffers.set_selected(BUFFERS.iter().position(|b| b.0 == current).unwrap_or(0) as u32);
         buffers.set_tooltip_text(Some(tr("Logcat buffers")));
-        let clear = util::icon_button("adb-edit-clear-symbolic", tr("Clear (on the phone too)"));
+        let clear = util::icon_button("adb-edit-clear-symbolic", tr("Clear (on the device too)"));
         let export = util::icon_button("adb-save-symbolic", tr("Export what is visible"));
         for w in [
             start_btn.upcast_ref::<gtk::Widget>(),

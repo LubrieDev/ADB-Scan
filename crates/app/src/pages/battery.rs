@@ -196,7 +196,7 @@ impl BatteryPage {
                 (Some(p), Some(l)) => {
                     format!("{} · {}", format::number(Some(p), 1) + " %", l.label())
                 }
-                _ if h.probed => tr("Not available on this phone").into(),
+                _ if h.probed => tr("Not available on this device").into(),
                 _ => String::new(),
             },
         );
@@ -247,7 +247,7 @@ impl BatteryPage {
                 t.history.replace(0, &levels);
                 t.history.replace(1, &temps);
                 t.history_info.set_text(&if samples.is_empty() {
-                    tr("There are no saved samples yet. ADB Scan saves one per minute while the phone is connected.").to_string()
+                    tr("There are no saved samples yet. ADB Scan saves one per minute while the device is connected.").to_string()
                 } else {
                     t!("{} samples since {} · hover over the chart to see values", samples.len(), format::timestamp(samples.first().map(|s| s.timestamp)))
                 });

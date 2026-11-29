@@ -378,10 +378,10 @@ pub fn public_ip_script() -> String {
 pub fn parse_public_ip(text: &str) -> std::result::Result<IpAddr, String> {
     let t = text.trim();
     if t.contains("NO_CURL") {
-        return Err(tr("The phone does not have curl to query the IP").into());
+        return Err(tr("The device does not have curl to query the IP").into());
     }
     if t.is_empty() {
-        return Err(tr("No response: the phone has no Internet connection").into());
+        return Err(tr("No response: the device has no Internet connection").into());
     }
     t.parse::<IpAddr>().map_err(|_| tr("Invalid response from the service").to_string())
 }

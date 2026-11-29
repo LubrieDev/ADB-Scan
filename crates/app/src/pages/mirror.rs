@@ -9,6 +9,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use adbscan_core::exec::{StreamEvent, StreamHandle};
+use adbscan_core::distro::{self, PackageManager, Tool};
 use adbscan_core::format;
 use adbscan_core::models::now_secs;
 use adbscan_core::paths;
@@ -82,7 +83,7 @@ impl PresetFields {
             rotation: adw::ComboRow::builder().title(tr("Orientation")).model(&gtk::StringList::new(&[tr("Automatic"), "90°", "180°", "270°"])).build(),
             audio: switch(tr("Forward audio"), tr("Android 11 or later")),
             stay_awake: switch(tr("Stay awake"), tr("While connected")),
-            screen_off: switch(tr("Turn off the phone's screen"), tr("The image stays on the PC")),
+            screen_off: switch(tr("Turn off the device's screen"), tr("The image stays on the PC")),
             touches: switch(tr("Show touches"), ""),
             on_top: switch(tr("Always on top"), ""),
             fullscreen: switch(tr("Fullscreen"), ""),
@@ -166,7 +167,7 @@ impl MirrorPage {
         session.add(&status);
         let record = adw::SwitchRow::builder().title(tr("Record to file")).subtitle(t!("MP4 in {}", paths::recordings_dir().display())).build();
         let record_only = adw::SwitchRow::builder().title(tr("Record only (no window)")).build();
-        let camera = adw::SwitchRow::builder().title(tr("Use the phone's camera")).subtitle(tr("Instead of the screen (Android 12+, scrcpy 2.2+)")).build();
+        let camera = adw::SwitchRow::builder().title(tr("Use the device's camera")).subtitle(tr("Instead of the screen (Android 12+, scrcpy 2.2+)")).build();
         let webcam = adw::SwitchRow::builder().title(tr("Send to a virtual webcam on the PC")).build();
         let limit = adw::SpinRow::builder().title(tr("Time limit")).subtitle(tr("Seconds (0 = no limit)")).adjustment(&gtk::Adjustment::new(0.0, 0.0, 7200.0, 10.0, 60.0, 0.0)).build();
         let timer = util::label("", &["numeric", "dim"]);
@@ -225,7 +226,7 @@ impl MirrorPage {
             keys.append(&b);
         }
         remote.add(&keys);
-        let text_row = adw::EntryRow::builder().title(tr("Type text into the phone's active field")).show_apply_button(true).build();
+        let text_row = adw::EntryRow::builder().title(tr("Type text into the device's active field")).show_apply_button(true).build();
         {
             let c = ctx.clone();
             text_row.connect_apply(move |e| {
@@ -247,9 +248,12 @@ impl MirrorPage {
         save_btn.add_css_class("flat");
         let new_btn = util::icon_button("adb-list-add-symbolic", tr("Save as a new profile"));
         new_btn.add_css_class("flat");
+        let delete_btn = util::icon_button("adb-edit-delete-symbolic", tr("Delete this profile"));
+        delete_btn.add_css_class("flat");
         let hb = util::hbox(0);
         hb.append(&save_btn);
         hb.append(&new_btn);
+        hb.append(&delete_btn);
         presets.set_header_suffix(Some(&hb));
         presets.add(&preset_combo);
         let fields = PresetFields::new();
@@ -301,6 +305,36 @@ impl MirrorPage {
                     t.ctx.save_settings();
                     t.ctx.toast(&t!("Profile “{}” saved", name));
                 }
+            });
+        }
+        {
+            let w = this.me.clone();
+            delete_btn.connect_clicked(move |b| {
+                let Some(t) = w.upgrade() else { return };
+                let idx = t.preset_combo.selected() as usize;
+                let (name, count) = {
+                    let s = t.ctx.settings.borrow();
+                    (s.scrcpy_presets.get(idx).map(|p| p.name.clone()), s.scrcpy_presets.len())
+                };
+                let Some(name) = name else { return };
+                // At least one profile stays.
+                if count < 2 {
+                    t.ctx.toast(tr("The last profile cannot be deleted"));
+                    return;
+                }
+                let w = w.clone();
+                util::confirm(b, &t!("Delete the profile “{}”?", name), tr("Its scrcpy settings are deleted. The other profiles are kept."), tr("Delete"), true, move || {
+                    let Some(t) = w.upgrade() else { return };
+                    {
+                        let mut s = t.ctx.settings.borrow_mut();
+                        s.scrcpy_presets.retain(|p| p.name != name);
+                        if s.scrcpy_active_preset == name {
+                            s.scrcpy_active_preset = s.scrcpy_presets.first().map(|p| p.name.clone()).unwrap_or_default();
+                        }
+                    }
+                    t.ctx.save_settings();
+                    t.reload_presets();
+                });
             });
         }
         {
@@ -403,10 +437,12 @@ impl MirrorPage {
             }
             None => {
                 self.status.set_title(tr("scrcpy is not installed"));
-                self.status.set_subtitle(if cfg!(windows) {
-                    tr("scrcpy.exe should be in the scrcpy folder next to adb-scan.exe: reinstall ADB Scan, or set its path in Preferences.")
+                self.status.set_subtitle(&if cfg!(windows) {
+                    tr("scrcpy.exe should be in the scrcpy folder next to adb-scan.exe: reinstall ADB Scan, or set its path in Preferences.").to_string()
+                } else if PackageManager::current() == PackageManager::Apt {
+                    t!("Install it with “{}” or “sudo snap install scrcpy” (newer version), or set its path in Preferences.", distro::install_command(&[Tool::Scrcpy]))
                 } else {
-                    tr("Install it with “sudo apt install scrcpy” or “sudo snap install scrcpy” (newer version), or set its path in Preferences.")
+                    t!("Install it with “{}” or set its path in Preferences.", distro::install_command(&[Tool::Scrcpy]))
                 });
                 self.start_btn.set_sensitive(false);
             }
@@ -502,7 +538,7 @@ impl MirrorPage {
             None => {
                 self.webcam.set_active(false);
                 self.webcam.set_sensitive(false);
-                self.webcam.set_subtitle(tr("Needs v4l2loopback: sudo apt install v4l2loopback-dkms and sudo modprobe v4l2loopback card_label=\"ADB Scan\" exclusive_caps=1"));
+                self.webcam.set_subtitle(&t!("Needs v4l2loopback: {} and sudo modprobe v4l2loopback card_label=\"ADB Scan\" exclusive_caps=1", distro::install_command(&[Tool::V4l2loopback])));
             }
         }
     }
@@ -522,8 +558,8 @@ fn watch_connection(ctx: &Rc<Ctx>, serial: String) {
         // Two seconds in a row without the phone: it is not a USB blip.
         if missing.get() >= 2 {
             stop_session();
-            ctx.send_notification("scrcpy-cut", tr("The video was cut off"), tr("The phone disconnected and the scrcpy window was closed."), "adb-video-display-symbolic", false);
-            ctx.toast(tr("The phone disconnected: scrcpy was closed"));
+            ctx.send_notification("scrcpy-cut", tr("The video was cut off"), tr("The device disconnected and the scrcpy window was closed."), "adb-video-display-symbolic", false);
+            ctx.toast(tr("The device disconnected: scrcpy was closed"));
             return glib::ControlFlow::Break;
         }
         glib::ControlFlow::Continue
@@ -568,7 +604,7 @@ fn launch(ctx: &Rc<Ctx>, _parent: &gtk::Widget, sc: &adbscan_core::scrcpy::Scrcp
                                 ctx.send_notification(
                                     "scrcpy-cut",
                                     tr("The video was cut off"),
-                                    tr("scrcpy lost the connection to the phone. Mirror the screen again once it is connected."),
+                                    tr("scrcpy lost the connection to the device. Mirror the screen again once it is connected."),
                                     "adb-video-display-symbolic",
                                     false,
                                 );
@@ -609,11 +645,11 @@ pub fn quick_mirror(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     }
     let Some(sc) = ctx.scrcpy() else {
         let how = if cfg!(windows) {
-            tr("scrcpy.exe should be in the scrcpy folder next to adb-scan.exe: reinstall ADB Scan, or set its path in Preferences → Tools.")
+            tr("scrcpy.exe should be in the scrcpy folder next to adb-scan.exe: reinstall ADB Scan, or set its path in Preferences → Tools.").to_string()
         } else {
-            tr("Install it with “sudo apt install scrcpy” or set its path in Preferences → Tools.")
+            t!("Install it with “{}” or set its path in Preferences → Tools.", distro::install_command(&[Tool::Scrcpy]))
         };
-        util::show_error(parent, tr("scrcpy is not installed"), how);
+        util::show_error(parent, tr("scrcpy is not installed"), &how);
         return;
     };
     let Some(dev) = ctx.selected_device().filter(|d| d.connected()) else {

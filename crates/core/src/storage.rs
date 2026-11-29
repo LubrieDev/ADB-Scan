@@ -230,7 +230,7 @@ impl Scan {
             (tr("WhatsApp media"), tr("Photos, videos, voice notes and documents received in chats. Delete them from WhatsApp → Settings → Storage to keep the chats tidy."), &["/sdcard/Android/media/com.whatsapp/WhatsApp/Media", "/sdcard/Android/media/com.whatsapp.w4b/WhatsApp Business/Media", "/sdcard/WhatsApp/Media"]),
             (tr("Telegram"), tr("Files downloaded by Telegram. Telegram can clear its cache in Settings → Data and storage."), &["/sdcard/Android/media/org.telegram.messenger", "/sdcard/Telegram", "/sdcard/Android/data/org.telegram.messenger"]),
             (tr("Downloads"), tr("Everything downloaded from the browser and other apps."), &["/sdcard/Download"]),
-            (tr("Camera"), tr("Photos and videos taken with the phone."), &["/sdcard/DCIM"]),
+            (tr("Camera"), tr("Photos and videos taken with the device."), &["/sdcard/DCIM"]),
             (tr("Screenshots"), tr("Screenshots and screen recordings."), &["/sdcard/Pictures/Screenshots", "/sdcard/DCIM/Screenshots", "/sdcard/Movies/Screenrecorder"]),
             (tr("Recordings"), tr("Voice and call recordings."), &["/sdcard/Recordings", "/sdcard/Music/Recordings", "/sdcard/Sounds"]),
             (tr("App files"), tr("Files apps keep in shared storage. Clearing an app's data in Apps deletes its folder here."), &["/sdcard/Android/data"]),

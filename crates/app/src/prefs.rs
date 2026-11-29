@@ -1,6 +1,7 @@
 //! Preferences (AdwPreferencesDialog).
 
 use adbscan_core::{
+    format,
     i18n::{tr, Language},
     t,
 };
@@ -8,6 +9,7 @@ use adw::prelude::*;
 use std::rc::Rc;
 
 use adbscan_core::adb::{find_tool, tool_version, Tool};
+use adbscan_core::distro;
 use adbscan_core::paths;
 use adbscan_core::settings::ThemeMode;
 
@@ -173,7 +175,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         .build();
     let invite = adw::SwitchRow::builder()
         .title(tr("Invite to the advanced analysis"))
-        .subtitle(tr("Shows the optional suggestion to turn on USB debugging when the phone does not have it on"))
+        .subtitle(tr("Shows the optional suggestion to turn on USB debugging when the device does not have it on"))
         .active(s.show_advanced_invite)
         .build();
     modes.add(&invite);
@@ -203,19 +205,19 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     ng.add(&n_all);
     monitor.add(&ng);
     let ncon = adw::PreferencesGroup::builder().title(tr("Connection")).build();
-    let n_usb = adw::SwitchRow::builder().title(tr("Phone detected over USB")).active(s.notify_usb_detected).build();
+    let n_usb = adw::SwitchRow::builder().title(tr("Device detected over USB")).active(s.notify_usb_detected).build();
     let n_auth = adw::SwitchRow::builder().title(tr("Waiting for authorisation")).active(s.notify_authorization).build();
     let n_conn = adw::SwitchRow::builder().title(tr("Connected")).active(s.notify_connected).build();
     let n_disc = adw::SwitchRow::builder().title(tr("Disconnected")).active(s.notify_disconnected).build();
     let n_err = adw::SwitchRow::builder().title(tr("Connection errors")).active(s.notify_errors).build();
     let n_unstable = adw::SwitchRow::builder()
         .title(tr("Unstable USB connection"))
-        .subtitle(tr("The phone drops off USB several times in a minute: loose plug, worn cable or dirty port"))
+        .subtitle(tr("The device drops off USB several times in a minute: loose plug, worn cable or dirty port"))
         .active(s.notify_usb_unstable)
         .build();
     let n_slow = adw::SwitchRow::builder()
         .title(tr("The cable limits the speed"))
-        .subtitle(tr("The phone connects at USB 2.0 although it reached USB 3 on this PC before"))
+        .subtitle(tr("The device connects at USB 2.0 although it reached USB 3 on this PC before"))
         .active(s.notify_usb_slow)
         .build();
     for r in [&n_usb, &n_auth, &n_conn, &n_disc, &n_err, &n_unstable, &n_slow] {
@@ -233,7 +235,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     }
     monitor.add(&nbat);
     let nperf = adw::PreferencesGroup::builder().title(tr("Performance")).build();
-    let n_cpu = adw::SwitchRow::builder().title(tr("Phone CPU at full load")).subtitle(tr("More than a minute above 80 %, with the top consumers")).active(s.notify_cpu).build();
+    let n_cpu = adw::SwitchRow::builder().title(tr("Device CPU at full load")).subtitle(tr("More than a minute above 80 %, with the top consumers")).active(s.notify_cpu).build();
     nperf.add(&n_cpu);
     monitor.add(&nperf);
     for r in [&n_usb, &n_auth, &n_conn, &n_disc, &n_err, &n_unstable, &n_slow, &n_full, &n_low, &n_cpu, &n_temp] {
@@ -273,9 +275,9 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     let wizard = adw::ActionRow::builder()
         .title(tr("Tools assistant"))
         .subtitle(if cfg!(windows) {
-            tr("ADB Scan for Windows already includes adb, fastboot and scrcpy in its folder. Here you can choose another path.")
+            tr("ADB Scan for Windows already includes adb, fastboot and scrcpy in its folder. Here you can choose another path.").to_string()
         } else {
-            tr("Downloads the missing ones from their official (verified) sources or lets you choose another path. Also: sudo apt install adb fastboot scrcpy")
+            t!("Downloads the missing ones from their official (verified) sources or lets you choose another path. Also: {}", distro::install_command(&[distro::Tool::Adb, distro::Tool::Fastboot, distro::Tool::Scrcpy]))
         })
         .activatable(true)
         .build();
@@ -292,27 +294,35 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         .subtitle(t!("{} addresses used with wireless ADB, offered when connecting again", s.wireless_history.len()))
         .build();
     let usb_known = adw::ActionRow::builder()
-        .title(tr("USB speed of each phone"))
-        .subtitle(t!("{} phones. The fastest link each one reached tells a slow cable from a slow phone", s.usb_best_speed.len()))
+        .title(tr("USB speed of each device"))
+        .subtitle(t!("{} devices. The fastest link each one reached tells a slow cable from a slow device", s.usb_best_speed.len()))
         .build();
-    for (row, which) in [(&wifi_known, 0), (&usb_known, 1)] {
+    let terminal_known = adw::ActionRow::builder()
+        .title(tr("Terminal commands"))
+        .subtitle(t!("{} commands typed in the Terminal, offered again with the up arrow", s.terminal_history.len()))
+        .build();
+    for (row, which) in [(&wifi_known, 0), (&usb_known, 1), (&terminal_known, 2)] {
         let forget = gtk::Button::with_label(tr("Forget"));
         forget.set_valign(gtk::Align::Center);
         let (c, r) = (ctx.clone(), row.clone());
         forget.connect_clicked(move |b| {
             {
                 let mut s = c.settings.borrow_mut();
-                if which == 0 {
-                    s.wireless_history.clear();
-                } else {
-                    s.usb_best_speed.clear();
+                match which {
+                    0 => s.wireless_history.clear(),
+                    1 => s.usb_best_speed.clear(),
+                    _ => s.terminal_history.clear(),
                 }
             }
             c.save_settings();
             r.set_subtitle(tr("Forgotten"));
             b.set_sensitive(false);
         });
-        forget.set_sensitive(if which == 0 { !s.wireless_history.is_empty() } else { !s.usb_best_speed.is_empty() });
+        forget.set_sensitive(match which {
+            0 => !s.wireless_history.is_empty(),
+            1 => !s.usb_best_speed.is_empty(),
+            _ => !s.terminal_history.is_empty(),
+        });
         row.add_suffix(&forget);
         remembered.add(row);
     }
@@ -323,7 +333,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     let data = adw::PreferencesPage::builder().title(tr("Privacy and data")).icon_name("adb-shield-symbolic").build();
     let privacy_group = adw::PreferencesGroup::builder()
         .title(tr("Privacy"))
-        .description(tr("It only changes what is shown: the data, the queries to the phone, the history and what is copied or exported are not modified."))
+        .description(tr("It only changes what is shown: the data, the queries to the device, the history and what is copied or exported are not modified."))
         .build();
     let privacy =
         adw::SwitchRow::builder().title(tr("Private mode")).subtitle(tr("Hides serial numbers, IP and MAC addresses, Wi-Fi networks and nicknames across the whole app (Ctrl+Shift+P)")).active(s.privacy_mode).build();
@@ -355,7 +365,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     data.add(&lg);
     let store = adw::PreferencesGroup::builder()
         .title(tr("Local storage"))
-        .description(tr("Nothing leaves this computer and there is no telemetry. It only connects to the Internet when you ask: the public IP (queried by the phone), the tools assistant's downloads and, if it is on, the check for new versions."))
+        .description(tr("Nothing leaves this computer and there is no telemetry. It only connects to the Internet when you ask: the public IP (queried by the device), the tools assistant's downloads and, if it is on, the check for new versions."))
         .build();
     let retention = adw::SpinRow::builder().title(tr("Keep history")).subtitle(tr("Days")).adjustment(&gtk::Adjustment::new(s.retain_session_days as f64, 1.0, 3650.0, 1.0, 30.0, 0.0)).build();
     store.add(&retention);
@@ -372,6 +382,39 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         row.connect_activated(move |_| util::reveal(&path));
         store.add(&row);
     }
+    // The cache: app names, file previews and downloads (Magisk, updates).
+    let cache = adw::ActionRow::builder().title(tr("Cache")).subtitle(tr("App names, file previews and downloads. They are fetched again when needed")).build();
+    let clear_cache = gtk::Button::with_label(tr("Clear"));
+    clear_cache.set_valign(gtk::Align::Center);
+    cache.add_suffix(&clear_cache);
+    store.add(&cache);
+    {
+        let (r, b) = (cache.clone(), clear_cache.clone());
+        util::run_bg(
+            || paths::clearable_cache_size_in(&paths::cache_dir()),
+            move |size| {
+                r.set_subtitle(&t!("{} · app names, file previews and downloads. They are fetched again when needed", format::human_bytes(Some(size as f64))));
+                b.set_sensitive(size > 0);
+            },
+        );
+        let r = cache.clone();
+        clear_cache.connect_clicked(move |b| {
+            b.set_sensitive(false);
+            let r = r.clone();
+            util::run_bg(
+                || paths::clear_cache_in(&paths::cache_dir()),
+                move |res| match res {
+                    Ok(freed) => r.set_subtitle(&t!("{} freed", format::human_bytes(Some(freed as f64)))),
+                    Err(e) => r.set_subtitle(&t!("Could not clear it: {}", e)),
+                },
+            );
+        });
+    }
+    let history_row = adw::ActionRow::builder()
+        .title(tr("History and devices"))
+        .subtitle(tr("To delete it all, History → Clear history. To forget one device, Devices → Your devices"))
+        .build();
+    store.add(&history_row);
     data.add(&store);
     dialog.add(&data);
 

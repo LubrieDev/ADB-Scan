@@ -87,6 +87,26 @@ reboot.
   repairing the phone. It is also in the ⋮ menu and in the search.
   **Connection** sums up the connection checks in one row that leads to the
   Connection page.
+  With no device it is the home screen: three ways to connect (USB cable,
+  Wi-Fi with a QR code, the basic analysis without debugging) and **Your
+  devices**, the phones and tablets connected before with when they were seen
+  and their battery then. The ones that were on Wi-Fi have **Reconnect**: it
+  tries the last address and, if wireless debugging was turned off and on (a
+  new port), finds the phone on the network by the same IP.
+- **Devices**: always available, also with a phone connected. **Connected
+  now** lists the devices ADB sees and the phones on USB with debugging off:
+  **View** chooses the one ADB Scan shows and the ones on Wi-Fi can be
+  disconnected. **Your devices** is the same list as on the home screen: the
+  ones connected now say so (with **View**), the others on Wi-Fi keep
+  **Reconnect**, so several phones can be brought back one after another.
+  The ones not connected have **Forget** (the delete icon): after confirming,
+  ADB Scan deletes what it saved of that device on this computer (its
+  connections, battery history, security reports, settings snapshots,
+  operations, nickname and remembered addresses, under all its serials).
+  Two phones of the same model are told apart by their serial number, so
+  forgetting one never touches the other.
+  Logcat captures are kept and nothing changes in the device. Below, the ways to connect another device. The device menu in the header
+  bar opens it too (“All your devices”).
 - **Device**: identity, software, hardware and display (active and
   configured refresh rate), the phone's nickname, reboots (system, recovery,
   bootloader, fastbootd, sideload, EDL) and all properties with a search box.
@@ -220,7 +240,8 @@ reboot.
   copied); it remembers the destination folder and changes nothing on the
   phone.
 - **Screen**: mirroring with scrcpy (recording, the phone's camera, a virtual
-  webcam on the PC, profiles), screenshots and remote keys (power, volume,
+  webcam on the PC, profiles that can be saved, added and deleted; the last
+  one stays), screenshots and remote keys (power, volume,
   home, back…).
 - **Control**, in three tabs:
   - **Quick settings**: the phone's quick settings (Wi-Fi, mobile data,
@@ -303,7 +324,7 @@ reboot.
   the space is read through it and the battery is not available: ADB Scan
   does not take the phone away from it. Refresh reads again. It also works
   with ADB authorised, in parallel.
-- **Phone data**: two views chosen with the cards at the top.
+- **Device data**: two views chosen with the cards at the top.
   - **Public information**: model, system, hardware and battery. It is what
     identifies the model, not the person, so it is useful to ask for help on
     a forum or from technical support. **Copy sheet** copies it as text
@@ -329,7 +350,7 @@ reboot.
   the “Install unknown apps” permission, open each app in Apps or turn off
   USB debugging. The report is exported as Markdown. **Delete reports**
   removes the saved ones for that phone (those exported to files are kept).
-- **Phone changes**: a timeline by day of the apps installed, updated and
+- **Device changes**: a timeline by day of the apps installed, updated and
   uninstalled, and of the restarts and shutdowns, with Android's reason
   (“by the user”, “to install a system update”…). Read-only, about 15 seconds.
   The dates come from Android itself: installs and last updates from the
@@ -343,7 +364,8 @@ reboot.
   newest 12 are kept, without the Android ID or other identifiers). Choose
   one to see every setting that changed since, and put a value back with the
   arrow (after confirming). Settings that could cut ADB or undo the phone's
-  setup are never put back.
+  setup are never put back. The delete icon removes the phone's snapshots
+  (a new first one is saved the next time the tab is opened).
 - **Usage**: screen time of each app today or this week (time on screen,
   launches, last use, and how many times the phone was unlocked and its
   screen turned on), the data of each app in the last 30 days (mobile and
@@ -356,7 +378,10 @@ reboot.
   records Android keeps for a few days, and the reason of the last start.
   **Bug report…** saves Android's full report (a ZIP) to a folder, for
   support; it contains personal data, and the page says so before saving.
-- **History**: connections, events and operations performed.
+- **History**: connections, events and operations performed. **Clear
+  history** deletes them together with the battery history, the security
+  reports and the settings snapshots of every phone (logcat captures are
+  kept).
 
 ### Advanced
 
@@ -479,10 +504,13 @@ run only, without changing Preferences.
     what is using it).
 - **Connection**: custom paths for `adb`, `fastboot`, `scrcpy` and `tshark`,
   the detected ones and the assistant that downloads the missing ones; what
-  is remembered (wireless addresses, the fastest USB link of each phone) with
-  a button to forget it.
+  is remembered (wireless addresses, the fastest USB link of each phone, the
+  commands typed in the Terminal) with a button to forget each.
 - **Privacy and data**: private mode, the check for new versions, operations
-  log, logcat on disk, logcat and terminal lines, days of history.
+  log, logcat on disk, logcat and terminal lines, days of history, the
+  folders where it saves, and **Cache** with its size and a button to clear
+  it (app names, file previews, the Magisk and update downloads: fetched
+  again when needed).
 
 ## Updates
 

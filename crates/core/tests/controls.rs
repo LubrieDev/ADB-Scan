@@ -101,7 +101,7 @@ fn settings_screens_are_public_actions() {
 #[test]
 fn hints() {
     let s = parse_state(&fixture());
-    assert!(not_applied_hint(Toggle::BatterySaver, true, &s).contains("while the phone is charging"));
+    assert!(not_applied_hint(Toggle::BatterySaver, true, &s).contains("while the device is charging"));
     assert_eq!(parse_volume("[V] volume is 7 in range [1..15]"), Some(Volume { value: 7, min: 1, max: 15 }));
 }
 

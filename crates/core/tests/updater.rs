@@ -140,15 +140,19 @@ fn release_with(assets: &[(&str, &str, u64, Option<&str>)]) -> String {
 
 const DEB: &str = "adb-scan_1.2.0-1_amd64.deb";
 const DEB_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/adb-scan_1.2.0-1_amd64.deb";
+const RPM: &str = "adb-scan-1.2.0-1.x86_64.rpm";
+const RPM_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/adb-scan-1.2.0-1.x86_64.rpm";
 const SETUP: &str = "ADB-Scan-1.2.0-setup-x64.exe";
 const SETUP_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/ADB-Scan-1.2.0-setup-x64.exe";
 
 #[test]
 fn each_system_gets_its_package() {
     let digest = format!("sha256:{}", SUM.to_uppercase());
-    let json = release_with(&[(SETUP, SETUP_URL, 35_000_000, Some(&digest)), (DEB, DEB_URL, 5_000_000, Some(&digest))]);
+    let json = release_with(&[(SETUP, SETUP_URL, 35_000_000, Some(&digest)), (DEB, DEB_URL, 5_000_000, Some(&digest)), (RPM, RPM_URL, 5_600_000, Some(&digest))]);
     let linux = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxDeb)).unwrap().package.unwrap();
     assert_eq!((linux.name.as_str(), linux.url.as_str(), linux.size, linux.sha256.as_str()), (DEB, DEB_URL, 5_000_000, SUM));
+    let fedora = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxRpm)).unwrap().package.unwrap();
+    assert_eq!((fedora.name.as_str(), fedora.url.as_str(), fedora.size), (RPM, RPM_URL, 5_600_000));
     let windows = update_from_json_for(&json, "1.1.0", Some(Platform::WindowsSetup)).unwrap().package.unwrap();
     assert_eq!((windows.name.as_str(), windows.size), (SETUP, 35_000_000));
     // Another system: the notice, without a package.
@@ -181,6 +185,20 @@ fn packages_without_a_trusted_sum_or_source_are_not_offered() {
         let update = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxDeb)).expect("the notice is still shown");
         assert_eq!(update.package, None, "{name} {url} {size} {digest:?}");
     }
+}
+
+#[test]
+fn only_the_rpm_for_this_architecture_is_offered() {
+    let sum = format!("sha256:{SUM}");
+    let base = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/";
+    for name in ["adb-scan-1.2.0-1.src.rpm", "adb-scan-1.2.0-1.aarch64.rpm", "adb-scan-1.2.0-1.noarch.rpm", "other-1.2.0-1.x86_64.rpm", DEB] {
+        let json = release_with(&[(name, &format!("{base}{name}"), 5_000_000, Some(&sum))]);
+        let update = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxRpm)).expect("the notice is still shown");
+        assert_eq!(update.package, None, "{name}");
+    }
+    // Nor the .rpm where the .deb is installed.
+    let json = release_with(&[(RPM, RPM_URL, 5_600_000, Some(&sum))]);
+    assert_eq!(update_from_json_for(&json, "1.1.0", Some(Platform::LinuxDeb)).unwrap().package, None);
 }
 
 /// Against GitHub: the latest release offers this system's package, and it

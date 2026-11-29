@@ -59,7 +59,7 @@ pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
     if !adbscan_core::usb::HOST_USB {
         return crate::pages::unavailable_on_windows(
             "adb-search-symbolic",
-            tr("The basic analysis reads the phone straight from the USB bus, without debugging, and that only works on Linux. On Windows, turn on USB debugging or wireless debugging to see the phone in the other sections."),
+            tr("The basic analysis reads the device straight from the USB bus, without debugging, and that only works on Linux. On Windows, turn on USB debugging or wireless debugging to see the device in the other sections."),
         );
     }
     Basic::new(ctx)
@@ -127,7 +127,7 @@ pub fn show_how_to(parent: &impl IsA<gtk::Widget>) {
     let d = adw::AlertDialog::builder()
         .heading(tr("Turn on USB debugging (optional)"))
         .body(
-            tr("1. On the phone, open Settings → About phone and tap “Build number” 7 times. This reveals the Developer options.\n2. In Settings → System → Developer options, turn on “USB debugging”.\n3. With the cable connected, accept “Allow USB debugging?” on the phone.\n\nMenu names vary by manufacturer. ADB Scan does not turn anything on for you, and you can turn it off whenever you want from the same place.\n\nWithout a cable (Android 11+): turn on “Wireless debugging” in the same options and, in ADB Scan, open “Ways to connect” (device selector) → Wireless debugging. You can pair by scanning a QR code or by typing the IP address, the port and the pairing code."),
+            tr("1. On the device, open Settings → About device and tap “Build number” 7 times. This reveals the Developer options.\n2. In Settings → System → Developer options, turn on “USB debugging”.\n3. With the cable connected, accept “Allow USB debugging?” on the device.\n\nMenu names vary by manufacturer. ADB Scan does not turn anything on for you, and you can turn it off whenever you want from the same place.\n\nWithout a cable (Android 11+): turn on “Wireless debugging” in the same options and, in ADB Scan, open “Ways to connect” (device selector) → Wireless debugging. You can pair by scanning a QR code or by typing the IP address, the port and the pairing code."),
         )
         .build();
     d.add_response("ok", tr("Got it"));
@@ -196,7 +196,7 @@ impl Basic {
         titles.set_hexpand(true);
         titles.append(&util::label(tr("Basic analysis"), &["title-2"]));
         let sub = util::label(
-            tr("What ADB Scan can learn about your phone without developer options or USB or wireless debugging. Read-only: it changes nothing on the phone and does not read your files."),
+            tr("What ADB Scan can learn about your device without developer options or USB or wireless debugging. Read-only: it changes nothing on the device and does not read your files."),
             &["dim"],
         );
         sub.set_wrap(true);
@@ -394,9 +394,9 @@ impl Basic {
         if phones.is_empty() {
             let page = adw::StatusPage::builder()
                 .icon_name("adb-smartphone-symbolic")
-                .title(tr("No phone connected over USB"))
+                .title(tr("No device connected over USB"))
                 .description(
-                    tr("Plug in the cable: the phone is identified without debugging. To also see the battery and storage, choose “File transfer” in its USB notification with the screen unlocked. In “Charging only” mode many phones share no data at all."),
+                    tr("Plug in the cable: the device is identified without debugging. To also see the battery and storage, choose “File transfer” in its USB notification with the screen unlocked. In “Charging only” mode many devices share no data at all."),
                 )
                 .build();
             page.add_css_class("compact");

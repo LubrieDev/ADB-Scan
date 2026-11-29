@@ -45,7 +45,7 @@ pub fn group(ctx: &Rc<Ctx>, package: &str, name: &str, gen: u64, live: Arc<Atomi
     smooth.add_suffix(&again);
     group.add(&smooth);
 
-    let language = adw::ComboRow::builder().title(tr("Language")).subtitle(tr("Only this app; the rest of the phone keeps its language")).visible(false).build();
+    let language = adw::ComboRow::builder().title(tr("Language")).subtitle(tr("Only this app; the rest of the device keeps its language")).visible(false).build();
     group.add(&language);
 
     let mode = adw::ComboRow::builder().title(tr("Game mode")).visible(false).build();
@@ -163,7 +163,7 @@ impl State {
                 self.smooth.set_tooltip_text(Some(&t!("Frame times: half under {} ms, 95 % under {} ms, 99 % under {} ms. Since the app was opened.", s.p50, s.p95, s.p99)));
             }
             None => {
-                self.smooth.set_subtitle(tr("Open the app on the phone and use it for a while, then measure again"));
+                self.smooth.set_subtitle(tr("Open the app on the device and use it for a while, then measure again"));
                 self.smooth.set_tooltip_text(Some(tr("Games that draw with their own engine are not measured here: see Performance → FPS.")));
             }
         }
@@ -205,7 +205,7 @@ impl State {
                 self.mode.set_subtitle(if g.available.len() <= 2 && g.available.iter().any(|m| m == "custom") {
                     tr("This game offers no modes of its own: “Custom” lowers its resolution or caps its frame rate")
                 } else {
-                    tr("The modes this game and the phone offer")
+                    tr("The modes this game and the device offer")
                 });
                 self.mode.set_visible(true);
                 self.mode.set_sensitive(true);

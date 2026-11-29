@@ -471,7 +471,7 @@ pub fn boot_facts(props: &BTreeMap<String, String>) -> Vec<Fact> {
         Fact { label: tr("Encrypted"), value: crypto, source: "ro.crypto.state · ro.crypto.type" },
         Fact { label: tr("Debuggable system"), value: bool_prop(props, "ro.debuggable", tr("Yes: development build (userdebug/eng)"), tr("No (user build)")), source: "ro.debuggable" },
         Fact {
-            label: tr("ADB requires authorisation"), value: bool_prop(props, "ro.adb.secure", tr("Yes: each PC must be accepted on the phone"), tr("No: any PC can connect")), source: "ro.adb.secure"
+            label: tr("ADB requires authorisation"), value: bool_prop(props, "ro.adb.secure", tr("Yes: each PC must be accepted on the device"), tr("No: any PC can connect")), source: "ro.adb.secure"
         },
     ]
 }

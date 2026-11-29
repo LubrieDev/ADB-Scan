@@ -775,7 +775,7 @@ impl Adb {
         }
         // No data: the reason is found out with a separate query.
         let why = self.shell_text(serial, &["sh", "-c", &format!("command -v unzip >/dev/null || echo NOUNZIP; ls {} 2>&1 >/dev/null", shell_quote(apk_path))]);
-        Err(if why.contains("NOUNZIP") { Probe::Unsupported(tr("unzip is not on the phone").into()) } else { crate::probe::classify_failure(&why).unwrap_or(Probe::Missing) })
+        Err(if why.contains("NOUNZIP") { Probe::Unsupported(tr("unzip is not on the device").into()) } else { crate::probe::classify_failure(&why).unwrap_or(Probe::Missing) })
     }
 
     /// A file from an installed APK (`unzip -p` on the phone), up to `max`
@@ -950,7 +950,7 @@ impl Adb {
                 self.media_volume_by_keys(serial, before.unwrap_or(0), target, current)
             }
             Level::RingVolume(target) if volume(&state, true) != Some(target) && volume(current, true) != Some(target) => {
-                Err(Error::Command { summary: tr("Android does not allow changing the ring volume over ADB on this phone").into(), code: None })
+                Err(Error::Command { summary: tr("Android does not allow changing the ring volume over ADB on this device").into(), code: None })
             }
             _ => Ok(state),
         }
@@ -986,7 +986,7 @@ impl Adb {
         let mut failed = Vec::new();
         for (t, on) in toggles {
             if wireless && t == Toggle::Wifi && !on {
-                failed.push(tr("Wi-Fi was left on: the phone is connected over Wi-Fi").to_string());
+                failed.push(tr("Wi-Fi was left on: the device is connected over Wi-Fi").to_string());
                 continue;
             }
             match self.set_toggle(serial, t, on, state.sdk) {
@@ -1030,7 +1030,7 @@ impl Adb {
         let commands = dns.commands().ok_or_else(|| Error::Invalid(tr("That is not a valid server name").into()))?;
         let state = self.put_settings(serial, &commands)?;
         if state.private_dns.ok() != Some(dns) {
-            return Err(Error::Command { summary: tr("The phone did not apply the private DNS").into(), code: None });
+            return Err(Error::Command { summary: tr("The device did not apply the private DNS").into(), code: None });
         }
         Ok(state)
     }
@@ -1039,7 +1039,7 @@ impl Adb {
     pub fn set_access_toggle(&self, serial: &str, toggle: crate::controls::AccessToggle, on: bool) -> Result<crate::controls::ControlState> {
         let state = self.put_settings(serial, &toggle.commands(on))?;
         if toggle.state(&state.access).ok() != Some(&on) {
-            return Err(Error::Command { summary: t!("The phone did not apply the change to “{}”", toggle.label()), code: None });
+            return Err(Error::Command { summary: t!("The device did not apply the change to “{}”", toggle.label()), code: None });
         }
         Ok(state)
     }
@@ -1505,7 +1505,7 @@ impl Adb {
     /// Puts back the value a setting had in a snapshot (or deletes it if it
     /// did not exist) and checks it.
     pub fn restore_setting(&self, serial: &str, change: &crate::settings_snapshot::Change) -> Result<CommandResult> {
-        let cmd = change.restore_command().ok_or_else(|| Error::Invalid(tr("This setting is not restored: it could cut the connection or undo the phone's setup").into()))?;
+        let cmd = change.restore_command().ok_or_else(|| Error::Invalid(tr("This setting is not restored: it could cut the connection or undo the device's setup").into()))?;
         let args: Vec<&str> = cmd.iter().map(String::as_str).collect();
         let r = self.shell(serial, &args, SHORT)?;
         if let Some(p) = crate::probe::classify_failure(&r.combined()) {
@@ -1518,7 +1518,7 @@ impl Adb {
             None => value.is_empty() || value == "null",
         };
         if !ok {
-            return Err(Error::Command { summary: tr("The phone did not keep the old value").into(), code: None });
+            return Err(Error::Command { summary: tr("The device did not keep the old value").into(), code: None });
         }
         Ok(r)
     }
@@ -1726,7 +1726,7 @@ impl Adb {
     pub fn set_app_limit(&self, serial: &str, package: &str, uid: Option<u32>, limit: crate::app_limits::Limit, on: bool) -> Result<crate::app_limits::AppLimits> {
         check_package(package)?;
         if on && limit.restricts() && crate::app_limits::is_protected(package) {
-            return Err(Error::Invalid(tr("The phone needs this app: it is not limited").into()));
+            return Err(Error::Invalid(tr("The device needs this app: it is not limited").into()));
         }
         let commands = limit.commands(package, uid, on).ok_or_else(|| Error::Invalid(tr("The app's UID is not known").into()))?;
         for c in &commands {

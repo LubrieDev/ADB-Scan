@@ -52,7 +52,7 @@ pub const APP_OPS: [&str; 5] = ["SYSTEM_ALERT_WINDOW", "REQUEST_INSTALL_PACKAGES
 pub fn catalog() -> Vec<Access> {
     let a = |id, title, description, icon, kind| Access { id, title, description, icon, kind };
     vec![
-        a("location", tr("Location"), tr("Where the phone is, precisely or approximately."), "adb-mark-location-symbolic", Kind::Runtime(&["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"])),
+        a("location", tr("Location"), tr("Where the device is, precisely or approximately."), "adb-mark-location-symbolic", Kind::Runtime(&["ACCESS_FINE_LOCATION", "ACCESS_COARSE_LOCATION"])),
         a("background_location", tr("Location in the background"), tr("Location even when the app is not open."), "adb-mark-location-symbolic", Kind::Runtime(&["ACCESS_BACKGROUND_LOCATION"])),
         a("camera", tr("Camera"), tr("Take photos and record video."), "adb-camera-photo-symbolic", Kind::Runtime(&["CAMERA"])),
         a("microphone", tr("Microphone"), tr("Record audio."), "adb-audio-volume-high-symbolic", Kind::Runtime(&["RECORD_AUDIO"])),
@@ -61,7 +61,7 @@ pub fn catalog() -> Vec<Access> {
         a("call_log", tr("Call log"), tr("Read and change the call history."), "adb-call-start-symbolic", Kind::Runtime(&["READ_CALL_LOG", "WRITE_CALL_LOG", "PROCESS_OUTGOING_CALLS"])),
         a("phone", tr("Phone"), tr("Make calls and read the phone's status and number."), "adb-call-start-symbolic", Kind::Runtime(&["CALL_PHONE", "READ_PHONE_STATE", "READ_PHONE_NUMBERS", "ANSWER_PHONE_CALLS"])),
         a("calendar", tr("Calendar"), tr("Read and change your events."), "adb-alarm-symbolic", Kind::Runtime(&["READ_CALENDAR", "WRITE_CALENDAR"])),
-        a("media", tr("Photos, videos and files"), tr("Read the photos, videos, audio and files on the phone."), "adb-images-symbolic", Kind::Runtime(&["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"])),
+        a("media", tr("Photos, videos and files"), tr("Read the photos, videos, audio and files on the device."), "adb-images-symbolic", Kind::Runtime(&["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_MEDIA_AUDIO", "READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"])),
         a("sensors", tr("Body sensors"), tr("Heart rate and other health sensors."), "adb-heart-pulse-symbolic", Kind::Runtime(&["BODY_SENSORS", "BODY_SENSORS_BACKGROUND", "ACTIVITY_RECOGNITION"])),
         a("nearby", tr("Nearby devices"), tr("Find and connect to Bluetooth, Wi-Fi and UWB devices nearby."), "adb-bluetooth-symbolic", Kind::Runtime(&["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "BLUETOOTH_ADVERTISE", "NEARBY_WIFI_DEVICES", "UWB_RANGING"])),
         a("accessibility", tr("Accessibility service"), tr("Sees everything on the screen and can tap for you. The most powerful access an app can get."), "adb-eye-off-symbolic", Kind::Accessibility),

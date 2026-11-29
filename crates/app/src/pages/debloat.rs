@@ -101,7 +101,7 @@ impl DebloatPage {
         }
         let Some(state) = self.state.borrow().clone() else { return };
         self.status.set_text(&if state.present.is_empty() {
-            tr("None of the apps on the list is installed on this phone.").to_string()
+            tr("None of the apps on the list is installed on this device.").to_string()
         } else {
             t!("{} apps on the list are installed. Removed apps keep their data and can be restored.", state.present.len())
         });

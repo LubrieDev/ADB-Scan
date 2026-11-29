@@ -221,7 +221,7 @@ impl Performance {
                 if let Some(g) = m.gpu_busy {
                     t.gpu.set(&format!("{g:.0} %"), tr("GPU usage (Adreno)"));
                 } else if t.gpu_last.get() > 0.0 && t.gpu.value_text() == "—" {
-                    t.gpu.set("—", tr("This phone does not expose GPU usage"));
+                    t.gpu.set("—", tr("This device does not expose GPU usage"));
                 }
                 let app = crate::pages::apps::cached_labels().get(&m.app).cloned().unwrap_or(m.app.clone());
                 match m.fps {

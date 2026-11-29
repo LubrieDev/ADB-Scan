@@ -87,13 +87,16 @@ impl HistoryPage {
                 util::confirm(
                     b,
                     tr("Clear the history?"),
-                    tr("Sessions, events, battery samples and the operations log will be deleted. Logcat captures saved on disk are kept."),
+                    tr("Sessions, events, battery samples, security reports, settings snapshots and the operations log will be deleted. Logcat captures saved on disk are kept."),
                     tr("Clear"),
                     true,
                     move || {
                         let Some(t) = w.upgrade() else { return };
                         if let Some(h) = &t.ctx.history {
                             let _ = h.clear(false);
+                        }
+                        if let Err(e) = adbscan_core::settings_snapshot::delete_all() {
+                            log::warn!("settings snapshots: {e}");
                         }
                         t.ctx.toast(tr("History cleared"));
                         t.load();
@@ -190,7 +193,7 @@ impl HistoryPage {
             })
             .collect();
         if rows.is_empty() {
-            rows.push(empty(tr("No recorded operations"), tr("Installs, deletions, flashing and other actions on the phone appear here")));
+            rows.push(empty(tr("No recorded operations"), tr("Installs, deletions, flashing and other actions on the device appear here")));
         }
         self.audit.set_items(rows);
 

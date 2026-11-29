@@ -35,7 +35,7 @@ struct SecurityPage {
 }
 
 /// Header text when no analysis is in view.
-const INTRO: &str = "Analyses the phone's configuration without root and without modifying anything: verified boot, patches, encryption, SELinux, signs of root, network ADB, apps with special permissions and more.";
+const INTRO: &str = "Analyses the device's configuration without root and without modifying anything: verified boot, patches, encryption, SELinux, signs of root, network ADB, apps with special permissions and more.";
 
 pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
     SecurityPage::new(ctx)
@@ -157,7 +157,7 @@ impl SecurityPage {
     /// phone. Exported files are not touched.
     fn confirm_clear(&self, button: &gtk::Button) {
         let (Some(h), Some(serial)) = (self.ctx.history.clone(), self.ctx.ready_serial()) else { return };
-        let device = self.ctx.selected_device().map(|d| self.ctx.device_label(&d)).unwrap_or_else(|| tr("this phone").into());
+        let device = self.ctx.selected_device().map(|d| self.ctx.device_label(&d)).unwrap_or_else(|| tr("this device").into());
         let w = self.me.clone();
         util::confirm(
             button,
@@ -353,7 +353,7 @@ impl SecurityPage {
     }
 
     fn disable_adb_row(&self) -> adw::ActionRow {
-        let row = adw::ActionRow::builder().title(tr("Turn off USB debugging now")).subtitle(tr("ADB Scan will lose the connection until you turn it back on on the phone")).build();
+        let row = adw::ActionRow::builder().title(tr("Turn off USB debugging now")).subtitle(tr("ADB Scan will lose the connection until you turn it back on on the device")).build();
         let b = gtk::Button::with_label(tr("Turn off"));
         b.add_css_class("pill");
         b.add_css_class("destructive-action");

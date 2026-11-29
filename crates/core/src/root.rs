@@ -122,14 +122,14 @@ pub fn unlock_guide(manufacturer: &str, brand: &str) -> UnlockGuide {
     if has("google") {
         g("Google Pixel", Difficulty::Easy, tr("Developer options → OEM unlocking, then in the bootloader “fastboot flashing unlock” (Flasher → Unlock the bootloader). Pixels sold by some carriers (Verizon) cannot be unlocked."), true)
     } else if has("nubia") || has("redmagic") || has("zte") {
-        g("nubia / REDMAGIC / ZTE", Difficulty::Easy, tr("Developer options → OEM unlocking, then in the bootloader “fastboot flashing unlock” (Flasher → Unlock the bootloader) and confirm on the phone with the volume keys."), true)
+        g("nubia / REDMAGIC / ZTE", Difficulty::Easy, tr("Developer options → OEM unlocking, then in the bootloader “fastboot flashing unlock” (Flasher → Unlock the bootloader) and confirm on the device with the volume keys."), true)
     } else if has("oneplus") {
         g("OnePlus", Difficulty::Easy, tr("Developer options → OEM unlocking, then “fastboot flashing unlock” (Flasher → Unlock the bootloader). Some carrier and Chinese models need a token from OnePlus."), true)
     } else if has("xiaomi") || has("redmi") || has("poco") {
         g(
             "Xiaomi / Redmi / POCO",
             Difficulty::Medium,
-            tr("Link the phone to a Mi account in Developer options → Mi Unlock status, wait the period Xiaomi sets (days or weeks) and unlock with Xiaomi's Mi Unlock tool (Windows). With HyperOS Xiaomi limits it further, and Chinese ROMs need a level in its community app."),
+            tr("Link the device to a Mi account in Developer options → Mi Unlock status, wait the period Xiaomi sets (days or weeks) and unlock with Xiaomi's Mi Unlock tool (Windows). With HyperOS Xiaomi limits it further, and Chinese ROMs need a level in its community app."),
             true,
         )
     } else if has("motorola") || has("lenovo") {

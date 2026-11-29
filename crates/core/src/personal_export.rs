@@ -297,7 +297,7 @@ mod tests {
 
     #[test]
     fn rows_with_commas_and_lines() {
-        let out = "Row: 0 date=1795700000000, type=1, read=1, address=+5215550001, body=Hola, ¿cómo estás?\nTodo bien, gracias\nRow: 1 date=1795600000000, type=2, read=1, address=NULL, body=OK\n";
+        let out = "Row: 0 date=1795700000000, type=1, read=1, address=+15555550001, body=Hola, ¿cómo estás?\nTodo bien, gracias\nRow: 1 date=1795600000000, type=2, read=1, address=NULL, body=OK\n";
         let rows = parse_rows(out, Kind::Messages.columns());
         assert_eq!(rows.len(), 2);
         assert_eq!(rows[0][4].as_deref(), Some("Hola, ¿cómo estás?\nTodo bien, gracias"));
@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn contacts_as_vcard() {
         let out = "Row: 0 contact_id=7, mimetype=vnd.android.cursor.item/name, data2=Ana, data3=López, data4=NULL, data1=Ana López\n\
-Row: 1 contact_id=7, mimetype=vnd.android.cursor.item/phone_v2, data2=2, data3=NULL, data4=NULL, data1=+52 55 5000 0001\n\
+Row: 1 contact_id=7, mimetype=vnd.android.cursor.item/phone_v2, data2=2, data3=NULL, data4=NULL, data1=+1 555 555 0001\n\
 Row: 2 contact_id=7, mimetype=vnd.android.cursor.item/email_v2, data2=1, data3=NULL, data4=NULL, data1=ana@example.com\n\
 Row: 3 contact_id=7, mimetype=vnd.android.cursor.item/note, data2=NULL, data3=NULL, data4=NULL, data1=Línea 1; línea 2\nfin\n\
 Row: 4 contact_id=9, mimetype=vnd.android.cursor.item/phone_v2, data2=1, data3=NULL, data4=NULL, data1=5550009\n\
@@ -329,7 +329,7 @@ Row: 5 contact_id=11, mimetype=vnd.android.cursor.item/photo, data2=NULL, data3=
         let (vcf, n) = build(Kind::Contacts, out);
         assert_eq!(n, 2);
         assert!(vcf.contains("BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Ana López\r\nN:López;Ana;;;\r\n"));
-        assert!(vcf.contains("TEL;TYPE=CELL:+52 55 5000 0001\r\n"));
+        assert!(vcf.contains("TEL;TYPE=CELL:+1 555 555 0001\r\n"));
         assert!(vcf.contains("EMAIL;TYPE=HOME:ana@example.com\r\n"));
         assert!(vcf.contains("NOTE:Línea 1\\; línea 2\\nfin\r\n"));
         // Without a name: the number is shown.

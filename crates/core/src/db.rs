@@ -95,6 +95,17 @@ pub struct KnownDevice {
     pub sessions: i64,
 }
 
+/// A serial number seen before, for the home screen (see [`crate::home`]).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SeenDevice {
+    pub serial: String,
+    /// Last name recorded for it.
+    pub model: String,
+    pub last_seen: Option<f64>,
+    /// Last battery level recorded (%), if any.
+    pub last_battery: Option<f64>,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct LogcatSessionRecord {
     pub id: i64,
@@ -235,6 +246,32 @@ impl History {
         })
     }
 
+    /// Names the open session of `serial` once its marketing name is known
+    /// (the session starts with what `adb devices` says, e.g. a model code).
+    pub fn rename_session(&self, serial: &str, name: &str) -> Result<()> {
+        if name.trim().is_empty() {
+            return Ok(());
+        }
+        self.with(|c| c.execute("UPDATE sessions SET model=? WHERE serial=? AND disconnected_at IS NULL", params![name.trim(), serial]))?;
+        Ok(())
+    }
+
+    /// Every serial number seen, the most recent first, with its last name and
+    /// battery level. Only what ADB Scan saved locally.
+    pub fn seen_devices(&self, limit: u32) -> Result<Vec<SeenDevice>> {
+        self.with(|c| {
+            let mut st = c.prepare(
+                "SELECT s.serial, \
+                 COALESCE((SELECT model FROM sessions m WHERE m.serial=s.serial AND COALESCE(m.model,'')<>'' ORDER BY m.connected_at DESC, m.id DESC LIMIT 1),''), \
+                 MAX(COALESCE(s.last_seen, s.disconnected_at, s.connected_at)), \
+                 (SELECT b.level FROM battery_samples b WHERE b.serial=s.serial ORDER BY b.timestamp DESC LIMIT 1) \
+                 FROM sessions s GROUP BY s.serial ORDER BY 3 DESC LIMIT ?",
+            )?;
+            let rows = st.query_map([limit], |r| Ok(SeenDevice { serial: r.get(0)?, model: r.get(1)?, last_seen: r.get(2)?, last_battery: r.get(3)? }))?;
+            rows.collect()
+        })
+    }
+
     // -- logcat ----------------------------------------------------------------
 
     pub fn start_logcat(&self, serial: &str, model: &str, filename: &str, filters: &str) -> Result<i64> {
@@ -364,6 +401,21 @@ impl History {
 
     // -- maintenance ------------------------------------------------------------
 
+    /// Forgets a device: everything saved under its serials (connections,
+    /// battery history, security reports, events and operations). Logcat
+    /// captures, files the user saved, are kept. Returns the rows deleted.
+    pub fn forget_serials(&self, serials: &[String]) -> Result<usize> {
+        self.with(|c| {
+            let mut n = 0;
+            for s in serials {
+                for table in ["sessions", "battery_samples", "security_reports", "events", "audit"] {
+                    n += c.execute(&format!("DELETE FROM {table} WHERE serial=?"), [s])?;
+                }
+            }
+            Ok(n)
+        })
+    }
+
     pub fn prune(&self, days: u32) -> Result<()> {
         let cutoff = now_secs() - days as f64 * 86_400.0;
         self.with(|c| {
@@ -378,7 +430,7 @@ impl History {
 
     pub fn clear(&self, include_logcat: bool) -> Result<()> {
         self.with(|c| {
-            c.execute_batch("DELETE FROM sessions; DELETE FROM events; DELETE FROM battery_samples; DELETE FROM audit;")?;
+            c.execute_batch("DELETE FROM sessions; DELETE FROM events; DELETE FROM battery_samples; DELETE FROM audit; DELETE FROM security_reports;")?;
             if include_logcat {
                 c.execute("DELETE FROM logcat_sessions", [])?;
             }
@@ -431,6 +483,23 @@ mod tests {
     }
 
     #[test]
+    fn forget_only_that_device() {
+        let h = History::in_memory().unwrap();
+        h.start_session("A", "moto").unwrap();
+        h.start_session("B", "Pixel").unwrap();
+        h.audit(Some("A"), "install", None, true, None).unwrap();
+        h.save_security_report("A", 80, "{}").unwrap();
+        h.add_battery_sample("A", &BatterySample { timestamp: 1.0, level: Some(50.0), temperature: None, voltage_mv: None, charging: false }, 0.0).unwrap();
+        assert!(h.forget_serials(&["A".to_string()]).unwrap() >= 4);
+        let seen = h.seen_devices(10).unwrap();
+        assert_eq!(seen.len(), 1);
+        assert_eq!(seen[0].serial, "B");
+        assert!(h.security_reports("A", 10).unwrap().is_empty());
+        assert!(h.battery_samples("A", 0.0).unwrap().is_empty());
+        assert!(h.audit_log(10).unwrap().is_empty());
+    }
+
+    #[test]
     fn sessions_lifecycle() {
         let h = History::in_memory().unwrap();
         let id = h.start_session("S1", "Pixel").unwrap();
@@ -456,6 +525,27 @@ mod tests {
         assert_eq!(k.sessions, 2);
         assert_eq!(k.model, "REDMAGIC 11S Pro", "the most recent name");
         assert!(k.last_seen.is_some());
+    }
+
+    #[test]
+    fn seen_devices_most_recent_first() {
+        let h = History::in_memory().unwrap();
+        assert!(h.seen_devices(10).unwrap().is_empty());
+        h.start_session("S1", "NX809J").unwrap();
+        h.end_session("S1").unwrap();
+        let sample = BatterySample { timestamp: now_secs(), level: Some(35.0), temperature: None, voltage_mv: None, charging: false };
+        h.add_battery_sample("S1", &sample, 0.0).unwrap();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        h.start_session("10.0.0.2:4444", "moto e20").unwrap();
+        h.rename_session("10.0.0.2:4444", "moto e20 (aruba)").unwrap();
+        h.rename_session("S1", "ignored: closed").unwrap();
+        let seen = h.seen_devices(10).unwrap();
+        assert_eq!(seen.len(), 2);
+        assert_eq!(seen[0].model, "moto e20 (aruba)");
+        assert_eq!(seen[0].serial, "10.0.0.2:4444");
+        assert_eq!(seen[0].last_battery, None);
+        assert_eq!(seen[1].model, "NX809J");
+        assert_eq!(seen[1].last_battery, Some(35.0));
     }
 
     #[test]

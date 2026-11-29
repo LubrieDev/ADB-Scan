@@ -67,13 +67,13 @@ fn card(title: &str, value: &str, detail: &str, class: &str) -> String {
 pub fn to_html(input: &Input) -> String {
     let s = input.snapshot;
     let h = &s.health;
-    let title = t!("Phone health report — {}", s.model());
+    let title = t!("Device health report — {}", s.model());
     let mut cards = String::new();
     let batt = h.battery_percent().map(|p| format!("{} %", format::number(Some(p), 0))).unwrap_or_else(|| "—".into());
     let batt_detail = match (h.battery_cycles, h.battery_full_mah, h.battery_design_mah) {
         (c, Some(full), Some(design)) => t!("{} of {} mAh{}", full, design, c.map(|c| t!(" · {} cycles", c)).unwrap_or_default()),
         (Some(c), _, _) => t!("{} cycles", c),
-        _ => tr("The phone does not publish its capacity").to_string(),
+        _ => tr("The device does not publish its capacity").to_string(),
     };
     cards.push_str(&card(tr("Battery health"), &batt, &batt_detail, class(h.battery_level())));
     cards.push_str(&card(tr("Storage life"), &h.storage_label(), &h.storage_detail(), class(h.storage_level())));
@@ -148,7 +148,7 @@ footer{{margin-top:32px;color:#777;font-size:.85em;border-top:1px solid #ddd;pad
 "#,
         title = esc(&title),
         generated = esc(&t!("Made on {} with ADB Scan", format::timestamp(Some(input.generated)))),
-        footer = esc(tr("Read from the phone over ADB, without root and without changing anything. It has no serial number, IMEI or accounts, so it can be shared. Battery health is the capacity the battery reports compared with its design capacity; storage life is the wear the memory chip reports, in steps of 10 %.")),
+        footer = esc(tr("Read from the device over ADB, without root and without changing anything. It has no serial number, IMEI or accounts, so it can be shared. Battery health is the capacity the battery reports compared with its design capacity; storage life is the wear the memory chip reports, in steps of 10 %.")),
     )
 }
 

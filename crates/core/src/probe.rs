@@ -51,7 +51,7 @@ impl<T> Probe<T> {
     pub fn status_text(&self) -> Option<String> {
         match self {
             Probe::Ok(_) => None,
-            Probe::Missing => Some(tr("This phone does not publish it").into()),
+            Probe::Missing => Some(tr("This device does not publish it").into()),
             Probe::Restricted(r) => Some(with_detail(tr("Restricted by Android"), r)),
             Probe::Unsupported(r) => Some(with_detail(tr("Not supported"), r)),
             Probe::Failed(r) => Some(with_detail(tr("Could not be obtained"), r)),

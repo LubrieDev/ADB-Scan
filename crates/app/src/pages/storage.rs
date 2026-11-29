@@ -280,7 +280,7 @@ impl StoragePage {
         let head = util::vbox(8);
         let intro = adw::PreferencesGroup::builder()
             .title(tr("Shared storage"))
-            .description(tr("Finds what takes up space in the phone's shared storage (photos, downloads, chats, app files). The scan only reads, and takes about a minute for every 50 GB. Nothing is deleted without your confirmation, one file at a time."))
+            .description(tr("Finds what takes up space in the device's shared storage (photos, downloads, chats, app files). The scan only reads, and takes about a minute for every 50 GB. Nothing is deleted without your confirmation, one file at a time."))
             .build();
         let scan_btn = util::pill_button("adb-search-symbolic", tr("Scan"));
         scan_btn.add_css_class("suggested-action");
@@ -580,7 +580,7 @@ impl StoragePage {
 
     fn delete(&self, button: &gtk::Button, n: &Node) {
         let (w, path) = (self.me.clone(), n.path.clone());
-        util::confirm(button, &t!("Delete {}?", self.ctx.shown(&n.name)), &t!("{} · {}\n\nThe file is deleted from the phone for good: the shared storage has no recycle bin.", self.ctx.shown(&n.path), size(n.kib)), tr("Delete"), true, move || {
+        util::confirm(button, &t!("Delete {}?", self.ctx.shown(&n.name)), &t!("{} · {}\n\nThe file is deleted from the device for good: the shared storage has no recycle bin.", self.ctx.shown(&n.path), size(n.kib)), tr("Delete"), true, move || {
             let Some(t) = w.upgrade() else { return };
             let (p2, w2, target) = (path.clone(), w.clone(), path.clone());
             t.ctx.device_op("storage_delete", &target, tr("File deleted"), move |adb, s| adb.delete_shared_file(&s, &p2).map(|r| r.summary()), move |ok| {

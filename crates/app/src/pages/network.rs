@@ -77,7 +77,7 @@ impl NetworkPage {
 
         let saved_group = adw::PreferencesGroup::builder()
             .title(tr("Saved Wi-Fi networks"))
-            .description(tr("Networks the phone joins by itself. Forgetting old ones (a café, a hotel) stops the phone from joining them, or from announcing their names while it looks for them. Passwords cannot be read without root."))
+            .description(tr("Networks the device joins by itself. Forgetting old ones (a café, a hotel) stops the device from joining them, or from announcing their names while it looks for them. Passwords cannot be read without root."))
             .build();
         let saved = gtk::ListBox::new();
         saved.add_css_class("boxed-list");
@@ -339,10 +339,10 @@ impl NetworkPage {
 
     fn load_capture_ifaces(&self) {
         let Some(tshark) = self.tshark() else {
-            self.capture_status.set_text(if cfg!(windows) {
-                tr("TShark is not installed. Install Wireshark (it includes TShark) or set the path of tshark.exe in Preferences.")
+            self.capture_status.set_text(&if cfg!(windows) {
+                tr("TShark is not installed. Install Wireshark (it includes TShark) or set the path of tshark.exe in Preferences.").to_string()
             } else {
-                tr("TShark is not installed. Install it with “sudo apt install tshark” or set its path in Preferences.")
+                t!("TShark is not installed. Install it with “{}” or set its path in Preferences.", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Tshark]))
             });
             self.capture_btn.set_sensitive(false);
             self.capture_iface.set_sensitive(false);
@@ -485,7 +485,7 @@ impl NetworkPage {
                 let Some(t) = w.upgrade() else { return };
                 let shown = t.ctx.shown_value(&ssid);
                 let w = w.clone();
-                util::confirm(b, &t!("Forget “{}”?", shown), tr("The phone will not join it again until you enter its password on the phone. If the phone is connected to ADB Scan over this network, the connection is lost."), tr("Forget"), true, move || {
+                util::confirm(b, &t!("Forget “{}”?", shown), tr("The device will not join it again until you enter its password on the device. If the device is connected to ADB Scan over this network, the connection is lost."), tr("Forget"), true, move || {
                     let Some(t) = w.upgrade() else { return };
                     let w2 = t.me.clone();
                     t.ctx.device_op("forget_network", &shown, &t!("“{}” forgotten", shown), move |adb, s| adb.forget_network(&s, id).map(|r| r.summary()), move |_| {

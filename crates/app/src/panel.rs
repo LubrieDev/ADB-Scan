@@ -204,7 +204,7 @@ impl QuickPanel {
             None => {
                 self.name.set_text(tr("No device"));
                 self.pill.set(tr("Disconnected"), "");
-                self.sub.set_text(tr("Connect a phone over USB"));
+                self.sub.set_text(tr("Connect a device over USB"));
                 self.gauge.set(None, "—", "", Level::Normal);
                 empty(self);
                 return;

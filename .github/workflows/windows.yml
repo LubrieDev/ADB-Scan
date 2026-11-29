@@ -3,7 +3,7 @@
 # libadwaita runtime it needs, Google's platform-tools (adb, fastboot) and
 # scrcpy, both pinned by version and SHA-256. The installer is uploaded as an
 # artifact of the run; for a version tag it is also attached to the GitHub
-# Release (the .deb comes from release.yml).
+# Release (the .deb and the .rpm come from release.yml).
 name: Windows
 
 on:
