@@ -144,17 +144,26 @@ const RPM: &str = "adb-scan-1.2.0-1.x86_64.rpm";
 const RPM_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/adb-scan-1.2.0-1.x86_64.rpm";
 const SETUP: &str = "ADB-Scan-1.2.0-setup-x64.exe";
 const SETUP_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/ADB-Scan-1.2.0-setup-x64.exe";
+const FLATPAK: &str = "ADB-Scan-1.2.0-x86_64.flatpak";
+const FLATPAK_URL: &str = "https://github.com/LubrieDev/ADB-Scan/releases/download/v1.2.0/ADB-Scan-1.2.0-x86_64.flatpak";
 
 #[test]
 fn each_system_gets_its_package() {
     let digest = format!("sha256:{}", SUM.to_uppercase());
-    let json = release_with(&[(SETUP, SETUP_URL, 35_000_000, Some(&digest)), (DEB, DEB_URL, 5_000_000, Some(&digest)), (RPM, RPM_URL, 5_600_000, Some(&digest))]);
+    let json = release_with(&[
+        (SETUP, SETUP_URL, 35_000_000, Some(&digest)),
+        (DEB, DEB_URL, 5_000_000, Some(&digest)),
+        (RPM, RPM_URL, 5_600_000, Some(&digest)),
+        (FLATPAK, FLATPAK_URL, 28_000_000, Some(&digest)),
+    ]);
     let linux = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxDeb)).unwrap().package.unwrap();
     assert_eq!((linux.name.as_str(), linux.url.as_str(), linux.size, linux.sha256.as_str()), (DEB, DEB_URL, 5_000_000, SUM));
     let fedora = update_from_json_for(&json, "1.1.0", Some(Platform::LinuxRpm)).unwrap().package.unwrap();
     assert_eq!((fedora.name.as_str(), fedora.url.as_str(), fedora.size), (RPM, RPM_URL, 5_600_000));
     let windows = update_from_json_for(&json, "1.1.0", Some(Platform::WindowsSetup)).unwrap().package.unwrap();
     assert_eq!((windows.name.as_str(), windows.size), (SETUP, 35_000_000));
+    let flatpak = update_from_json_for(&json, "1.1.0", Some(Platform::FlatpakBundle)).unwrap().package.unwrap();
+    assert_eq!((flatpak.name.as_str(), flatpak.url.as_str(), flatpak.size), (FLATPAK, FLATPAK_URL, 28_000_000));
     // Another system: the notice, without a package.
     let other = update_from_json_for(&json, "1.1.0", None).unwrap();
     assert_eq!(other.package, None);

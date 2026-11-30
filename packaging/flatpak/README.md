@@ -2,8 +2,9 @@
 
 `io.github.LubrieDev.ADB-Scan.yml` builds ADB Scan as a Flatpak on the GNOME
 runtime, with adb, fastboot (from [nmeum/android-tools]) and scrcpy built
-from source inside it. Flathub publishes it from its own copy of this
-manifest, which builds a tagged release instead of the working tree.
+from source inside it. The release workflow (`.github/workflows/release.yml`)
+builds it at each version tag and attaches `ADB-Scan-<version>-x86_64.flatpak`
+to the GitHub release.
 
 ## What changes in the Flatpak
 
@@ -14,8 +15,12 @@ manifest, which builds a tagged release instead of the working tree.
   Flatpak cannot install udev rules. When the system does not allow access,
   the app shows the command that installs ADB Scan's rule on the system
   (`crates/core/src/sandbox.rs`).
-- **Updates** come from Flathub: the app's own check, the “Update now” button
-  and the tools assistant are left out.
+- **Updates**: this manifest sets `ADB_SCAN_FLATPAK_BUNDLE=1` when building
+  ADB Scan, which keeps the update check. “Update now” downloads the
+  release's `.flatpak` (checking its SHA-256 sum) into the app's cache and
+  shows the `flatpak install` command to run outside the sandbox; the file is
+  deleted at the next start. A build without that variable has no check of
+  its own. The tools assistant is left out in both.
 - **Network capture** needs TShark, which is not included: the Network page
   says so (it works with the `.deb` and `.rpm`).
 - **Start with the session** goes through the Background portal.
@@ -38,7 +43,7 @@ flatpak run org.flatpak.Builder --user --install --force-clean --install-deps-fr
 flatpak run io.github.LubrieDev.ADB-Scan
 ```
 
-Flathub's checks, on the manifest and on the result:
+The linter's checks, on the manifest and on the result:
 
 ```sh
 flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest io.github.LubrieDev.ADB-Scan.yml
@@ -46,6 +51,16 @@ flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
 ```
 
 (the second needs `--repo=repo` added to the build command).
+
+The `.flatpak` file, as the release workflow makes it (`--runtime-repo` lets
+`flatpak install` get the GNOME runtime from that remote):
+
+```sh
+flatpak run org.flatpak.Builder --user --force-clean --repo=repo --default-branch=stable \
+    build io.github.LubrieDev.ADB-Scan.yml
+flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+    repo ADB-Scan-<version>-x86_64.flatpak io.github.LubrieDev.ADB-Scan stable
+```
 
 ## When Cargo.lock changes
 

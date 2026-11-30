@@ -355,8 +355,8 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         .active(s.check_updates)
         .build();
     updates_group.add(&updates);
-    // Flathub updates the Flatpak.
-    updates_group.set_visible(!adbscan_core::sandbox::flatpak());
+    // A Flatpak that a remote updates has no check of its own.
+    updates_group.set_visible(adbscan_core::sandbox::checks_updates());
     data.add(&updates_group);
     let safety = adw::PreferencesGroup::builder().title(tr("Log")).build();
     let audit = adw::SwitchRow::builder().title(tr("Log operations")).subtitle(tr("Installs, deletions, flashing… in the history")).active(s.audit_log).build();

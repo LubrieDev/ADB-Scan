@@ -2,7 +2,9 @@
 //! installs it (see `adbscan_core::updater`). On Linux apt installs the
 //! `.deb`, or dnf the `.rpm`, after `pkexec` asks for the password, and ADB
 //! Scan offers to restart; on Windows the installer runs silently, after ADB Scan closes,
-//! and opens it again.
+//! and opens it again. The Flatpak of the releases cannot install its
+//! `.flatpak` from the sandbox: it shows the command to run in a terminal of
+//! the system.
 
 use adbscan_core::format::human_bytes;
 use adbscan_core::updater::{self, Update};
@@ -19,7 +21,7 @@ use crate::ctx::Ctx;
 
 /// Whether the update notice can offer “Update now” for `update`.
 pub fn available(update: &Update) -> bool {
-    update.package.is_some() && updater::can_install()
+    update.package.is_some() && (updater::can_install() || adbscan_core::sandbox::flatpak_bundle())
 }
 
 /// Download progress shared with the worker thread.
@@ -88,7 +90,11 @@ pub fn start(ctx: &Rc<Ctx>, parent: &gtk::Widget, update: &Update) {
                 Ok(file) => {
                     bar2.set_fraction(1.0);
                     bar2.set_text(Some("100 %"));
-                    install(&ctx2, &d, &bar2, file, version);
+                    if adbscan_core::sandbox::flatpak_bundle() {
+                        show_command(&d, &bar2, &file, &version);
+                    } else {
+                        install(&ctx2, &d, &bar2, file, version);
+                    }
                 }
                 // Cancelled: the dialog is already closed.
                 Err(_) if cancel.load(Ordering::Relaxed) => {}
@@ -111,6 +117,31 @@ fn failed(dialog: &adw::AlertDialog, bar: &gtk::ProgressBar, text: &str) {
     if !dialog.has_response("page") {
         dialog.add_response("page", tr("View release"));
     }
+    dialog.set_can_close(true);
+}
+
+/// The downloaded `.flatpak`, with the command that installs it. The file
+/// stays in the cache until the next start (see `updater::clean_downloads`).
+fn show_command(dialog: &adw::AlertDialog, bar: &gtk::ProgressBar, file: &std::path::Path, version: &str) {
+    let command = adbscan_core::sandbox::bundle_install_command(file);
+    bar.set_visible(false);
+    dialog.set_heading(Some(&t!("ADB Scan {} is downloaded", version)));
+    dialog.set_body(tr("The Flatpak cannot install it by itself. Run this command in a terminal of your system (not the one in ADB Scan), then close ADB Scan and open it again."));
+    let label = gtk::Label::builder().label(&command).selectable(true).wrap(true).wrap_mode(gtk::pango::WrapMode::Char).xalign(0.0).build();
+    label.add_css_class("monospace");
+    let copy = gtk::Button::with_label(tr("Copy command"));
+    copy.add_css_class("pill");
+    copy.set_halign(gtk::Align::Center);
+    copy.connect_clicked(move |b| {
+        crate::util::copy_to_clipboard(b, &command);
+        b.set_label(tr("Copied"));
+    });
+    let content = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    content.append(&label);
+    content.append(&copy);
+    dialog.set_extra_child(Some(&content));
+    dialog.set_response_label("cancel", tr("Close"));
+    dialog.set_response_enabled("cancel", true);
     dialog.set_can_close(true);
 }
 

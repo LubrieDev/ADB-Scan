@@ -307,8 +307,8 @@ fn build_ui(app: &adw::Application) {
     ctx.start_monitors();
     // One check for a newer release per start, in the background; it fails
     // silently (see `adbscan_core::updater`).
-    // Flathub updates the Flatpak: no check of its own there.
-    if !capture_mode() && !adbscan_core::sandbox::flatpak() && ctx.settings.borrow().check_updates {
+    // A Flatpak that a remote updates has no check of its own.
+    if !capture_mode() && adbscan_core::sandbox::checks_updates() && ctx.settings.borrow().check_updates {
         let weak = Rc::downgrade(&window);
         crate::util::run_bg(
             || {

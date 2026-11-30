@@ -2,6 +2,7 @@
 # checks that the tag matches Cargo.toml, builds the .deb with cargo-deb and
 # the .rpm (Fedora) with cargo-generate-rpm from the same binary, installs the
 # .rpm once in a Fedora container, and attaches both to a new GitHub Release.
+# Then it builds the Flatpak and attaches the .flatpak file to that release.
 name: Release
 
 on:
@@ -105,4 +106,61 @@ jobs:
           generate_release_notes: true
           # v1.2.0-beta.1 and the like are published as pre-releases, which
           # the app's update check does not offer.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  flatpak:
+    name: Build the .flatpak and attach it to the release
+    # After the job above, which checks the tag against Cargo.toml: a tag
+    # that does not match publishes nothing.
+    needs: linux
+    runs-on: ubuntu-24.04
+    # adb, fastboot, protobuf and VTE are built from source.
+    timeout-minutes: 120
+    permissions:
+      # Upload the .flatpak to the release.
+      contents: write
+    container:
+      # The image of flatpak-github-actions, with flatpak-builder and the
+      # GNOME 51 SDK.
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      # flatpak-builder runs every build step in bubblewrap.
+      options: --privileged
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build the Flatpak
+        working-directory: packaging/flatpak
+        run: |
+          flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          # No FUSE in the container: --disable-rofiles-fuse.
+          flatpak-builder --repo=repo --install-deps-from=flathub --disable-rofiles-fuse \
+            --force-clean --default-branch=stable build io.github.LubrieDev.ADB-Scan.yml
+
+      # --runtime-repo lets `flatpak install` get the GNOME runtime on a
+      # system that does not have it yet.
+      - name: Pack the .flatpak
+        working-directory: packaging/flatpak
+        shell: bash
+        run: |
+          file="ADB-Scan-${GITHUB_REF_NAME#v}-x86_64.flatpak"
+          flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+            repo "$file" io.github.LubrieDev.ADB-Scan stable
+          echo "FLATPAK_FILE=packaging/flatpak/$file" >> "$GITHUB_ENV"
+
+      # Installs the file as users will, so a broken bundle stops here.
+      - name: Install the .flatpak
+        shell: bash
+        run: |
+          flatpak install -y --noninteractive "$FLATPAK_FILE"
+          flatpak info io.github.LubrieDev.ADB-Scan
+
+      - name: Attach it to the release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ADB Scan ${{ github.ref_name }}
+          files: ${{ env.FLATPAK_FILE }}
+          fail_on_unmatched_files: true
           prerelease: ${{ contains(github.ref_name, '-') }}

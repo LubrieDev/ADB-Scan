@@ -12867,3 +12867,19 @@ msgstr "La captura necesita TShark, que el Flatpak no incluye. Está disponible 
 #: crates/core/src/models.rs
 msgid "Discharging"
 msgstr "Descargándose"
+
+#: crates/app/src/update.rs
+msgid "ADB Scan {} is downloaded"
+msgstr "ADB Scan {} ya está descargado"
+
+#: crates/app/src/update.rs
+msgid "The Flatpak cannot install it by itself. Run this command in a terminal of your system (not the one in ADB Scan), then close ADB Scan and open it again."
+msgstr "El Flatpak no puede instalarlo por sí solo. Ejecuta este comando en una terminal de tu sistema (no en la de ADB Scan) y después cierra ADB Scan y vuelve a abrirlo."
+
+#: crates/app/src/update.rs
+msgid "Copy command"
+msgstr "Copiar el comando"
+
+#: crates/app/src/update.rs
+msgid "Copied"
+msgstr "Copiado"

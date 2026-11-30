@@ -12,9 +12,8 @@
     pairing): live telemetry, battery, performance, apps, files, logcat, a terminal, screen mirroring with scrcpy,
     flashing with safeguards and a security audit without root.</p>
     <p>Everything is processed locally, with no telemetry. It only connects to the Internet when you ask, such as
-    the public IP (queried by the device) or Magisk's APK on the Root page. The .deb and .rpm packages also check
-    GitHub once at startup for a newer version and show a notice (this can be turned off); the Flatpak is updated
-    by Flathub instead.</p>
+    the public IP (queried by the device) or Magisk's APK on the Root page. It also checks GitHub once at startup
+    for a newer version and shows a notice (this can be turned off).</p>
     <p>The interface is available in English and Spanish.</p>
   </description>
   <launchable type="desktop-id">io.github.LubrieDev.ADB-Scan.desktop</launchable>
@@ -67,6 +66,14 @@
     <id>com.adbscan.AdbScan</id>
   </provides>
   <releases>
+    <release version="1.7.0" date="2026-11-29">
+      <description>
+        <ul>
+          <li>Each release includes a .flatpak file for any distribution.</li>
+          <li>That Flatpak checks for new versions: it downloads the new file, checks its SHA-256 sum and shows the command that installs it.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.6.0" date="2026-11-29">
       <description>
         <ul>

@@ -5,7 +5,9 @@ it checks that the tag matches the version in `Cargo.toml`, builds the `.deb`
 on Ubuntu 24.04 with `cargo-deb`, packs the same binary into the `.rpm` for
 Fedora with `cargo-generate-rpm`, installs that `.rpm` with dnf in a
 `fedora:latest` container (a dependency Fedora does not have stops the release
-there), and publishes a GitHub Release with both packages attached. Installed copies of ADB Scan see the new release the next
+there), and publishes a GitHub Release with both packages attached. A second job then
+builds the Flatpak (see [Flatpak](#flatpak) below) and attaches
+`ADB-Scan-<version>-x86_64.flatpak` to the same release. Installed copies of ADB Scan see the new release the next
 time they start, with an **Update now** button that downloads and installs
 it. That button needs the SHA-256 sum GitHub computes when a file is uploaded
 to a release: upload the files with the workflows (or by hand on the release
@@ -95,28 +97,19 @@ The package metadata (dependencies, files, the udev scriptlets) is in
 dependencies are Fedora package names, written by hand: the binary is linked
 on Ubuntu, so reading its libraries there would name Ubuntu's.
 
-## Flathub
+## Flatpak
 
-Flathub builds the Flatpak from its own repository
-(`flathub/io.github.LubrieDev.ADB-Scan`), with a copy of
-`packaging/flatpak/io.github.LubrieDev.ADB-Scan.yml` whose last source is the
-tagged release instead of the working tree:
+The **flatpak** job of `release.yml` starts once the `.deb` and the `.rpm`
+are published. It builds `packaging/flatpak/io.github.LubrieDev.ADB-Scan.yml`
+at the tag in a container with flatpak-builder (adb, fastboot, protobuf and
+VTE are built from source: it takes a while), packs the `.flatpak` file,
+installs it once, and attaches it to the release. If it fails, the release
+keeps its other files: re-run the job from the Actions tab.
 
-```yaml
-      - type: git
-        url: https://github.com/LubrieDev/ADB-Scan.git
-        tag: v1.6.0
-        commit: <the full commit id of that tag>
-      - cargo-sources.json
-```
-
-After each release:
-
-1. Run `python3 scripts/flatpak-cargo-sources.py` if `Cargo.lock` changed
-   (commit it with the release, so the copy below matches).
-2. In the Flathub repository, set the new `tag` and `commit`, copy
-   `cargo-sources.json` and any module change (adb, scrcpy, VTE…) and open a
-   pull request there. Flathub's bot builds it; merging publishes it.
+The build has no network: before tagging, run
+`python3 scripts/flatpak-cargo-sources.py` if `Cargo.lock` changed, and
+commit `packaging/flatpak/cargo-sources.json` with the release. To try it
+locally, see [packaging/flatpak](packaging/flatpak/README.md).
 
 The screenshots in the metainfo point to `docs/screenshots/` at the release's
 tag: if they change, update the tag in their URLs. They are taken from an

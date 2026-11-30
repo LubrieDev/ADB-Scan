@@ -2,8 +2,9 @@
 #
 # adb, fastboot and scrcpy are built from source inside the package: the
 # Flatpak cannot use the system's, and Google's platform-tools may not be
-# redistributed. This copy builds the working tree (`type: dir`); the copy on
-# Flathub builds a tagged release instead.
+# redistributed. This copy builds the working tree (`type: dir`): the
+# release workflow builds it at the tag and attaches the .flatpak file to the
+# GitHub release.
 id: io.github.LubrieDev.ADB-Scan
 runtime: org.gnome.Platform
 runtime-version: "51"
@@ -184,6 +185,9 @@ modules:
       env:
         CARGO_HOME: /run/build/adb-scan/cargo
         CARGO_NET_OFFLINE: "true"
+        # This is the .flatpak of the GitHub releases, which nothing else
+        # updates: the app keeps its update check (crates/core/src/sandbox.rs).
+        ADB_SCAN_FLATPAK_BUNDLE: "1"
     build-commands:
       - cargo --offline build --release --locked -p adb-scan
       - install -Dm755 target/release/adb-scan /app/bin/adb-scan

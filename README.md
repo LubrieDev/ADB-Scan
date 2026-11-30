@@ -227,12 +227,21 @@ To build the packages yourself, see [RELEASING.md](RELEASING.md)
 Both packages also install the udev rules needed to access USB without
 root.
 
-- **Any distribution, as a Flatpak**: it brings its own adb, fastboot and
-  scrcpy. Its submission to Flathub is under review; until then it can be
-  built locally (see [packaging/flatpak](packaging/flatpak/README.md)). A
-  Flatpak cannot install udev rules: if the system does not allow access to
-  the device, the Connection page shows the command that installs ADB Scan's
-  rule. Network capture (TShark) is only in the `.deb` and `.rpm`.
+- **Any distribution, as a Flatpak**: the `.flatpak` file. It brings its own
+  adb, fastboot and scrcpy. It needs Flatpak installed and set up (most
+  distributions have it; otherwise see
+  [flatpak.org/setup](https://flatpak.org/setup/)), which gives it the GNOME
+  runtime.
+
+  ```bash
+  flatpak install --user ./ADB-Scan-1.7.0-x86_64.flatpak
+  ```
+
+  A Flatpak cannot install udev rules: if the system does not allow access
+  to the device, the Connection page shows the command that installs ADB
+  Scan's rule. Network capture (TShark) is only in the `.deb` and `.rpm`. It
+  can also be built locally (see
+  [packaging/flatpak](packaging/flatpak/README.md)).
 
 ## Updates
 
@@ -242,8 +251,11 @@ checks it and installs it:
 
 - **Linux**: it downloads the release's `.deb` and installs it with apt, or
   on Fedora the `.rpm` with dnf. A window of the desktop asks for your
-  password (`pkexec`). Then ADB Scan offers to restart. The Flatpak has no
-  check of its own: Flathub updates it.
+  password (`pkexec`). Then ADB Scan offers to restart.
+- **Flatpak**: it downloads the release's `.flatpak`. The sandbox cannot
+  install it, so ADB Scan shows the `flatpak install` command, with a button
+  to copy it, to run in a terminal of the system; then close ADB Scan and
+  open it again. The downloaded file is deleted at the next start.
 - **Windows**: it downloads the installer and runs it. ADB Scan closes and
   opens again by itself a few seconds later, already updated.
 

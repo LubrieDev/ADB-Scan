@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes packaging/flatpak/cargo-sources.json from Cargo.lock.
 
-Flathub builds without network access: flatpak-builder downloads every crate
+The Flatpak builds without network access: flatpak-builder downloads every crate
 listed here (from crates.io, checked with the SHA-256 sum Cargo.lock already
 has) and cargo then builds from that vendored copy. Run it again whenever
 Cargo.lock changes:

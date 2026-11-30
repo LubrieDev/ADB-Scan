@@ -7,8 +7,10 @@
 //!
 //! Nothing is downloaded until the user presses “Update now”. Then the
 //! release's file for this system (the `.deb` or the `.rpm` on Linux, the
-//! installer on Windows) is downloaded from this repository's releases only, and it is
-//! installed only if its SHA-256 sum is the one GitHub publishes for it.
+//! installer on Windows, the `.flatpak` for the Flatpak of the releases) is
+//! downloaded from this repository's releases only, and it is installed only
+//! if its SHA-256 sum is the one GitHub publishes for it. The sandbox cannot
+//! install the `.flatpak`: the app shows the command that does.
 //! Without that sum, or for a copy that was not installed by those packages
 //! (a build of your own, the portable zip), only the release page is offered.
 
@@ -38,7 +40,8 @@ pub const DOWNLOADS: &str = "https://github.com/LubrieDev/ADB-Scan/releases/down
 /// The answer is a few KiB; anything much bigger is not a release.
 const MAX_BODY_BYTES: u64 = 1024 * 1024;
 
-/// A package bigger than this is not ADB Scan's (the installer is ~35 MB).
+/// A package bigger than this is not ADB Scan's (the installer is ~35 MB,
+/// the `.flatpak` somewhat less).
 const MAX_PACKAGE_BYTES: u64 = 500 * 1024 * 1024;
 
 /// A newer version than the one running.
@@ -72,15 +75,19 @@ pub enum Platform {
     LinuxRpm,
     /// `ADB-Scan-1.2.0-setup-x64.exe`, the NSIS installer.
     WindowsSetup,
+    /// `ADB-Scan-1.2.0-x86_64.flatpak`, the Flatpak of the releases,
+    /// installed with `flatpak install` from a terminal of the system.
+    FlatpakBundle,
 }
 
 impl Platform {
     /// The platform of this build, if its packages are published. On Linux,
     /// the package this system installs (see [`linux_package`]).
     pub fn current() -> Option<Platform> {
-        // Flathub updates the Flatpak.
+        // Only the Flatpak of the releases gets a file; one that a remote
+        // updates has no check of its own.
         if crate::sandbox::flatpak() {
-            None
+            (crate::sandbox::flatpak_bundle() && cfg!(target_arch = "x86_64")).then_some(Platform::FlatpakBundle)
         } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
             linux_package()
         } else if cfg!(all(windows, target_arch = "x86_64")) {
@@ -95,6 +102,7 @@ impl Platform {
             Platform::LinuxDeb => name.starts_with("adb-scan_") && name.ends_with("_amd64.deb"),
             Platform::LinuxRpm => name.starts_with("adb-scan-") && name.ends_with(".x86_64.rpm"),
             Platform::WindowsSetup => name.starts_with("ADB-Scan-") && name.ends_with("-setup-x64.exe"),
+            Platform::FlatpakBundle => name.starts_with("ADB-Scan-") && name.ends_with("-x86_64.flatpak"),
         }
     }
 }
@@ -314,7 +322,8 @@ pub fn running_exe() -> Option<PathBuf> {
 
 /// Whether this copy can update itself: on Linux, the one installed from the
 /// `.deb` or the `.rpm` (with `pkexec` to ask for the password, and apt or
-/// dnf to install); on Windows, one installed with the installer (its
+/// dnf to install). Not the Flatpak, which the sandbox cannot replace (see
+/// [`crate::sandbox::bundle_install_command`]). On Windows, one installed with the installer (its
 /// `uninstall.exe` next to it).
 pub fn can_install() -> bool {
     #[cfg(unix)]
