@@ -165,7 +165,7 @@ impl MirrorPage {
         start_btn.add_css_class("pill");
         status.add_suffix(&start_btn);
         session.add(&status);
-        let record = adw::SwitchRow::builder().title(tr("Record to file")).subtitle(t!("MP4 in {}", paths::recordings_dir().display())).build();
+        let record = adw::SwitchRow::builder().title(tr("Record to file")).subtitle(t!("MP4 in {}", util::tilde(&paths::recordings_dir()))).build();
         let record_only = adw::SwitchRow::builder().title(tr("Record only (no window)")).build();
         let camera = adw::SwitchRow::builder().title(tr("Use the device's camera")).subtitle(tr("Instead of the screen (Android 12+, scrcpy 2.2+)")).build();
         let webcam = adw::SwitchRow::builder().title(tr("Send to a virtual webcam on the PC")).build();
@@ -183,7 +183,7 @@ impl MirrorPage {
         content.append(&log);
 
         // Screenshots
-        let shots = adw::PreferencesGroup::builder().title(tr("Screenshot")).description(t!("PNG in {}", paths::screenshots_dir().display())).build();
+        let shots = adw::PreferencesGroup::builder().title(tr("Screenshot")).description(t!("PNG in {}", util::tilde(&paths::screenshots_dir()))).build();
         let shot_btn = util::pill_button("adb-camera-photo-symbolic", tr("Capture"));
         shot_btn.add_css_class("suggested-action");
         shots.set_header_suffix(Some(&shot_btn));

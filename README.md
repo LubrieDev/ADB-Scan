@@ -3,8 +3,11 @@
 Native desktop app for Linux Mint Cinnamon that detects, monitors,
 diagnoses and manages Android devices over ADB and fastboot. Written in
 **Rust + GTK 4 + libadwaita**. It is packaged as a `.deb` (Linux Mint,
-Ubuntu, Debian) and an `.rpm` (Fedora), and it also runs on Windows 10 and
-11, with its own installer (see [Windows](#windows)).
+Ubuntu, Debian), an `.rpm` (Fedora) and a Flatpak (any distribution), and it
+also runs on Windows 10 and 11, with its own installer (see
+[Windows](#windows)).
+
+![Overview of a connected device](docs/screenshots/overview.png)
 
 ## Features
 
@@ -224,6 +227,13 @@ To build the packages yourself, see [RELEASING.md](RELEASING.md)
 Both packages also install the udev rules needed to access USB without
 root.
 
+- **Any distribution, as a Flatpak**: it brings its own adb, fastboot and
+  scrcpy. Its submission to Flathub is under review; until then it can be
+  built locally (see [packaging/flatpak](packaging/flatpak/README.md)). A
+  Flatpak cannot install udev rules: if the system does not allow access to
+  the device, the Connection page shows the command that installs ADB Scan's
+  rule. Network capture (TShark) is only in the `.deb` and `.rpm`.
+
 ## Updates
 
 When a newer version is published, a notice appears under the header bar.
@@ -232,7 +242,8 @@ checks it and installs it:
 
 - **Linux**: it downloads the release's `.deb` and installs it with apt, or
   on Fedora the `.rpm` with dnf. A window of the desktop asks for your
-  password (`pkexec`). Then ADB Scan offers to restart.
+  password (`pkexec`). Then ADB Scan offers to restart. The Flatpak has no
+  check of its own: Flathub updates it.
 - **Windows**: it downloads the installer and runs it. ADB Scan closes and
   opens again by itself a few seconds later, already updated.
 

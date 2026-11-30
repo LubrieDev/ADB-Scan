@@ -182,10 +182,10 @@ mod tests {
     #[test]
     fn addresses() {
         assert!(is_address("192.168.1.35:38343"));
-        assert!(!is_address("9126159103BE"));
+        assert!(!is_address("A1B2C3D4E5F6"));
         assert!(!is_address("emulator-5554"));
         assert!(is_wireless("adb-ZY22ABC-xyz._adb-tls-connect._tcp"));
-        assert!(!is_wireless("R92X61HFDCX"));
+        assert!(!is_wireless("R00A00BCDEF"));
     }
 
     fn moto() -> Vec<String> {

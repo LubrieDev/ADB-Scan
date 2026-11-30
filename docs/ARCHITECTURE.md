@@ -116,7 +116,7 @@ adds it to the following snapshots.
 
 | File | Responsibility |
 | --- | --- |
-| `main.rs`, `app.rs` | Startup (the language is fixed first), single instance (`com.adbscan.AdbScan`), command-line options, capture mode for tests. |
+| `main.rs`, `app.rs` | Startup (the language is fixed first), single instance (`io.github.LubrieDev.ADB-Scan`), command-line options, capture mode for tests. |
 | `ctx.rs` | Shared state (`Rc<Ctx>`) on the GTK thread: devices, snapshot, metrics, session log, alerts (including the USB link ones from `LinkWatch`), settings. Receives `Msg` from the worker threads and emits `Event` to the pages. |
 | `window.rs` | Main window, sidebar, lazy page construction, event dispatch. |
 | `pages/*.rs` | One page per section (26). Renamed or merged ids keep working through `window::page_alias` (`controls`, `remote` → `control`). |
@@ -315,6 +315,8 @@ window used to press the focused button (the dashboard's Screenshot). Besides pa
 app's details), `row:<n>` (selects row `n` of the visible list, like a click),
 `click:<text>` (clicks the first visible button with that text, also in
 dialogs, or an icon-only button with that tooltip) and `scroll:<percentage>` (scrolls the largest scrollable area). With
+`ADB_SCAN_SHOT_SCALE=2` it saves them at twice the size, drawn at that size so text
+and icons stay sharp (for store pages). With
 `ADB_SCAN_NO_PNG=1` it goes through the steps without saving screenshots (to
 measure timings without the cost of saving them). Capture mode turns off
 Mesa's shader cache (`MESA_SHADER_CACHE_DISABLE`): once it is full, the window

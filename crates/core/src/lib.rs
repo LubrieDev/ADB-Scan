@@ -49,6 +49,7 @@ pub mod roles;
 pub mod root;
 pub mod schedule;
 pub mod saved_networks;
+pub mod sandbox;
 pub mod scrcpy;
 pub mod security;
 pub mod settings;

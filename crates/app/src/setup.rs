@@ -56,6 +56,10 @@ fn tools_changed(ctx: &Rc<Ctx>) {
 /// At startup: the assistant only appears if adb is missing or, once, if
 /// fastboot or scrcpy is missing.
 pub fn maybe_show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
+    // The Flatpak brings its tools and cannot use downloaded ones.
+    if adbscan_core::sandbox::flatpak() {
+        return;
+    }
     let cfg: Vec<(Tool, String)> = TOOLS.iter().map(|t| (*t, configured(ctx, *t))).collect();
     let seen = ctx.settings.borrow().tools_wizard_seen;
     let (ctx, parent) = (ctx.clone(), parent.clone());

@@ -1,7 +1,8 @@
 //! The Linux distribution ADB Scan runs on, for the “install it with …”
 //! hints: the package manager and the name each tool's package has there.
 //!
-//! It reads `/etc/os-release` (or `/usr/lib/os-release`) once. A system that
+//! It reads `/etc/os-release` (or `/usr/lib/os-release`, or in a Flatpak
+//! the system's, `/run/host/os-release`) once. A system that
 //! is none of the known families gets apt's command, as before.
 
 use std::sync::OnceLock;
@@ -48,7 +49,9 @@ impl PackageManager {
     pub fn current() -> PackageManager {
         static CURRENT: OnceLock<PackageManager> = OnceLock::new();
         *CURRENT.get_or_init(|| {
-            ["/etc/os-release", "/usr/lib/os-release"]
+            // In a Flatpak, /etc is the runtime's: the system's is under
+            // /run/host.
+            ["/run/host/os-release", "/etc/os-release", "/usr/lib/os-release"]
                 .iter()
                 .find_map(|p| std::fs::read_to_string(p).ok())
                 .and_then(|text| PackageManager::from_os_release(&text))

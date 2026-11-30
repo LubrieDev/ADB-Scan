@@ -42,7 +42,7 @@ fn tile(icon: &str, title: &str, bar: bool) -> (StatCard, Option<AnimatedBar>) {
 
 impl QuickPanel {
     pub fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
-        let window = adw::Window::builder().application(&ctx.app).title(tr("ADB Scan · Quick panel")).default_width(400).resizable(false).icon_name("adb-scan").build();
+        let window = adw::Window::builder().application(&ctx.app).title(tr("ADB Scan · Quick panel")).default_width(400).resizable(false).icon_name(adbscan_core::paths::ICON_APP).build();
         window.add_css_class("quick-panel");
         let content = util::vbox(12);
         content.set_margin_top(4);

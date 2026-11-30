@@ -8,7 +8,16 @@ use std::path::PathBuf;
 
 pub const APP_NAME: &str = "ADB Scan";
 pub const APP_SLUG: &str = "adb-scan";
-pub const APP_ID: &str = "com.adbscan.AdbScan";
+pub const APP_ID: &str = "io.github.LubrieDev.ADB-Scan";
+
+/// Icons, named after the app ID: a Flatpak only exports files with that
+/// prefix, and the desktop, the tray and the notification server read them
+/// from outside the app.
+pub const ICON_APP: &str = APP_ID;
+pub const ICON_CONNECTED: &str = "io.github.LubrieDev.ADB-Scan-connected";
+pub const ICON_WAITING: &str = "io.github.LubrieDev.ADB-Scan-waiting";
+pub const ICON_DISCONNECTED: &str = "io.github.LubrieDev.ADB-Scan-disconnected";
+pub const ICON_ERROR: &str = "io.github.LubrieDev.ADB-Scan-error";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(unix)]
@@ -106,12 +115,14 @@ pub fn applications_dir() -> PathBuf {
     xdg("XDG_DATA_HOME", ".local/share").join("applications")
 }
 
-/// User directories (`user-dirs.dirs`), falling back to `~/Pictures`.
+/// User directories (`user-dirs.dirs`), falling back to `~/Pictures`. In a
+/// Flatpak, `XDG_CONFIG_HOME` is the app's own folder: the system's file is
+/// still readable in `~/.config`.
 #[cfg(unix)]
 fn user_dir(key: &str, fallback: &str) -> PathBuf {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_default();
-    let file = xdg("XDG_CONFIG_HOME", ".config").join("user-dirs.dirs");
-    if let Ok(text) = std::fs::read_to_string(file) {
+    let files = [xdg("XDG_CONFIG_HOME", ".config").join("user-dirs.dirs"), home.join(".config").join("user-dirs.dirs")];
+    if let Some(text) = files.iter().find_map(|f| std::fs::read_to_string(f).ok()) {
         for line in text.lines() {
             if let Some(rest) = line.strip_prefix(&format!("{key}=")) {
                 let value = rest.trim().trim_matches('"').replace("$HOME", &home.display().to_string());

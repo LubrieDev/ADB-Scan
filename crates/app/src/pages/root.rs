@@ -512,7 +512,7 @@ impl RootPage {
                                 Ok(_) => {
                                     *t.patched.borrow_mut() = Some(local.clone());
                                     let p = local.clone();
-                                    t.ctx.toast_action(&t!("Saved {}", local.display()), tr("Open folder"), move || util::reveal(&p));
+                                    t.ctx.toast_action(&t!("Saved {}", util::tilde(&local)), tr("Open folder"), move || util::reveal(&p));
                                 }
                                 Err(e) => t.ctx.toast(&t!("Could not copy it: {}", e)),
                             }

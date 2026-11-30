@@ -45,7 +45,7 @@ fn platform_real() {
     assert_eq!(c[0].steps, Probe::Ok(28));
     let t = p.thermal_limits.ok().unwrap();
     let kinds: Vec<_> = t.iter().map(|l| l.kind.as_str()).collect();
-    assert_eq!(kinds, ["CPU", "GPU", "Battery", "Skin"]);
+    assert_eq!(kinds, ["CPU", "GPU", "Battery", "Surface"]);
     assert_eq!(t[0].throttling, Some((105.0, 105.0)));
     assert_eq!(t[3].shutdown, Some((90.0, 90.0)));
     let f = p.features.ok().unwrap();

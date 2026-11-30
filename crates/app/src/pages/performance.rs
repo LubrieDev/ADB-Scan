@@ -254,7 +254,7 @@ impl Performance {
         let ctx = self.ctx.clone();
         let name = format!("sesion-{}.csv", format::file_stamp(adbscan_core::models::now_secs()));
         crate::util::save_file(button, tr("Export the session log"), &name, move |path| match std::fs::write(&path, &csv) {
-            Ok(()) => ctx.toast(&t!("Session saved to {}", path.display())),
+            Ok(()) => ctx.toast(&t!("Session saved to {}", util::tilde(&path))),
             Err(e) => ctx.toast(&t!("Could not save: {}", e)),
         });
     }

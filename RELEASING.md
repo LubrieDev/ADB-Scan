@@ -32,7 +32,7 @@ from the Actions tab; the other's file stays.
    ```
 
 3. Optional: add a `<release>` entry to
-   `packaging/com.adbscan.AdbScan.metainfo.xml`.
+   `packaging/io.github.LubrieDev.ADB-Scan.metainfo.xml`.
 
 4. Commit and push to `main`, and wait for the **Windows** workflow of that
    push to finish green in the Actions tab (it builds and tests the installer
@@ -94,3 +94,31 @@ The package metadata (dependencies, files, the udev scriptlets) is in
 `[package.metadata.generate-rpm]` of `crates/app/Cargo.toml`. Its
 dependencies are Fedora package names, written by hand: the binary is linked
 on Ubuntu, so reading its libraries there would name Ubuntu's.
+
+## Flathub
+
+Flathub builds the Flatpak from its own repository
+(`flathub/io.github.LubrieDev.ADB-Scan`), with a copy of
+`packaging/flatpak/io.github.LubrieDev.ADB-Scan.yml` whose last source is the
+tagged release instead of the working tree:
+
+```yaml
+      - type: git
+        url: https://github.com/LubrieDev/ADB-Scan.git
+        tag: v1.6.0
+        commit: <the full commit id of that tag>
+      - cargo-sources.json
+```
+
+After each release:
+
+1. Run `python3 scripts/flatpak-cargo-sources.py` if `Cargo.lock` changed
+   (commit it with the release, so the copy below matches).
+2. In the Flathub repository, set the new `tag` and `commit`, copy
+   `cargo-sources.json` and any module change (adb, scrcpy, VTE…) and open a
+   pull request there. Flathub's bot builds it; merging publishes it.
+
+The screenshots in the metainfo point to `docs/screenshots/` at the release's
+tag: if they change, update the tag in their URLs. They are taken from an
+Android emulator in capture mode (see `docs/ARCHITECTURE.md`), at twice the
+size (`ADB_SCAN_SHOT_SCALE=2`), so they show no personal data.

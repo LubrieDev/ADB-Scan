@@ -21,7 +21,7 @@ pub fn now_secs() -> f64 {
 pub fn battery_status_label(code: Option<i64>) -> &'static str {
     match code.unwrap_or(0) {
         2 => tr("Charging"),
-        3 => tr("Downloading"),
+        3 => tr("Discharging"),
         4 => tr("Not charging"),
         5 => tr("Full"),
         _ => tr("Unknown"),
@@ -47,7 +47,7 @@ pub fn temperature_type_label(code: i64) -> Option<&'static str> {
         0 => "CPU",
         1 => "GPU",
         2 => tr("Battery"),
-        3 => tr("Skin"),
+        3 => tr("Surface"),
         4 => tr("USB port"),
         5 => tr("Power amplifier"),
         6 => tr("Battery voltage"),
@@ -560,7 +560,7 @@ impl Temperature {
             Some(3 | 4) => (40.0, 45.0),
             _ => match self.kind() {
                 "CPU" | "GPU" | "SoC" => (85.0, 100.0),
-                k if k == tr("Battery") || k == tr("Skin") => (40.0, 45.0),
+                k if k == tr("Battery") || k == tr("Surface") => (40.0, 45.0),
                 _ => (55.0, 70.0),
             },
         }
@@ -584,7 +584,7 @@ impl Temperature {
         } else if lowered.contains("batt") {
             tr("Battery")
         } else if lowered.contains("skin") {
-            tr("Skin")
+            tr("Surface")
         } else {
             tr("Other")
         }

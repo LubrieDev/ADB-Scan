@@ -210,6 +210,7 @@ fn connection(i: &Inputs) -> Group {
     facts.push(Fact::ok(tr("Computer port"), t!("bus {} · port {}", u.busnum, u.name), "sysfs"));
     match i.node_access {
         Some(true) => facts.push(Fact::ok(tr("USB access"), tr("Allowed for your user"), tr("Permissions of /dev/bus/usb"))),
+        Some(false) if crate::sandbox::flatpak() => facts.push(Fact::missing(tr("USB access"), tr("No permission: install the USB rule on your system (the command is on the Connection page)"), tr("Permissions of /dev/bus/usb"))),
         Some(false) => facts.push(Fact::missing(tr("USB access"), tr("No permission: install ADB Scan's udev rules"), tr("Permissions of /dev/bus/usb"))),
         None => {}
     }

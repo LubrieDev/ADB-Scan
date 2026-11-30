@@ -4,3 +4,7 @@
 # Local editor settings
 /.vscode/
 /.idea/
+# Flatpak builds (packaging/flatpak/README.md)
+/.flatpak-builder/
+/packaging/flatpak/build/
+/packaging/flatpak/repo/

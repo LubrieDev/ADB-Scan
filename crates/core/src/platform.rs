@@ -267,7 +267,7 @@ pub fn parse_thermal_limits(text: &str) -> Vec<ThermalLimit> {
         let entry = map.entry(idx).or_insert_with(|| ThermalLimit {
             kind: match kind {
                 "Battery" => tr("Battery").into(),
-                "Skin" => tr("Skin").into(),
+                "Skin" => tr("Surface").into(),
                 other => other.into(),
             },
             ..Default::default()

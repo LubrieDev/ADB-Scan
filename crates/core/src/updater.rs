@@ -78,7 +78,10 @@ impl Platform {
     /// The platform of this build, if its packages are published. On Linux,
     /// the package this system installs (see [`linux_package`]).
     pub fn current() -> Option<Platform> {
-        if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        // Flathub updates the Flatpak.
+        if crate::sandbox::flatpak() {
+            None
+        } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
             linux_package()
         } else if cfg!(all(windows, target_arch = "x86_64")) {
             Some(Platform::WindowsSetup)

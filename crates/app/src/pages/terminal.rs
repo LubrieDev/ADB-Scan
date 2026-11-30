@@ -584,7 +584,7 @@ impl TerminalPage {
         let stamp = glib::DateTime::now_local().ok().and_then(|d| d.format("%Y%m%d-%H%M%S").ok()).map(|g| g.to_string()).unwrap_or_default();
         let name = format!("terminal-{}-{stamp}.txt", if s.kind == Kind::Phone { "telefono" } else { "pc" });
         util::save_file(&self.root, tr("Save the terminal content"), &name, move |path| match std::fs::write(&path, &text) {
-            Ok(()) => ctx.toast(&t!("Saved to {}", path.display())),
+            Ok(()) => ctx.toast(&t!("Saved to {}", util::tilde(&path))),
             Err(e) => ctx.toast(&t!("Could not save: {}", e)),
         });
     }

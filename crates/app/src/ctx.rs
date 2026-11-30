@@ -875,7 +875,7 @@ impl Ctx {
             match alert {
                 LinkAlert::Unstable { key, cuts } if on.0 => {
                     let body = t!("{} dropped off USB {} times in a minute. Check the cable, the plug and the port.", name(&key), cuts);
-                    self.send_notification(&format!("usb-unstable-{key}"), tr("Unstable USB connection"), &body, "adb-scan-error", false);
+                    self.send_notification(&format!("usb-unstable-{key}"), tr("Unstable USB connection"), &body, adbscan_core::paths::ICON_ERROR, false);
                     if let Some(h) = &self.history {
                         let _ = h.log_event("usb", "unstable", "warning", Some(&key));
                     }
@@ -887,7 +887,7 @@ impl Ctx {
                         adbscan_core::link::speed_label(now_mbps),
                         adbscan_core::link::speed_label(best_mbps)
                     );
-                    self.send_notification(&format!("usb-slow-{key}"), tr("The cable limits the speed"), &body, "adb-scan-error", false);
+                    self.send_notification(&format!("usb-slow-{key}"), tr("The cable limits the speed"), &body, adbscan_core::paths::ICON_ERROR, false);
                 }
                 _ => {}
             }
@@ -1063,7 +1063,7 @@ impl Ctx {
                     self.temp_alerted.set(true);
                     let body = t!("The battery is at {} °C. Unplug the charger or let it cool down.", format!("{:.1}", t));
                     drop(s);
-                    self.send_notification("temperature", tr("High temperature"), &body, "adb-scan-error", true);
+                    self.send_notification("temperature", tr("High temperature"), &body, adbscan_core::paths::ICON_ERROR, true);
                     return;
                 } else if t < s.temperature_alert_c - 3.0 {
                     self.temp_alerted.set(false);
@@ -1083,7 +1083,7 @@ impl Ctx {
                         self.hot_alerted_at.set(now);
                         let body = t!("{} ({}) has been at {} °C for more than 30 s. Close demanding apps or let the device cool down.", t.name, t.kind(), format!("{:.1}", t.value_c));
                         drop(s);
-                        self.send_notification("hot-sensor", tr("Very high temperature"), &body, "adb-scan-error", false);
+                        self.send_notification("hot-sensor", tr("Very high temperature"), &body, adbscan_core::paths::ICON_ERROR, false);
                         return;
                     }
                 }
@@ -1100,7 +1100,7 @@ impl Ctx {
                 self.low_alerted.set(true);
                 let body = t!("{} % battery left. Plug in the charger.", format!("{:.0}", pct.unwrap_or(0.0)));
                 drop(s);
-                self.send_notification("battery-low", tr("Low battery"), &body, "adb-scan-error", false);
+                self.send_notification("battery-low", tr("Low battery"), &body, adbscan_core::paths::ICON_ERROR, false);
                 return;
             } else if charging || pct.is_some_and(|p| p > low + 5.0) {
                 self.low_alerted.set(false);
@@ -1114,7 +1114,7 @@ impl Ctx {
             if full && snap.battery.is_charging() && !self.full_alerted.get() {
                 self.full_alerted.set(true);
                 drop(s);
-                self.send_notification("battery-full", tr("Battery charged"), tr("The battery is at 100 %."), "adb-scan-connected", false);
+                self.send_notification("battery-full", tr("Battery charged"), tr("The battery is at 100 %."), adbscan_core::paths::ICON_CONNECTED, false);
             } else if !full {
                 self.full_alerted.set(false);
             }
@@ -1156,12 +1156,12 @@ impl Ctx {
                 // At most three individual alerts; if there are more, one that
                 // summarises them.
                 if fresh.len() > 3 {
-                    ctx.send_notification("phone-many", tr("Device notifications"), &t!("{} new notifications", fresh.len()), "adb-scan-connected", false);
+                    ctx.send_notification("phone-many", tr("Device notifications"), &t!("{} new notifications", fresh.len()), adbscan_core::paths::ICON_CONNECTED, false);
                     return;
                 }
                 for (pkg, title, text) in fresh {
                     let head = if title.is_empty() { app(pkg) } else { format!("{}: {title}", app(pkg)) };
-                    ctx.send_notification(&format!("phone-{pkg}-{title}"), &head, text, "adb-scan-connected", false);
+                    ctx.send_notification(&format!("phone-{pkg}-{title}"), &head, text, adbscan_core::paths::ICON_CONNECTED, false);
                 }
             },
         );
@@ -1186,7 +1186,7 @@ impl Ctx {
                     self.schedule_runs.borrow_mut().insert(item.id, now.day);
                     self.audit(&key, None, false, Some(tr("the device was not connected")));
                     if notify {
-                        self.send_notification("scheduled", tr("Scheduled action not run"), &t!("{}: the device was not connected.", what), "adb-scan-error", false);
+                        self.send_notification("scheduled", tr("Scheduled action not run"), &t!("{}: the device was not connected.", what), adbscan_core::paths::ICON_ERROR, false);
                     }
                 }
                 continue;
@@ -1205,7 +1205,7 @@ impl Ctx {
                     ctx.audit(&key, None, ok, Some(&detail));
                     if notify {
                         let title = if ok { tr("Scheduled action") } else { tr("Scheduled action failed") };
-                        ctx.send_notification("scheduled", title, &format!("{what}: {detail}"), if ok { "adb-scan-connected" } else { "adb-scan-error" }, false);
+                        ctx.send_notification("scheduled", title, &format!("{what}: {detail}"), if ok { adbscan_core::paths::ICON_CONNECTED } else { adbscan_core::paths::ICON_ERROR }, false);
                     }
                 },
             );
@@ -1262,7 +1262,7 @@ impl Ctx {
                 }
                 if notify && !lines.is_empty() {
                     let title = if all_ok { tr("Automations run") } else { tr("Some automations failed") };
-                    ctx.send_notification("automation", title, &lines.join("\n"), if all_ok { "adb-scan-connected" } else { "adb-scan-error" }, false);
+                    ctx.send_notification("automation", title, &lines.join("\n"), if all_ok { adbscan_core::paths::ICON_CONNECTED } else { adbscan_core::paths::ICON_ERROR }, false);
                 }
             },
         );
@@ -1295,7 +1295,7 @@ impl Ctx {
                     let list: Vec<String> = top.iter().map(|(name, cpu)| format!("{name} ({cpu:.0} %)")).collect();
                     body.push_str(&t!(" Top consumers: {}.", list.join(", ")));
                 }
-                ctx.send_notification("cpu-high", tr("Device CPU at full load"), &body, "adb-scan-error", false);
+                ctx.send_notification("cpu-high", tr("Device CPU at full load"), &body, adbscan_core::paths::ICON_ERROR, false);
             },
         );
     }

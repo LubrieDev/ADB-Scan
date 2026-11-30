@@ -5103,8 +5103,8 @@ msgid "No USB permissions"
 msgstr "Sin permisos USB"
 
 #: crates/app/src/window.rs:463
-msgid "The system does not allow access to the device. Install the package's udev rules or add your user to the plugdev group."
-msgstr "El sistema no deja acceder al dispositivo. Instala las reglas udev del paquete o añade tu usuario al grupo plugdev."
+msgid "The system does not allow access to the device. {}"
+msgstr "El sistema no deja acceder al dispositivo. {}"
 
 #: crates/app/src/window.rs:466
 msgid "Device offline"
@@ -6802,10 +6802,10 @@ msgstr "Fallo sin especificar"
 
 #: crates/core/src/models.rs:37
 msgid "Cold"
-msgstr "Frío"
+msgstr "Fría"
 
 #: crates/core/src/models.rs:49
-msgid "Skin"
+msgid "Surface"
 msgstr "Carcasa"
 
 #: crates/core/src/models.rs:50
@@ -12839,3 +12839,31 @@ msgstr "Instálalo con «{}» o indica su ruta en Ajustes."
 #: crates/core/src/updater.rs
 msgid "this system has neither apt nor dnf; nothing was installed"
 msgstr "este sistema no tiene apt ni dnf; no se instaló nada"
+
+#: crates/core/src/sandbox.rs
+msgid "Install the package's udev rules or add your user to the plugdev group."
+msgstr "Instala las reglas udev del paquete o añade tu usuario al grupo plugdev."
+
+#: crates/core/src/sandbox.rs
+msgid "The Flatpak cannot install the USB rule. Run this in a terminal of your system, then reconnect the device: {}"
+msgstr "El Flatpak no puede instalar la regla USB. Ejecuta esto en una terminal de tu sistema y vuelve a conectar el dispositivo: {}"
+
+#: crates/core/src/mtp.rs
+msgid "No access to the USB device: install the USB rule on your system (the command is on the Connection page)"
+msgstr "Sin acceso al dispositivo USB: instala la regla USB en tu sistema (el comando está en la página Conexión)"
+
+#: crates/core/src/basic.rs
+msgid "No permission: install the USB rule on your system (the command is on the Connection page)"
+msgstr "Sin permiso: instala la regla USB en tu sistema (el comando está en la página Conexión)"
+
+#: crates/app/src/wireless.rs
+msgid "Install the USB rule on your system (the command is on the Connection page)"
+msgstr "Instala la regla USB en tu sistema (el comando está en la página Conexión)"
+
+#: crates/app/src/pages/network.rs
+msgid "The capture needs TShark, which the Flatpak does not include. It is available in the .deb and .rpm packages."
+msgstr "La captura necesita TShark, que el Flatpak no incluye. Está disponible en los paquetes .deb y .rpm."
+
+#: crates/core/src/models.rs
+msgid "Discharging"
+msgstr "Descargándose"

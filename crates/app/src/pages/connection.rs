@@ -113,6 +113,7 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
             }
             match usb::node_accessible(u) {
                 Some(true) => rows.push((0, tr("USB permissions").into(), tr("The user can access the device").into())),
+                Some(false) if adbscan_core::sandbox::flatpak() => rows.push((2, tr("USB permissions").into(), adbscan_core::sandbox::usb_permission_hint())),
                 Some(false) => rows.push((2, tr("USB permissions").into(), tr("No access to the USB node: install the udev rules or add your user to plugdev").into())),
                 None => {}
             }

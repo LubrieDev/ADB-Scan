@@ -209,7 +209,13 @@ impl Ui {
             Some((d, DeviceState::Device)) => ("adb-emblem-ok-symbolic", tr("Connected and authorised").into(), ctx.device_label(d)),
             Some((_, DeviceState::Unauthorized | DeviceState::Authorizing)) => ("adb-key-round-symbolic", tr("Authorisation needed").into(), tr("Unlock the device and accept “Allow USB debugging?”").into()),
             Some((_, DeviceState::NoPermissions)) => {
-                let how = if cfg!(windows) { tr("Install the device's USB driver (Google USB Driver or the manufacturer's)") } else { tr("Install ADB Scan's udev rules") };
+                let how = if cfg!(windows) {
+                    tr("Install the device's USB driver (Google USB Driver or the manufacturer's)")
+                } else if adbscan_core::sandbox::flatpak() {
+                    tr("Install the USB rule on your system (the command is on the Connection page)")
+                } else {
+                    tr("Install ADB Scan's udev rules")
+                };
                 ("adb-triangle-alert-symbolic", tr("No USB permissions").into(), how.into())
             }
             Some((d, _)) => ("adb-info-symbolic", d.state_label(), String::new()),
@@ -363,7 +369,7 @@ impl Ui {
                         if services.is_empty() {
                             let hint = if cfg!(windows) {
                                 tr("Turn on “Wireless debugging” on the device. On Windows the device is found with adb's mDNS: if the firewall asks, allow adb on private networks")
-                            } else if adbscan_core::exec::which("avahi-browse").is_none() {
+                            } else if adbscan_core::exec::which("avahi-browse").is_none() && !adbscan_core::sandbox::flatpak() {
                                 tr("Turn on “Wireless debugging”. Without avahi-utils, it is only visible if your adb has mDNS")
                             } else {
                                 tr("Turn on “Wireless debugging” on the device")
@@ -523,7 +529,8 @@ impl Ui {
                 tr("avahi: not available on Windows. ADB Scan uses adb's own mDNS; if the Windows firewall asks, allow adb on private networks."),
                 &["dim", "caption"],
             ));
-        } else if adbscan_core::exec::which("avahi-browse").is_none() {
+        } else if adbscan_core::exec::which("avahi-browse").is_none() && !adbscan_core::sandbox::flatpak() {
+            // The Flatpak's adb is built with its own mDNS.
             c.append(&text(tr("Warning: avahi-browse is missing (avahi-utils package). Without it, the QR code only works if your adb includes mDNS."), &["caption", "warning"]));
         }
 

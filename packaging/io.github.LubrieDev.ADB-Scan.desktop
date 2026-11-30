@@ -7,13 +7,13 @@ GenericName[es]=Herramientas para Android
 Comment=Monitor, diagnose and manage Android devices over ADB and fastboot
 Comment[es]=Supervisa, diagnostica y gestiona dispositivos Android por ADB y fastboot
 Exec=adb-scan
-Icon=adb-scan
+Icon=io.github.LubrieDev.ADB-Scan
 Terminal=false
 Categories=Utility;System;HardwareSettings;Development;
 Keywords=adb;android;usb;fastboot;scrcpy;debugging;diagnostics;logcat;battery;apk;flash;
 Keywords[es]=adb;android;usb;fastboot;scrcpy;depuración;diagnóstico;logcat;batería;apk;flashear;
 StartupNotify=true
-StartupWMClass=adb-scan
+StartupWMClass=io.github.LubrieDev.ADB-Scan
 DBusActivatable=false
 Actions=Panel;Settings;
 

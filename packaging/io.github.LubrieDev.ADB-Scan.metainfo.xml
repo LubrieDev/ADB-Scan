@@ -1,36 +1,81 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.adbscan.AdbScan</id>
+  <id>io.github.LubrieDev.ADB-Scan</id>
   <name>ADB Scan</name>
-  <summary>Monitoring, diagnostics and tools for Android phones</summary>
+  <summary>Monitoring, diagnostics and tools for Android devices</summary>
   <summary xml:lang="es">Supervisión, diagnóstico y herramientas para Android</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0-or-later</project_license>
   <description>
-    <p>Native app (GTK 4 + libadwaita) that detects and monitors Android phones. Without turning anything on in the
-    phone it offers a basic analysis (USB and file transfer); with USB or wireless debugging (QR code or manual
+    <p>Native app (GTK 4 + libadwaita) that detects and monitors Android phones and tablets. Without turning anything
+    on in the device it offers a basic analysis (USB and file transfer); with USB or wireless debugging (QR code or manual
     pairing): live telemetry, battery, performance, apps, files, logcat, a terminal, screen mirroring with scrcpy,
     flashing with safeguards and a security audit without root.</p>
-    <p>Everything is processed locally, with no telemetry. It only connects to the Internet when you ask: the public
-    IP (queried by the phone) and downloading platform-tools or scrcpy from the tools assistant. At startup it checks
-    GitHub once for a newer version and shows a notice; nothing is downloaded until you press “Update now”
-    (this can be turned off).</p>
+    <p>Everything is processed locally, with no telemetry. It only connects to the Internet when you ask, such as
+    the public IP (queried by the device) or Magisk's APK on the Root page. The .deb and .rpm packages also check
+    GitHub once at startup for a newer version and show a notice (this can be turned off); the Flatpak is updated
+    by Flathub instead.</p>
     <p>The interface is available in English and Spanish.</p>
   </description>
-  <launchable type="desktop-id">adb-scan.desktop</launchable>
+  <launchable type="desktop-id">io.github.LubrieDev.ADB-Scan.desktop</launchable>
   <categories>
     <category>Utility</category>
     <category>System</category>
     <category>Development</category>
   </categories>
-  <icon type="stock">adb-scan</icon>
+  <icon type="stock">io.github.LubrieDev.ADB-Scan</icon>
   <developer id="io.github.lubriedev">
     <name>LubrieDev</name>
   </developer>
   <url type="homepage">https://github.com/LubrieDev/ADB-Scan</url>
   <url type="bugtracker">https://github.com/LubrieDev/ADB-Scan/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Overview of the connected device: battery, processor, memory, temperature and network</caption>
+      <caption xml:lang="es">Resumen del dispositivo conectado: batería, procesador, memoria, temperatura y red</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/overview.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Battery status, health, charge cycles and capacity</caption>
+      <caption xml:lang="es">Estado, salud, ciclos de carga y capacidad de la batería</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/battery.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>App details: open, stop, limit in the background or extract the APK</caption>
+      <caption xml:lang="es">Detalles de una app: abrirla, detenerla, limitarla en segundo plano o extraer el APK</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/apps.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Quick controls and profiles for Wi-Fi, mobile data, Bluetooth and more</caption>
+      <caption xml:lang="es">Controles rápidos y perfiles para Wi-Fi, datos móviles, Bluetooth y más</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/control.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Screen mirroring and recording with scrcpy, and remote control</caption>
+      <caption xml:lang="es">Espejo y grabación de la pantalla con scrcpy, y control remoto</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/screen.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Security audit without root, with a score and each risk explained</caption>
+      <caption xml:lang="es">Auditoría de seguridad sin root, con puntuación y cada riesgo explicado</caption>
+      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/security.png</image>
+    </screenshot>
+  </screenshots>
   <content_rating type="oars-1.1"/>
+  <provides>
+    <!-- The ID before 1.6.0. -->
+    <id>com.adbscan.AdbScan</id>
+  </provides>
   <releases>
+    <release version="1.6.0" date="2026-11-29">
+      <description>
+        <ul>
+          <li>Available as a Flatpak, with adb, fastboot and scrcpy included. The app ID is now io.github.LubrieDev.ADB-Scan.</li>
+          <li>The battery state reads “Discharging” instead of “Downloading”, and the device surface temperature is called “Surface”.</li>
+          <li>Folders in your home are shown as ~/…, so your user name does not appear on screen.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.5.0" date="2026-11-29">
       <description>
         <ul>

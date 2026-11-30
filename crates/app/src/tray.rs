@@ -27,10 +27,10 @@ pub enum TrayIcon {
 impl TrayIcon {
     fn name(self) -> &'static str {
         match self {
-            Self::Connected => "adb-scan-connected",
-            Self::Waiting => "adb-scan-waiting",
-            Self::Disconnected => "adb-scan-disconnected",
-            Self::Error => "adb-scan-error",
+            Self::Connected => adbscan_core::paths::ICON_CONNECTED,
+            Self::Waiting => adbscan_core::paths::ICON_WAITING,
+            Self::Disconnected => adbscan_core::paths::ICON_DISCONNECTED,
+            Self::Error => adbscan_core::paths::ICON_ERROR,
         }
     }
 }

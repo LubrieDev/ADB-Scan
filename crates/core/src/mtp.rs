@@ -171,6 +171,7 @@ impl MtpError {
     pub fn message(&self) -> String {
         match self {
             Self::NotOffered => tr("The device does not share files over USB: choose “File transfer” in its USB notification").into(),
+            Self::NoPermission if crate::sandbox::flatpak() => tr("No access to the USB device: install the USB rule on your system (the command is on the Connection page)").into(),
             Self::NoPermission => tr("No access to the USB device: install ADB Scan's udev rules").into(),
             Self::Busy => tr("The file manager has it open (Linux Mint mounts the device when it is connected)").into(),
             Self::Timeout => tr("The device did not respond: unlock it and press Refresh").into(),

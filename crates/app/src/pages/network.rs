@@ -341,6 +341,8 @@ impl NetworkPage {
         let Some(tshark) = self.tshark() else {
             self.capture_status.set_text(&if cfg!(windows) {
                 tr("TShark is not installed. Install Wireshark (it includes TShark) or set the path of tshark.exe in Preferences.").to_string()
+            } else if adbscan_core::sandbox::flatpak() {
+                tr("The capture needs TShark, which the Flatpak does not include. It is available in the .deb and .rpm packages.").to_string()
             } else {
                 t!("TShark is not installed. Install it with “{}” or set its path in Preferences.", adbscan_core::distro::install_command(&[adbscan_core::distro::Tool::Tshark]))
             });
@@ -407,7 +409,7 @@ impl NetworkPage {
                 self.capture_btn.set_label(tr("Stop capture"));
                 self.capture_btn.remove_css_class("suggested-action");
                 self.capture_btn.add_css_class("destructive-action");
-                self.capture_status.set_text(&t!("Capturing to {}", file.display()));
+                self.capture_status.set_text(&t!("Capturing to {}", util::tilde(&file)));
                 let w = self.me.clone();
                 glib::spawn_future_local(async move {
                     let mut last_err = String::new();
@@ -423,7 +425,7 @@ impl NetworkPage {
                                 let file = t.capture_file.borrow().clone();
                                 match file.filter(|f| f.exists()) {
                                     Some(f) => {
-                                        t.capture_status.set_text(&t!("Saved to {}", f.display()));
+                                        t.capture_status.set_text(&t!("Saved to {}", util::tilde(&f)));
                                         t.ctx.toast_action(tr("Capture saved to Downloads"), tr("Open"), move || util::open_path(&f));
                                     }
                                     None if !cancelled => t.capture_status.set_text(&t!("TShark exited: {}", last_err)),

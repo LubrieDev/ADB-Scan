@@ -157,7 +157,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     let close_tray = adw::SwitchRow::builder().title(tr("Close to the tray")).subtitle(tr("When the window is closed, ADB Scan stays in the tray")).active(s.close_to_tray).build();
     let hidden = adw::SwitchRow::builder().title(tr("Start hidden")).subtitle(tr("Only the tray icon when the app opens")).active(s.start_hidden).build();
     let autostart_sub = if cfg!(windows) { tr("Opens ADB Scan when you sign in to Windows") } else { tr("Opens in the tray when you log in") };
-    let autostart = adw::SwitchRow::builder().title(tr("Start with the session")).subtitle(autostart_sub).active(autostart_enabled()).build();
+    let autostart = adw::SwitchRow::builder().title(tr("Start with the session")).subtitle(autostart_sub).active(autostart_enabled(&s)).build();
     for r in [&close_tray, &hidden, &autostart] {
         resid.add(r);
     }
@@ -262,6 +262,10 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     for r in [&adb_row, &fb_row, &sc_row, &ts_row] {
         tg.add(r);
     }
+    // The Flatpak brings adb, fastboot and scrcpy, and cannot see the
+    // system's programs: no TShark and no assistant that downloads tools.
+    let flatpak = adbscan_core::sandbox::flatpak();
+    ts_row.set_visible(!flatpak);
     tools.add(&tg);
     let detected = adw::PreferencesGroup::builder().title(tr("Detected")).build();
     let det_rows: Vec<(Tool, adw::ActionRow)> = [Tool::Adb, Tool::Fastboot, Tool::Scrcpy]
@@ -286,6 +290,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         let (c, d) = (ctx.clone(), dialog.clone());
         wizard.connect_activated(move |_| crate::setup::show(&c, &d));
     }
+    wizard.set_visible(!flatpak);
     detected.add(&wizard);
     tools.add(&detected);
     let remembered = adw::PreferencesGroup::builder().title(tr("Remembered")).build();
@@ -350,6 +355,8 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         .active(s.check_updates)
         .build();
     updates_group.add(&updates);
+    // Flathub updates the Flatpak.
+    updates_group.set_visible(!adbscan_core::sandbox::flatpak());
     data.add(&updates_group);
     let safety = adw::PreferencesGroup::builder().title(tr("Log")).build();
     let audit = adw::SwitchRow::builder().title(tr("Log operations")).subtitle(tr("Installs, deletions, flashing… in the history")).active(s.audit_log).build();
@@ -376,7 +383,7 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
         (tr("Screenshots"), paths::screenshots_dir()),
         (tr("Recordings"), paths::recordings_dir()),
     ] {
-        let row = adw::ActionRow::builder().title(title).subtitle(path.display().to_string()).activatable(true).build();
+        let row = adw::ActionRow::builder().title(title).subtitle(util::tilde(&path)).activatable(true).build();
         row.set_subtitle_selectable(true);
         row.add_suffix(&util::icon("adb-folder-open-symbolic"));
         row.connect_activated(move |_| util::reveal(&path));
@@ -587,13 +594,19 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     dialog.present(Some(parent));
 }
 
+/// The Flatpak cannot see the autostart file the portal writes: it keeps
+/// the choice in the settings.
 #[cfg(unix)]
-fn autostart_enabled() -> bool {
-    paths::autostart_file().exists()
+fn autostart_enabled(s: &adbscan_core::settings::Settings) -> bool {
+    if adbscan_core::sandbox::flatpak() {
+        s.autostart
+    } else {
+        paths::autostart_file().exists()
+    }
 }
 
 #[cfg(windows)]
-fn autostart_enabled() -> bool {
+fn autostart_enabled(_: &adbscan_core::settings::Settings) -> bool {
     crate::win::autostart_enabled()
 }
 
@@ -603,9 +616,13 @@ pub fn set_autostart(enable: bool) -> std::io::Result<()> {
     crate::win::set_autostart(enable)
 }
 
-/// Creates or removes `~/.config/autostart/adb-scan.desktop`.
+/// Creates or removes `~/.config/autostart/adb-scan.desktop`. In the
+/// Flatpak, asks the Background portal instead.
 #[cfg(unix)]
 pub fn set_autostart(enable: bool) -> std::io::Result<()> {
+    if adbscan_core::sandbox::flatpak() {
+        return portal_autostart(enable);
+    }
     let file = paths::autostart_file();
     if !enable {
         if file.exists() {
@@ -616,13 +633,42 @@ pub fn set_autostart(enable: bool) -> std::io::Result<()> {
     let exe = std::env::current_exe()?;
     // If it is installed, the system launcher is used.
     let exec = if exe.starts_with("/usr") { "adb-scan".to_string() } else { format!("\"{}\"", exe.display()) };
+    let icon = paths::ICON_APP;
     let content = format!(
-        "[Desktop Entry]\nType=Application\nName=ADB Scan\nComment=Android device monitoring\nExec={exec} --hidden\nIcon=adb-scan\nTerminal=false\nX-GNOME-Autostart-enabled=true\nX-GNOME-Autostart-Delay=5\n"
+        "[Desktop Entry]\nType=Application\nName=ADB Scan\nComment=Android device monitoring\nExec={exec} --hidden\nIcon={icon}\nTerminal=false\nX-GNOME-Autostart-enabled=true\nX-GNOME-Autostart-Delay=5\n"
     );
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
     std::fs::write(file, content)
+}
+
+/// Asks the Background portal (`org.freedesktop.portal.Background`) to start
+/// ADB Scan hidden with the session, or to stop doing it. The desktop may ask
+/// the user first; the answer comes later and is not waited for.
+#[cfg(unix)]
+fn portal_autostart(enable: bool) -> std::io::Result<()> {
+    use gtk::gio;
+    use gtk::glib::{self, prelude::ToVariant};
+    let bus = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE).map_err(std::io::Error::other)?;
+    let options = glib::VariantDict::new(None);
+    options.insert_value("reason", &tr("Opens in the tray when you log in").to_variant());
+    options.insert_value("autostart", &enable.to_variant());
+    options.insert_value("commandline", &vec!["adb-scan", "--hidden"].to_variant());
+    let params = glib::Variant::tuple_from_iter(["".to_variant(), options.end()]);
+    bus.call_sync(
+        Some("org.freedesktop.portal.Desktop"),
+        "/org/freedesktop/portal/desktop",
+        "org.freedesktop.portal.Background",
+        "RequestBackground",
+        Some(&params),
+        None,
+        gio::DBusCallFlags::NONE,
+        5000,
+        gio::Cancellable::NONE,
+    )
+    .map(|_| ())
+    .map_err(std::io::Error::other)
 }
 
 /// Quits and starts ADB Scan again. The new process waits until this one has

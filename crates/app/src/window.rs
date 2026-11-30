@@ -148,7 +148,7 @@ impl MainWindow {
             .default_height(s.window_height)
             .width_request(360)
             .height_request(480)
-            .icon_name("adb-scan")
+            .icon_name(adbscan_core::paths::ICON_APP)
             .build();
         if s.window_maximized {
             window.maximize();
@@ -593,11 +593,11 @@ impl MainWindow {
             }
             Some(DeviceState::NoPermissions) => {
                 let how = if cfg!(windows) {
-                    tr("Windows does not let adb open the device: install its USB driver (Google USB Driver or the manufacturer's).")
+                    tr("Windows does not let adb open the device: install its USB driver (Google USB Driver or the manufacturer's).").to_string()
                 } else {
-                    tr("The system does not allow access to the device. Install the package's udev rules or add your user to the plugdev group.")
+                    t!("The system does not allow access to the device. {}", adbscan_core::sandbox::usb_permission_hint())
                 };
-                (tr("No USB permissions").into(), how.into(), "adb-triangle-alert-symbolic")
+                (tr("No USB permissions").into(), how, "adb-triangle-alert-symbolic")
             }
             Some(DeviceState::Offline) => {
                 (tr("Device offline").into(), tr("Unplug and replug the cable, or restart the ADB server from Tools.").into(), "adb-triangle-alert-symbolic")

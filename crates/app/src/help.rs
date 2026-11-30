@@ -9,7 +9,7 @@ use crate::window::PageDef;
 pub fn about(parent: &gtk::Widget) {
     let about = adw::AboutDialog::builder()
         .application_name("ADB Scan")
-        .application_icon("adb-scan")
+        .application_icon(adbscan_core::paths::ICON_APP)
         .version(adbscan_core::paths::VERSION)
         .developer_name(tr("Monitor, terminal and flashing for Android"))
         .license_type(gtk::License::Gpl30)
@@ -115,6 +115,10 @@ pub fn capture(widget: &gtk::Widget, path: &str) -> bool {
     }
     let paintable = gtk::WidgetPaintable::new(Some(widget));
     let snapshot = gtk::Snapshot::new();
+    // `ADB_SCAN_SHOT_SCALE=2` draws at twice the size (text and icons are
+    // drawn at that size, not enlarged): sharp images for store pages.
+    let scale = std::env::var("ADB_SCAN_SHOT_SCALE").ok().and_then(|v| v.parse::<f32>().ok()).filter(|s| (1.0..=4.0).contains(s)).unwrap_or(1.0);
+    snapshot.scale(scale, scale);
     paintable.snapshot(&snapshot, w as f64, h as f64);
     let Some(node) = snapshot.to_node() else {
         log::debug!("capture {path}: the window produced nothing to paint");
