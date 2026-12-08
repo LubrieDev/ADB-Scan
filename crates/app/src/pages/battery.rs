@@ -57,7 +57,8 @@ impl BatteryPage {
         let content = util::vbox(18);
         let hero = util::hbox(28);
         hero.add_css_class("hero");
-        let gauge = Gauge::new(190, 16.0);
+        // The same ring as on the Overview.
+        let gauge = Gauge::new(150, 13.0);
         let text = util::vbox(6);
         text.set_valign(gtk::Align::Center);
         text.set_hexpand(true);
@@ -105,7 +106,8 @@ impl BatteryPage {
         spacer.set_hexpand(true);
         head.append(&spacer);
         let ranges = util::hbox(0);
-        ranges.add_css_class("linked");
+        ranges.add_css_class("segmented");
+        ranges.set_valign(gtk::Align::Center);
         let mut first: Option<gtk::ToggleButton> = None;
         let mut buttons = Vec::new();
         for (label, hours) in [("1 h", 1u32), ("6 h", 6), ("24 h", 24), (tr("7 days"), 168)] {
@@ -176,8 +178,9 @@ impl BatteryPage {
             Some(p) if p <= 30.0 => Level::High,
             _ => Level::Normal,
         };
-        self.gauge.set(pct, &format::percent(pct), if b.is_charging() { tr("Charging") } else { "" }, level);
-        self.headline.set_text(&format!("{} · {}", format::percent(pct), b.status()));
+        // Level in the ring, state beside it: neither is repeated.
+        self.gauge.set(pct, &format::percent(pct), "", level);
+        self.headline.set_text(b.status());
         let h = &s.health;
         let mut sub = vec![t!("Health {}", b.health().to_lowercase())];
         if let Some(p) = h.battery_percent() {

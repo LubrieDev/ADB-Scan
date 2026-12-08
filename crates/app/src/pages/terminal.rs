@@ -198,7 +198,8 @@ impl TerminalPage {
         top.set_margin_end(14);
         top.set_margin_bottom(8);
         let modes = util::hbox(0);
-        modes.add_css_class("linked");
+        modes.add_css_class("segmented");
+        modes.set_valign(gtk::Align::Center);
         let switch_phone = gtk::ToggleButton::with_label(tr("Device · adb shell"));
         let switch_pc = gtk::ToggleButton::with_label(tr("PC · adb and fastboot"));
         switch_pc.set_group(Some(&switch_phone));

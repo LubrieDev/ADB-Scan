@@ -32,32 +32,32 @@
     <screenshot type="default">
       <caption>Overview of the connected device: battery, processor, memory, temperature and network</caption>
       <caption xml:lang="es">Resumen del dispositivo conectado: batería, procesador, memoria, temperatura y red</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/overview.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/overview-dark.png</image>
     </screenshot>
     <screenshot>
       <caption>Battery status, health, charge cycles and capacity</caption>
       <caption xml:lang="es">Estado, salud, ciclos de carga y capacidad de la batería</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/battery.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/battery.png</image>
     </screenshot>
     <screenshot>
       <caption>App details: open, stop, limit in the background or extract the APK</caption>
       <caption xml:lang="es">Detalles de una app: abrirla, detenerla, limitarla en segundo plano o extraer el APK</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/apps.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/apps.png</image>
     </screenshot>
     <screenshot>
       <caption>Quick controls and profiles for Wi-Fi, mobile data, Bluetooth and more</caption>
       <caption xml:lang="es">Controles rápidos y perfiles para Wi-Fi, datos móviles, Bluetooth y más</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/control.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/control.png</image>
     </screenshot>
     <screenshot>
       <caption>Screen mirroring and recording with scrcpy, and remote control</caption>
       <caption xml:lang="es">Espejo y grabación de la pantalla con scrcpy, y control remoto</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/screen.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/screen.png</image>
     </screenshot>
     <screenshot>
       <caption>Security audit without root, with a score and each risk explained</caption>
       <caption xml:lang="es">Auditoría de seguridad sin root, con puntuación y cada riesgo explicado</caption>
-      <image type="source" width="2560" height="1640">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.6.0/docs/screenshots/security.png</image>
+      <image type="source" width="2100" height="1700">https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v1.8.0/docs/screenshots/security.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>
@@ -66,6 +66,20 @@
     <id>com.adbscan.AdbScan</id>
   </provides>
   <releases>
+    <release version="1.8.0" date="2026-12-08">
+      <description>
+        <ul>
+          <li>Redesigned interface: neutral surfaces, soft cards and a quieter sidebar, in light and dark.</li>
+          <li>Header buttons are plain icons that light up around the pointer; round window controls.</li>
+          <li>New default accent, Terracotta, and semantic colours from the GNOME palette.</li>
+          <li>The page title sits next to the sidebar button, and the selected device is named only in the sidebar.</li>
+          <li>The window opens at 1050×850 and cannot be made narrower than 1050.</li>
+          <li>Emulators are labelled as such in Devices and Connection instead of “USB”, and no longer take the USB details of a device plugged in at the same time.</li>
+          <li>The Battery page shows the level once, inside the same ring as the Overview.</li>
+          <li>Fixed: the power key on the Screen page was labelled “Uptime”, and number fields in lists drew a grey box across their row.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.7.0" date="2026-11-29">
       <description>
         <ul>

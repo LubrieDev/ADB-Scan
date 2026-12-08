@@ -7,7 +7,10 @@ Ubuntu, Debian), an `.rpm` (Fedora) and a Flatpak (any distribution), and it
 also runs on Windows 10 and 11, with its own installer (see
 [Windows](#windows)).
 
-![Overview of a connected device](docs/screenshots/overview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img alt="Overview of a connected device" src="docs/screenshots/overview.png">
+</picture>
 
 ## Features
 
@@ -61,7 +64,7 @@ also runs on Windows 10 and 11, with its own installer (see
 - **Real embedded terminal** (VTE): interactive `adb shell` on the phone and
   the PC's shell with `adb` and `fastboot`; `top`, `vi`, colours, selection,
   the shell's own history and quick commands.
-- **Interface** in English or Spanish, light/dark theme, eight accent colours
+- **Interface** in English or Spanish, light/dark theme, nine accent colours
   and animations (can be turned off).
 - **Technical details of each app**: state according to Android, standby
   bucket, components and their exposure (read from the manifest), signature,
@@ -145,7 +148,7 @@ also runs on Windows 10 and 11, with its own installer (see
   **Night Light** among the quick settings.
 - **Saved Wi-Fi networks** (Network) can be forgotten, and **Optimize apps
   now** (Tools → Developer) after a system update.
-- **Your colours**: eight accent colours or any colour of your own, softer or
+- **Your colours**: nine accent colours or any colour of your own, softer or
   more vivid, in Preferences.
 - **Watcher**: alerts for a maxed-out CPU (with the culprit process), low
   battery and high temperature.
@@ -234,7 +237,7 @@ root.
   runtime.
 
   ```bash
-  flatpak install --user ./ADB-Scan-1.7.0-x86_64.flatpak
+  flatpak install --user ./ADB-Scan-1.8.0-x86_64.flatpak
   ```
 
   A Flatpak cannot install udev rules: if the system does not allow access

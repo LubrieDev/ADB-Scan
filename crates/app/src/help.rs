@@ -56,8 +56,15 @@ pub fn about(parent: &gtk::Widget) {
              <li>Private mode (Ctrl+Shift+P) and phone data hidden until requested.</li></ul>"),
         )
         .build();
+    about.add_credit_section(Some(tr("Special thanks")), &[tr("Claude Desktop: inspiration for the interface design")]);
     about.add_credit_section(Some(tr("Inspired by")), &["ADBKit"]);
     about.add_credit_section(Some(tr("Components")), &[tr("GTK 4, libadwaita and VTE"), "Android platform-tools (adb, fastboot)", "scrcpy (Genymobile)", tr("Lucide icons (ISC) and Adwaita (CC BY-SA)")]);
+    about.add_legal_section(
+        "Claude",
+        None,
+        gtk::License::Custom,
+        Some(tr("Claude and Anthropic are trademarks of Anthropic, PBC. ADB Scan is an independent project, not affiliated with or endorsed by Anthropic.")),
+    );
     about.present(Some(parent));
 }
 

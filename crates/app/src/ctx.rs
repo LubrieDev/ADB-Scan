@@ -427,6 +427,10 @@ impl Ctx {
         let Some(dev) = dev else {
             return usb.iter().find(|u| u.mode != UsbMode::Other).or(usb.first()).cloned();
         };
+        // No cable: whatever is on the bus is another device.
+        if dev.is_emulator() {
+            return None;
+        }
         if let Some(u) = usb.iter().find(|u| !u.serial.is_empty() && u.serial == dev.serial) {
             return Some(u.clone());
         }

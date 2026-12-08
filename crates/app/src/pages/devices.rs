@@ -4,7 +4,7 @@
 //! The Overview's home screen reuses the last two while no device is selected.
 
 use adbscan_core::home::{HomeDevice, Identities};
-use adbscan_core::models::AdbDevice;
+use adbscan_core::models::{AdbDevice, Transport};
 use adbscan_core::usb::UsbMode;
 use adbscan_core::{format, i18n::tr, t};
 use adw::prelude::*;
@@ -26,7 +26,7 @@ pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
 
     let now = util::vbox(12);
     now.append(&util::label(tr("Connected now"), &["section-title"]));
-    now.append(&util::label(tr("Choose the one ADB Scan shows. The wireless ones can be disconnected from here."), &["dim"]));
+    now.append(&description(tr("Choose the one ADB Scan shows. The wireless ones can be disconnected from here.")));
     let connected = boxed_list();
     now.append(&connected);
     content.append(&now);
@@ -65,6 +65,14 @@ impl Page for Devices {
         self.refresh_connected();
         load_known(&self.ctx, &self.known);
     }
+}
+
+/// A section's description. It wraps: on one line it was wider than the window
+/// and pushed the whole page out of it.
+fn description(text: &str) -> gtk::Label {
+    let l = util::label(text, &["dim"]);
+    l.set_wrap(true);
+    l
 }
 
 fn boxed_list() -> gtk::ListBox {
@@ -131,7 +139,11 @@ fn fill_connected(ctx: &Rc<Ctx>, list: &gtk::ListBox) {
 }
 
 fn connected_row(ctx: &Rc<Ctx>, d: &AdbDevice) -> adw::ActionRow {
-    let via = if d.is_wireless() { "Wi-Fi" } else { "USB" };
+    let via = match d.transport {
+        Transport::Usb => "USB",
+        Transport::Tcp => "Wi-Fi",
+        Transport::Emulator => tr("Emulator"),
+    };
     let row = adw::ActionRow::builder()
         .title(escape(&ctx.device_label(d)))
         .subtitle(escape(&format!("{via} · {} · {}", d.state_label(), ctx.shown_value(&d.serial))))
@@ -234,7 +246,7 @@ pub fn connect_section(title: &str) -> gtk::Box {
 pub fn known_section() -> (gtk::Box, gtk::ListBox) {
     let section = util::vbox(12);
     section.append(&util::label(tr("Your devices"), &["section-title"]));
-    section.append(&util::label(tr("Devices connected to ADB Scan before. The ones that were on Wi-Fi can be reconnected from here."), &["dim"]));
+    section.append(&description(tr("Devices connected to ADB Scan before. The ones that were on Wi-Fi can be reconnected from here.")));
     let list = boxed_list();
     section.append(&list);
     (section, list)
@@ -307,6 +319,9 @@ fn fill_known(ctx: &Rc<Ctx>, list: &gtk::ListBox, devices: Vec<HomeDevice>) {
         if d.wireless_address.is_some() {
             how.push("Wi-Fi");
         }
+        if d.emulator {
+            how.push(tr("Emulator"));
+        }
         if !how.is_empty() {
             sub.push(how.join(" · "));
         }
@@ -329,7 +344,7 @@ fn fill_known(ctx: &Rc<Ctx>, list: &gtk::ListBox, devices: Vec<HomeDevice>) {
                 let (ctx, name) = (ctx.clone(), name.clone());
                 b.connect_clicked(move |b| reconnect(&ctx, b, &address, &name));
                 row.add_suffix(&b);
-            } else {
+            } else if !d.emulator {
                 row.set_tooltip_text(Some(tr("Connect it with the cable")));
             }
             // Only when it is not connected: its open session would be left
@@ -424,7 +439,7 @@ mod tests {
     use std::collections::BTreeMap;
 
     fn known(serials: &[&str], wireless: Option<&str>) -> HomeDevice {
-        HomeDevice { serials: serials.iter().map(|s| s.to_string()).collect(), name: "x".into(), usb: false, wireless_address: wireless.map(String::from), last_seen: None, last_battery: None }
+        HomeDevice { serials: serials.iter().map(|s| s.to_string()).collect(), name: "x".into(), usb: false, emulator: false, wireless_address: wireless.map(String::from), last_seen: None, last_battery: None }
     }
 
     #[test]

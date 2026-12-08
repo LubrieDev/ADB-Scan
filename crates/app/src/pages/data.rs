@@ -291,6 +291,7 @@ impl DataPage {
         bar.append(&status);
         let reveal_all = gtk::ToggleButton::builder().child(&adw::ButtonContent::builder().icon_name("adb-view-reveal-symbolic").label(tr("Show all")).build()).build();
         reveal_all.add_css_class("pill");
+        reveal_all.add_css_class("toggle-chip");
         let refresh = util::pill_button("adb-refresh-cw-symbolic", tr("Read again"));
         refresh.add_css_class("pill");
         bar.append(&reveal_all);

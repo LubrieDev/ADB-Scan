@@ -28,6 +28,8 @@ pub struct HomeDevice {
     pub name: String,
     /// Seen over a USB cable.
     pub usb: bool,
+    /// An Android emulator on this computer (no cable involved).
+    pub emulator: bool,
     /// Last `IP:port` it was connected at over Wi-Fi.
     pub wireless_address: Option<String>,
     pub last_seen: Option<f64>,
@@ -42,6 +44,11 @@ pub fn is_address(serial: &str) -> bool {
 /// A serial of a wireless connection (`IP:port` or an mDNS name).
 pub fn is_wireless(serial: &str) -> bool {
     is_address(serial) || serial.contains("._adb-tls-connect.")
+}
+
+/// A serial ADB gives to an emulator on this computer.
+pub fn is_emulator(serial: &str) -> bool {
+    serial.starts_with("emulator-")
 }
 
 /// What ADB Scan remembers to tell devices apart (see the module docs).
@@ -124,7 +131,7 @@ pub fn group(seen: Vec<SeenDevice>, known: &Identities) -> Vec<HomeDevice> {
             Some(i) => i,
             None => {
                 keys.push(k);
-                out.push(HomeDevice { serials: Vec::new(), name: String::new(), usb: false, wireless_address: None, last_seen: s.last_seen, last_battery: None });
+                out.push(HomeDevice { serials: Vec::new(), name: String::new(), usb: false, emulator: false, wireless_address: None, last_seen: s.last_seen, last_battery: None });
                 out.len() - 1
             }
         };
@@ -139,6 +146,8 @@ pub fn group(seen: Vec<SeenDevice>, known: &Identities) -> Vec<HomeDevice> {
             if d.wireless_address.is_none() {
                 d.wireless_address = Some(s.serial.clone());
             }
+        } else if is_emulator(&s.serial) {
+            d.emulator = true;
         } else if !is_wireless(&s.serial) {
             d.usb = true;
         }
@@ -222,6 +231,13 @@ mod tests {
         assert_eq!(all.len(), 3);
         assert!(all.contains(&"192.168.1.35:5555".to_string()) && !all.contains(&"SERIAL1".to_string()));
         assert_eq!(all_serials(&g[2], &known), vec!["UNKNOWN".to_string()]);
+    }
+
+    #[test]
+    fn an_emulator_is_not_usb() {
+        let (ids, hw) = (BTreeMap::new(), BTreeMap::new());
+        let g = group(vec![seen("emulator-5554", "sdk", 1.0, None)], &Identities { ids: &ids, hardware: &hw });
+        assert!(g[0].emulator && !g[0].usb);
     }
 
     #[test]

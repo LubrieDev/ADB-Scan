@@ -486,7 +486,7 @@ run only, without changing Preferences.
 ## Preferences
 
 - **General**: language (English or Spanish; applied when ADB Scan
-  restarts), light or dark, accent colour (one of eight, or any **custom
+  restarts), light or dark, accent colour (one of nine, or any **custom
   colour** from the colour picker) and its **intensity** (softer or more
   vivid), animations; close to the tray,
   start hidden, start with the session; the optional invitation to the

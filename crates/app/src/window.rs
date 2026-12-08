@@ -42,34 +42,34 @@ pub struct PageDef {
 pub fn page_defs() -> Vec<PageDef> {
     // The first nine have the Alt+1…9 shortcuts.
     vec![
-        PageDef { id: "dashboard", title: tr("Overview"), icon: "adb-layout-dashboard-symbolic", section: tr("STATUS"), need: Need::Any, build: pages::dashboard::build },
-        PageDef { id: "devices", title: tr("Devices"), icon: "adb-tablet-smartphone-symbolic", section: tr("STATUS"), need: Need::Any, build: pages::devices::build },
-        PageDef { id: "device", title: tr("Device"), icon: "adb-smartphone-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::device::build },
-        PageDef { id: "performance", title: tr("Performance"), icon: "adb-activity-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::performance::build },
-        PageDef { id: "battery", title: tr("Battery"), icon: "adb-battery-medium-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::battery::build },
+        PageDef { id: "dashboard", title: tr("Overview"), icon: "adb-layout-dashboard-symbolic", section: tr("Status"), need: Need::Any, build: pages::dashboard::build },
+        PageDef { id: "devices", title: tr("Devices"), icon: "adb-tablet-smartphone-symbolic", section: tr("Status"), need: Need::Any, build: pages::devices::build },
+        PageDef { id: "device", title: tr("Device"), icon: "adb-smartphone-symbolic", section: tr("Status"), need: Need::Adb, build: pages::device::build },
+        PageDef { id: "performance", title: tr("Performance"), icon: "adb-activity-symbolic", section: tr("Status"), need: Need::Adb, build: pages::performance::build },
+        PageDef { id: "battery", title: tr("Battery"), icon: "adb-battery-medium-symbolic", section: tr("Status"), need: Need::Adb, build: pages::battery::build },
         // Without ADB too: the PC's side of the cable and the diagnosis.
-        PageDef { id: "connection", title: tr("Connection"), icon: "adb-link-symbolic", section: tr("STATUS"), need: Need::Any, build: pages::connection::build },
-        PageDef { id: "network", title: tr("Network"), icon: "adb-wifi-symbolic", section: tr("STATUS"), need: Need::Adb, build: pages::network::build },
-        PageDef { id: "apps", title: tr("Apps"), icon: "adb-package-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::apps::build },
-        PageDef { id: "files", title: tr("Files"), icon: "adb-folder-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::files::build },
-        PageDef { id: "mirror", title: tr("Screen"), icon: "adb-monitor-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::mirror::build },
-        PageDef { id: "control", title: tr("Control"), icon: "adb-sliders-horizontal-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::control::build },
-        PageDef { id: "debloat", title: tr("Preinstalled apps"), icon: "adb-eraser-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::debloat::build },
-        PageDef { id: "permissions", title: tr("Permissions"), icon: "adb-key-round-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::permissions::build },
-        PageDef { id: "storage", title: tr("Storage"), icon: "adb-hard-drive-symbolic", section: tr("MANAGE"), need: Need::Adb, build: pages::storage::build },
+        PageDef { id: "connection", title: tr("Connection"), icon: "adb-link-symbolic", section: tr("Status"), need: Need::Any, build: pages::connection::build },
+        PageDef { id: "network", title: tr("Network"), icon: "adb-wifi-symbolic", section: tr("Status"), need: Need::Adb, build: pages::network::build },
+        PageDef { id: "apps", title: tr("Apps"), icon: "adb-package-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::apps::build },
+        PageDef { id: "files", title: tr("Files"), icon: "adb-folder-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::files::build },
+        PageDef { id: "mirror", title: tr("Screen"), icon: "adb-monitor-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::mirror::build },
+        PageDef { id: "control", title: tr("Control"), icon: "adb-sliders-horizontal-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::control::build },
+        PageDef { id: "debloat", title: tr("Preinstalled apps"), icon: "adb-eraser-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::debloat::build },
+        PageDef { id: "permissions", title: tr("Permissions"), icon: "adb-key-round-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::permissions::build },
+        PageDef { id: "storage", title: tr("Storage"), icon: "adb-hard-drive-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::storage::build },
         // Without ADB: always available.
-        PageDef { id: "basic", title: tr("Basic analysis"), icon: "adb-search-symbolic", section: tr("DATA"), need: Need::Any, build: pages::basic::build },
-        PageDef { id: "data", title: tr("Device data"), icon: "adb-smartphone-lock-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::data::build },
-        PageDef { id: "security", title: tr("Security"), icon: "adb-shield-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::security::build },
-        PageDef { id: "changes", title: tr("Device changes"), icon: "adb-document-open-recent-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::changes::build },
-        PageDef { id: "usage", title: tr("Usage"), icon: "adb-chart-line-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::usage::build },
-        PageDef { id: "stability", title: tr("Stability"), icon: "adb-heart-pulse-symbolic", section: tr("DATA"), need: Need::Adb, build: pages::stability::build },
-        PageDef { id: "history", title: tr("History"), icon: "adb-history-symbolic", section: tr("DATA"), need: Need::Any, build: pages::history::build },
-        PageDef { id: "terminal", title: "Terminal", icon: "adb-square-terminal-symbolic", section: tr("ADVANCED"), need: Need::Any, build: pages::terminal::build },
-        PageDef { id: "logcat", title: "Logcat", icon: "adb-scroll-symbolic", section: tr("ADVANCED"), need: Need::Adb, build: pages::logcat::build },
-        PageDef { id: "tools", title: tr("Tools"), icon: "adb-wrench-symbolic", section: tr("ADVANCED"), need: Need::Adb, build: pages::tools::build },
-        PageDef { id: "flasher", title: "Flasher", icon: "adb-usb-symbolic", section: tr("ADVANCED"), need: Need::Any, build: pages::flasher::build },
-        PageDef { id: "root", title: "Root", icon: "adb-key-round-symbolic", section: tr("ADVANCED"), need: Need::Adb, build: pages::root::build },
+        PageDef { id: "basic", title: tr("Basic analysis"), icon: "adb-search-symbolic", section: tr("Data"), need: Need::Any, build: pages::basic::build },
+        PageDef { id: "data", title: tr("Device data"), icon: "adb-smartphone-lock-symbolic", section: tr("Data"), need: Need::Adb, build: pages::data::build },
+        PageDef { id: "security", title: tr("Security"), icon: "adb-shield-symbolic", section: tr("Data"), need: Need::Adb, build: pages::security::build },
+        PageDef { id: "changes", title: tr("Device changes"), icon: "adb-document-open-recent-symbolic", section: tr("Data"), need: Need::Adb, build: pages::changes::build },
+        PageDef { id: "usage", title: tr("Usage"), icon: "adb-chart-line-symbolic", section: tr("Data"), need: Need::Adb, build: pages::usage::build },
+        PageDef { id: "stability", title: tr("Stability"), icon: "adb-heart-pulse-symbolic", section: tr("Data"), need: Need::Adb, build: pages::stability::build },
+        PageDef { id: "history", title: tr("History"), icon: "adb-history-symbolic", section: tr("Data"), need: Need::Any, build: pages::history::build },
+        PageDef { id: "terminal", title: "Terminal", icon: "adb-square-terminal-symbolic", section: tr("Advanced"), need: Need::Any, build: pages::terminal::build },
+        PageDef { id: "logcat", title: "Logcat", icon: "adb-scroll-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::logcat::build },
+        PageDef { id: "tools", title: tr("Tools"), icon: "adb-wrench-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::tools::build },
+        PageDef { id: "flasher", title: "Flasher", icon: "adb-usb-symbolic", section: tr("Advanced"), need: Need::Any, build: pages::flasher::build },
+        PageDef { id: "root", title: "Root", icon: "adb-key-round-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::root::build },
     ]
 }
 
@@ -146,8 +146,8 @@ impl MainWindow {
             .title("ADB Scan")
             .default_width(s.window_width)
             .default_height(s.window_height)
-            .width_request(360)
-            .height_request(480)
+            .width_request(adbscan_core::settings::MIN_WINDOW_WIDTH)
+            .height_request(adbscan_core::settings::MIN_WINDOW_HEIGHT)
             .icon_name(adbscan_core::paths::ICON_APP)
             .build();
         if s.window_maximized {
@@ -164,7 +164,7 @@ impl MainWindow {
             let b = util::hbox(12);
             b.set_margin_top(2);
             b.set_margin_bottom(2);
-            b.set_margin_start(8);
+            b.set_margin_start(4);
             match d.id {
                 "apps" => b.append(&live_icons.apps.widget),
                 "terminal" => b.append(&live_icons.terminal.widget),
@@ -216,9 +216,11 @@ impl MainWindow {
         side_box.append(&side_search);
         // The scrollbar gets its own column at the panel's edge instead of
         // floating over the rows (it covered the fold chevrons and the
-        // selected row). The panel is widened by that column (see
-        // `min_sidebar_width`), so the rows keep their width.
-        let side_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).overlay_scrolling(false).vexpand(true).child(&sidebar).build();
+        // selected row). It is `Always` so that GTK counts that column in the
+        // panel's minimum width: with `Automatic` the rows with long titles
+        // (Spanish) were wider than their space, and focusing one slid the
+        // whole list sideways.
+        let side_scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vscrollbar_policy(gtk::PolicyType::Always).overlay_scrolling(false).vexpand(true).child(&sidebar).build();
         side_scroll.add_css_class("sidebar-scroll");
         // If there are pages below, a gradient with an arrow says so (and
         // clicking it scrolls to the end). Without it, the cut-off list seemed
@@ -230,8 +232,15 @@ impl MainWindow {
         side_overlay.add_overlay(&more);
         {
             let adj = side_scroll.vadjustment();
-            let more2 = more.clone();
-            let update = move |a: &gtk::Adjustment| more2.set_visible(a.value() + a.page_size() < a.upper() - 4.0);
+            let (more2, scroll) = (more.clone(), side_scroll.clone());
+            let update = move |a: &gtk::Adjustment| {
+                more2.set_visible(a.value() + a.page_size() < a.upper() - 4.0);
+                if a.upper() <= a.page_size() {
+                    scroll.add_css_class("fits");
+                } else {
+                    scroll.remove_css_class("fits");
+                }
+            };
             let u = update.clone();
             adj.connect_value_changed(move |a| u(a));
             adj.connect_changed(move |a| update(a));
@@ -247,7 +256,6 @@ impl MainWindow {
         settings_btn.add_css_class("flat");
         settings_btn.add_css_class("sidebar-settings");
         settings_btn.set_action_name(Some("app.settings"));
-        side_box.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         side_box.append(&settings_btn);
 
         let side_header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new("ADB Scan", "")).build();
@@ -262,9 +270,13 @@ impl MainWindow {
         ctx.set_toast_overlay(&toast);
 
         let title = adw::WindowTitle::new(tr("Overview"), "");
-        let header = adw::HeaderBar::builder().title_widget(&title).build();
+        // Packed at the start, not centred: centred, it looked off with all the
+        // buttons crowding its right side.
+        title.set_margin_start(8);
+        let header = adw::HeaderBar::builder().show_title(false).build();
         let toggle = gtk::ToggleButton::builder().icon_name("adb-panel-left-symbolic").tooltip_text(tr("Sidebar")).build();
-        header.pack_start(&toggle);
+        header.pack_start(&crate::anim::glow_button(&toggle));
+        header.pack_start(&title);
 
         // device selector
         let device_list = gtk::ListBox::new();
@@ -333,11 +345,10 @@ impl MainWindow {
         general.append(Some(tr("Quit")), Some("app.quit"));
         menu.append_section(None, &general);
         let menu_btn = gtk::MenuButton::builder().icon_name("adb-ellipsis-vertical-symbolic").menu_model(&menu).tooltip_text(tr("Menu")).build();
-        header.pack_end(&menu_btn);
-        header.pack_end(&device_menu);
-        header.pack_end(&mirror);
-        header.pack_end(&shot);
-        header.pack_end(&privacy);
+        // Plain icons with a pointer-following glow (anim::glow_button).
+        for b in [menu_btn.upcast_ref::<gtk::Widget>(), device_menu.upcast_ref(), mirror.upcast_ref(), shot.upcast_ref(), privacy.upcast_ref()] {
+            header.pack_end(&crate::anim::glow_button(b));
+        }
 
         let update_banner = adw::Banner::new("");
         let content_view = adw::ToolbarView::new();
@@ -348,13 +359,13 @@ impl MainWindow {
         let split = adw::OverlaySplitView::builder()
             .sidebar(&side_view)
             .content(&content_view)
-            .min_sidebar_width(222.0)
-            .max_sidebar_width(272.0)
-            .sidebar_width_fraction(0.22)
+            .min_sidebar_width(240.0)
+            .max_sidebar_width(300.0)
+            .sidebar_width_fraction(0.24)
             .show_sidebar(s.sidebar_visible)
             .build();
         split.bind_property("show-sidebar", &toggle, "active").bidirectional().sync_create().build();
-        window.set_content(Some(&split));
+        window.set_content(Some(&crate::anim::light_layer(&window, &split)));
 
         let bp = adw::Breakpoint::new(adw::BreakpointCondition::new_length(adw::BreakpointConditionLengthType::MaxWidth, 820.0, adw::LengthUnit::Sp));
         bp.add_setter(&split, "collapsed", Some(&true.to_value()));
@@ -702,7 +713,8 @@ impl MainWindow {
             Some(d) => {
                 let name = self.ctx.device_label(d);
                 self.device_name.set_text(&name);
-                self.title.set_subtitle(&format!("{name} · {}", d.state_label()));
+                // The sidebar card already names the device.
+                self.title.set_subtitle("");
                 let kind = match d.state {
                     DeviceState::Device => "ok",
                     DeviceState::Unauthorized | DeviceState::Authorizing => "warn",
@@ -730,7 +742,7 @@ impl MainWindow {
                     (tr("Basic analysis"), "accent")
                 };
                 self.pill.set(text, kind);
-                self.title.set_subtitle(if self.ctx.adb().is_none() { tr("ADB not found") } else { tr("No device") });
+                self.title.set_subtitle(if self.ctx.adb().is_none() { tr("ADB not found") } else { "" });
             }
         }
         let ready = self.ctx.ready_serial().is_some();

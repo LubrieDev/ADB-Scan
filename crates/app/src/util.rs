@@ -209,10 +209,13 @@ pub fn info_row(title: &str) -> (adw::ActionRow, gtk::Label) {
     let value = gtk::Label::builder().label("—").selectable(true).xalign(1.0).build();
     value.add_css_class("dim");
     value.add_css_class("numeric");
-    // A short value (“4.188 V”) must not wrap; only long ones wrap.
+    // A short value (“4.188 V”) must not wrap; the others wrap, inside a word
+    // if need be (paths), so that in a narrow pane they leave the title room:
+    // it was squeezed to a few letters per line.
     value.set_max_width_chars(48);
+    value.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     value.connect_label_notify(|l| {
-        let long = l.text().chars().count() > 28;
+        let long = l.text().chars().count() > 16;
         l.set_wrap(long);
         // With a line cap, GTK measures the label far fewer times (see
         // `cap_wrapping`).
@@ -276,10 +279,10 @@ pub fn cap_wrapping(root: &impl IsA<gtk::Widget>) {
 pub fn page_scroller(child: &impl IsA<gtk::Widget>, max_width: i32) -> gtk::ScrolledWindow {
     child.as_ref().set_valign(gtk::Align::Start);
     let clamp = adw::Clamp::builder().maximum_size(max_width).tightening_threshold(max_width - 200).child(child).build();
-    clamp.set_margin_top(18);
-    clamp.set_margin_bottom(24);
-    clamp.set_margin_start(18);
-    clamp.set_margin_end(18);
+    clamp.set_margin_top(20);
+    clamp.set_margin_bottom(28);
+    clamp.set_margin_start(24);
+    clamp.set_margin_end(24);
     gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).child(&clamp).build()
 }
 

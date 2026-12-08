@@ -86,7 +86,8 @@ impl UsagePage {
         week.set_group(Some(&today));
         today.set_active(true);
         let period = util::hbox(0);
-        period.add_css_class("linked");
+        period.add_css_class("segmented");
+        period.set_valign(gtk::Align::Center);
         period.append(&today);
         period.append(&week);
         let screen_total = util::label("", &["dim"]);

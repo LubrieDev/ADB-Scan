@@ -224,15 +224,15 @@ impl Default for Settings {
             retain_session_days: 90,
             audit_log: true,
             check_updates: true,
-            window_width: 1280,
-            window_height: 820,
+            window_width: 1050,
+            window_height: 850,
             window_maximized: false,
             last_module: "dashboard".into(),
             last_device: String::new(),
             panel_pinned: false,
             theme: ThemeMode::System,
-            accent: "orange".into(),
-            accent_custom: "#e66100".into(),
+            accent: "terracotta".into(),
+            accent_custom: "#ba5b3c".into(),
             accent_intensity: 100,
             animations: true,
             privacy_mode: false,
@@ -263,6 +263,12 @@ impl Default for Settings {
 
 const HISTORY_MAX: usize = 200;
 
+/// The smallest the main window can be. Narrower, some pages no longer fit and
+/// their cards and bars end up outside the window; the height can be less than
+/// the default because pages scroll.
+pub const MIN_WINDOW_WIDTH: i32 = 1050;
+pub const MIN_WINDOW_HEIGHT: i32 = 600;
+
 impl Settings {
     /// Fixes ranges and cleans up invalid legacy data.
     pub fn sanitize(&mut self) {
@@ -270,8 +276,8 @@ impl Settings {
         self.background_refresh_ms = self.background_refresh_ms.clamp(1000, 30_000);
         self.logcat_buffer_lines = self.logcat_buffer_lines.clamp(1000, 200_000);
         self.retain_session_days = self.retain_session_days.clamp(1, 3650);
-        self.window_width = self.window_width.clamp(900, 4000);
-        self.window_height = self.window_height.clamp(600, 3000);
+        self.window_width = self.window_width.clamp(MIN_WINDOW_WIDTH, 4000);
+        self.window_height = self.window_height.clamp(MIN_WINDOW_HEIGHT, 3000);
         self.terminal_scrollback_lines = self.terminal_scrollback_lines.clamp(500, 100_000);
         self.temperature_alert_c = self.temperature_alert_c.clamp(30.0, 70.0);
         self.battery_low_percent = self.battery_low_percent.clamp(5, 50);
@@ -295,6 +301,8 @@ impl Settings {
             "rojo" => "red",
             "turquesa" => "teal",
             "grafito" => "graphite",
+            // Earlier key of the default accent.
+            "claude" => "terracotta",
             _ => "",
         };
         if !renamed.is_empty() {
@@ -494,7 +502,7 @@ mod tests {
         let s = Settings::load_from(&path);
         assert_eq!(s.theme, ThemeMode::Dark);
         assert_eq!(s.live_refresh_ms, 5000);
-        assert_eq!(s.window_width, 900);
+        assert_eq!(s.window_width, MIN_WINDOW_WIDTH);
         assert_eq!(s.terminal_history, vec!["ls", "pwd"]);
         assert_eq!(s.extra.get("color_scheme"), Some(&Value::String("graphite".into())));
         s.save_to(&path).unwrap();
@@ -514,6 +522,15 @@ mod tests {
             d
         });
         assert!(path.with_extension("json.corrupt").exists());
+    }
+
+    #[test]
+    fn old_accent_keys_are_renamed() {
+        for (old, new) in [("claude", "terracotta"), ("naranja", "orange"), ("blue", "blue")] {
+            let mut s = Settings { accent: old.into(), ..Settings::default() };
+            s.sanitize();
+            assert_eq!(s.accent, new);
+        }
     }
 
     #[test]

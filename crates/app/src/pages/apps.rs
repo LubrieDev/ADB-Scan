@@ -388,7 +388,7 @@ impl AppsPage {
         bar.append(&search);
         let filter_dd = gtk::DropDown::from_strings(&[tr("User"), tr("System"), trc("plural", "Disabled"), tr("All")]);
         filter_dd.set_tooltip_text(Some(tr("Filter")));
-        bar.append(&filter_dd);
+        filter_dd.add_css_class("flat");
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Reload"));
         bar.append(&refresh);
         let install = util::pill_button("adb-list-add-symbolic", tr("Install APK"));
@@ -404,9 +404,11 @@ impl AppsPage {
 
         let left = util::vbox(0);
         left.append(&bar);
-        // Sort and source on one line, the count (with the cache total) on its
-        // own line underneath so it is not cut.
+        // Filter, sort and source on one line (the search keeps the first one to
+        // itself and the buttons), the count (with the cache total) on its own
+        // line underneath so it is not cut.
         let count_row = util::hbox(6);
+        count_row.append(&filter_dd);
         let spacer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         spacer.set_hexpand(true);
         count_row.append(&spacer);
@@ -418,6 +420,7 @@ impl AppsPage {
             d.add_css_class("flat");
             count_row.append(d);
         }
+        count_row.set_margin_start(10);
         count_row.set_margin_end(10);
         left.append(&count_row);
         left.append(&count_label);
@@ -476,7 +479,7 @@ impl AppsPage {
         details_stack.add_named(&details_scroll, Some("details"));
 
         let paned =
-            gtk::Paned::builder().orientation(gtk::Orientation::Horizontal).start_child(&left).end_child(&details_stack).position(440).shrink_start_child(false).shrink_end_child(false).build();
+            gtk::Paned::builder().orientation(gtk::Orientation::Horizontal).start_child(&left).end_child(&details_stack).position(420).shrink_start_child(false).shrink_end_child(false).build();
         let root = gtk::Overlay::builder().child(&paned).build();
 
         let this = Rc::new_cyclic(|me| Self {

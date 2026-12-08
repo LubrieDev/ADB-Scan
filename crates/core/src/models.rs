@@ -214,6 +214,10 @@ impl AdbDevice {
     pub fn is_wireless(&self) -> bool {
         self.transport == Transport::Tcp
     }
+
+    pub fn is_emulator(&self) -> bool {
+        self.transport == Transport::Emulator
+    }
 }
 
 // ---------------------------------------------------------------------------

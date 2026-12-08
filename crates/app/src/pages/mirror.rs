@@ -1,6 +1,6 @@
 //! Screen: mirroring and recording with scrcpy, screenshots and remote control.
 
-use adbscan_core::{i18n::tr, t};
+use adbscan_core::{i18n::{tr, trc}, t};
 use adw::prelude::*;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
@@ -208,7 +208,7 @@ impl MirrorPage {
         let remote = adw::PreferencesGroup::builder().title(tr("Remote control")).description(tr("Sends keys without opening scrcpy")).build();
         let keys = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(8).column_spacing(6).row_spacing(6).build();
         for (icon, text, code) in [
-            ("adb-system-shutdown-symbolic", tr("Uptime"), "KEYCODE_POWER"),
+            ("adb-system-shutdown-symbolic", trc("key", "Power"), "KEYCODE_POWER"),
             ("adb-audio-volume-high-symbolic", "Vol +", "KEYCODE_VOLUME_UP"),
             ("adb-audio-volume-low-symbolic", "Vol −", "KEYCODE_VOLUME_DOWN"),
             ("adb-go-home-symbolic", tr("Home"), "KEYCODE_HOME"),

@@ -118,7 +118,7 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
                 None => {}
             }
         }
-        None if dev.as_ref().is_some_and(|d| d.is_wireless()) || !usb::HOST_USB => {}
+        None if dev.as_ref().is_some_and(|d| d.is_wireless() || d.is_emulator()) || !usb::HOST_USB => {}
         None => rows.push((3, tr("Device over USB").into(), tr("No connected Android device detected").into())),
     }
     match dev.as_ref().map(|d| d.state) {
@@ -445,12 +445,13 @@ impl ConnectionPage {
                 tr("The cable and the PC's port are read from Linux's USB system. The device's port, the power, the cuts and the speed test come through adb and do work."),
             );
         } else if dev.is_none() {
-            let wireless = self.ctx.selected_device().is_some_and(|d| d.is_wireless());
-            self.summary.status(
-                Level::Info,
-                tr("No device on the USB cable"),
-                if wireless { tr("The selected device is connected over Wi-Fi: see the Wi-Fi tab.") } else { tr("Connect the device with a cable to see the link, the cable and the ports.") },
-            );
+            let selected = self.ctx.selected_device();
+            let detail = match &selected {
+                Some(d) if d.is_wireless() => tr("The selected device is connected over Wi-Fi: see the Wi-Fi tab."),
+                Some(d) if d.is_emulator() => tr("The selected device is an emulator on this computer: there is no cable to check."),
+                _ => tr("Connect the device with a cable to see the link, the cable and the ports."),
+            };
+            self.summary.status(Level::Info, tr("No device on the USB cable"), detail);
         }
         for f in &a.findings {
             self.summary.status(f.level, &f.title, &f.detail);
@@ -589,6 +590,7 @@ impl ConnectionPage {
         let selected = self.ctx.selected_device();
         let text = match &selected {
             Some(d) if d.is_wireless() => t!("Wi-Fi · {}", self.ctx.shown_value(&d.serial)),
+            Some(d) if d.is_emulator() => tr("Emulator").into(),
             Some(_) => tr("USB cable").into(),
             None => tr("No device").into(),
         };
@@ -770,6 +772,7 @@ impl ConnectionPage {
                                 let port = p.root_port.map(|n| t!("Bus {} · port {}", p.bus, n)).unwrap_or_else(|| t!("Bus {}", p.bus));
                                 if p.hubs.is_empty() { port } else { t!("{} (through a hub)", port) }
                             }
+                            None if t.ctx.selected_device().is_some_and(|d| d.is_emulator()) => tr("Emulator").to_string(),
                             None => "Wi-Fi".to_string(),
                         };
                         let record = link::SpeedRecord { ts: now_secs(), serial: who, via, link_mbps: pc.and_then(|p| p.speed_mbps), upload_mbs: r.upload_mbs, download_mbs: r.download_mbs };

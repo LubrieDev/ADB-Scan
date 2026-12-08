@@ -142,7 +142,7 @@ impl Sidebar {
     /// Group a row is shown in: “pinned” or its section.
     fn group_of(&self, row: &gtk::ListBoxRow) -> Option<(&'static str, &'static str)> {
         let e = self.entry(row)?;
-        Some(if self.pinned(e.id).is_some() { ("pinned", tr("FAVORITES")) } else { (e.group, e.section) })
+        Some(if self.pinned(e.id).is_some() { ("pinned", tr("Favorites")) } else { (e.group, e.section) })
     }
 
     fn header(&self, row: &gtk::ListBoxRow, before: Option<&gtk::ListBoxRow>) {

@@ -145,6 +145,18 @@ msgstr "<p>1.0.0 — primera versión estable</p><ul><li>Análisis básico sin o
 msgid "Inspired by"
 msgstr "Inspiración"
 
+#: crates/app/src/help.rs:59
+msgid "Special thanks"
+msgstr "Agradecimientos especiales"
+
+#: crates/app/src/help.rs:58
+msgid "Claude Desktop: inspiration for the interface design"
+msgstr "Claude Desktop: inspiración del diseño de la interfaz"
+
+#: crates/app/src/help.rs:65
+msgid "Claude and Anthropic are trademarks of Anthropic, PBC. ADB Scan is an independent project, not affiliated with or endorsed by Anthropic."
+msgstr "Claude y Anthropic son marcas de Anthropic, PBC. ADB Scan es un proyecto independiente, sin afiliación ni respaldo de Anthropic."
+
 #: crates/app/src/help.rs:30
 msgid "ADBKit"
 msgstr "ADBKit"
@@ -4930,6 +4942,10 @@ msgstr "Reintentar"
 msgid "{} {} installed"
 msgstr "{} {} instalado"
 
+#: crates/app/src/theme.rs:17
+msgid "Terracotta"
+msgstr "Terracota"
+
 #: crates/app/src/theme.rs:15
 msgid "Orange"
 msgstr "Naranja"
@@ -5007,20 +5023,20 @@ msgid "Apps"
 msgstr "Aplicaciones"
 
 #: crates/app/src/window.rs:48
-msgid "MANAGE"
-msgstr "GESTIÓN"
+msgid "Manage"
+msgstr "Gestión"
 
 #: crates/app/src/window.rs:58
-msgid "DATA"
-msgstr "DATOS"
+msgid "Data"
+msgstr "Datos"
 
 #: crates/app/src/window.rs:59
 msgid "Device data"
 msgstr "Datos del dispositivo"
 
 #: crates/app/src/window.rs:62
-msgid "ADVANCED"
-msgstr "AVANZADO"
+msgid "Advanced"
+msgstr "Avanzado"
 
 #: crates/app/src/window.rs:190
 msgid "More sections below"
@@ -9147,8 +9163,8 @@ msgid "Add to favorites"
 msgstr "Añadir a favoritos"
 
 #: crates/app/src/sidebar.rs
-msgid "FAVORITES"
-msgstr "FAVORITOS"
+msgid "Favorites"
+msgstr "Favoritos"
 
 #: crates/app/src/pages/connection.rs
 msgid "Previous measurements ({})"
@@ -12883,3 +12899,16 @@ msgstr "Copiar el comando"
 #: crates/app/src/update.rs
 msgid "Copied"
 msgstr "Copiado"
+
+#: crates/app/src/pages/devices.rs
+msgid "Emulator"
+msgstr "Emulador"
+
+#: crates/app/src/pages/connection.rs
+msgid "The selected device is an emulator on this computer: there is no cable to check."
+msgstr "El dispositivo seleccionado es un emulador en este equipo: no hay cable que revisar."
+
+#: crates/app/src/pages/mirror.rs
+msgctxt "key"
+msgid "Power"
+msgstr "Encendido"

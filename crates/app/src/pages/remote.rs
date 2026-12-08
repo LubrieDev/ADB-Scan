@@ -189,6 +189,7 @@ impl RemotePage {
             .map(|d| {
                 let b = gtk::ToggleButton::builder().label(*d).active(true).valign(gtk::Align::Center).build();
                 b.add_css_class("circular");
+                b.add_css_class("toggle-chip");
                 days_row.add_suffix(&b);
                 b
             })

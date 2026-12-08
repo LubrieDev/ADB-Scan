@@ -52,12 +52,15 @@ impl HistoryPage {
         stack.add_titled_with_icon(&util::page_scroller(&logcat, 1000), Some("logcat"), tr("Logcat captures"), "adb-scroll-text-symbolic");
         stack.add_titled_with_icon(&audit.root, Some("audit"), tr("Operations"), "adb-wrench-symbolic");
         stack.add_titled_with_icon(&events.root, Some("events"), tr("Events"), "adb-list-symbolic");
+        // The tabs have a row to themselves: sharing it with the buttons cut
+        // their titles.
+        switcher.set_margin_top(10);
+        switcher.set_margin_start(12);
+        switcher.set_margin_end(12);
         let top = util::hbox(8);
-        top.set_margin_top(10);
-        top.set_margin_start(12);
+        top.set_halign(gtk::Align::End);
+        top.set_margin_top(8);
         top.set_margin_end(12);
-        switcher.set_hexpand(true);
-        top.append(&switcher);
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Refresh"));
         let wipe = util::pill_button("adb-edit-delete-symbolic", tr("Clear history"));
         // Red but not filled: it is destructive (and asks for confirmation),
@@ -67,6 +70,7 @@ impl HistoryPage {
         top.append(&refresh);
         top.append(&wipe);
         let root = util::vbox(0);
+        root.append(&switcher);
         root.append(&top);
         stack.set_vexpand(true);
         root.append(&stack);

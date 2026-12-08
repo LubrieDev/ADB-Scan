@@ -164,6 +164,7 @@ impl FilesPage {
         let places = gtk::DropDown::from_strings(&[tr("Internal")]);
         places.set_tooltip_text(Some(tr("Places")));
         let hidden_btn = gtk::ToggleButton::builder().icon_name("adb-view-reveal-symbolic").tooltip_text(tr("Show hidden files")).active(show_hidden.get()).build();
+        hidden_btn.add_css_class("toggle-chip");
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Refresh"));
         let mkdir = util::icon_button("adb-list-add-symbolic", tr("New folder"));
         let photos = util::icon_button("adb-images-symbolic", tr("Copy new photos and videos to the laptop"));

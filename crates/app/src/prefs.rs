@@ -6,6 +6,7 @@ use adbscan_core::{
     t,
 };
 use adw::prelude::*;
+use gtk::glib;
 use std::rc::Rc;
 
 use adbscan_core::adb::{find_tool, tool_version, Tool};
@@ -439,7 +440,8 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
                     move || find_tool(tool, Some(&c)).map(|p| (tool_version(&p, tool).unwrap_or_default(), p)),
                     move |r| match r {
                         Some((v, p)) => {
-                            row.set_subtitle(&format!("{} · {}", p.display(), if v.is_empty() { tr("unknown version").into() } else { v }));
+                            let sub = format!("{} · {}", p.display(), if v.is_empty() { tr("unknown version").into() } else { v });
+                            row.set_subtitle(&glib::markup_escape_text(&sub));
                             row.remove_css_class("error");
                         }
                         None => {

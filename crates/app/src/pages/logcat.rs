@@ -146,15 +146,23 @@ impl LogcatPage {
         let list = gtk::ListView::builder().model(&selection).factory(&factory).build();
         let scroll = gtk::ScrolledWindow::builder().child(&list).vexpand(true).build();
 
-        // Control bar
+        // Control bar, in two rows (capture above, filters below): in one it was
+        // wider than the window.
         let bar = util::hbox(8);
+        let filters = util::hbox(8);
+        for row in [&bar, &filters] {
+            row.set_margin_start(12);
+            row.set_margin_end(12);
+        }
         bar.set_margin_top(10);
-        bar.set_margin_start(12);
-        bar.set_margin_end(12);
+        filters.set_margin_top(8);
         let start_btn = gtk::Button::with_label(tr("Start"));
         start_btn.add_css_class("suggested-action");
         let pause_btn = gtk::ToggleButton::builder().icon_name("adb-media-playback-stop-symbolic").tooltip_text(tr("Pause view")).build();
         let autoscroll = gtk::ToggleButton::builder().icon_name("adb-arrow-up-symbolic").tooltip_text(tr("Autoscroll")).active(ctx.settings.borrow().logcat_autoscroll).build();
+        for b in [&pause_btn, &autoscroll] {
+            b.add_css_class("toggle-chip");
+        }
         let level = gtk::DropDown::from_strings(&LEVELS.iter().map(|l| l.1).collect::<Vec<_>>());
         level.set_tooltip_text(Some(tr("Minimum level")));
         let tag_entry = gtk::SearchEntry::builder().placeholder_text(tr("Tag")).width_chars(12).build();
@@ -167,19 +175,14 @@ impl LogcatPage {
         buffers.set_tooltip_text(Some(tr("Logcat buffers")));
         let clear = util::icon_button("adb-edit-clear-symbolic", tr("Clear (on the device too)"));
         let export = util::icon_button("adb-save-symbolic", tr("Export what is visible"));
-        for w in [
-            start_btn.upcast_ref::<gtk::Widget>(),
-            pause_btn.upcast_ref(),
-            autoscroll.upcast_ref(),
-            level.upcast_ref(),
-            tag_entry.upcast_ref(),
-            text_entry.upcast_ref(),
-            package.upcast_ref(),
-            buffers.upcast_ref(),
-            clear.upcast_ref(),
-            export.upcast_ref(),
-        ] {
+        // Clear and export go to the far end of their row.
+        clear.set_hexpand(true);
+        clear.set_halign(gtk::Align::End);
+        for w in [start_btn.upcast_ref::<gtk::Widget>(), pause_btn.upcast_ref(), autoscroll.upcast_ref(), level.upcast_ref(), buffers.upcast_ref(), clear.upcast_ref(), export.upcast_ref()] {
             bar.append(w);
+        }
+        for w in [tag_entry.upcast_ref::<gtk::Widget>(), text_entry.upcast_ref(), package.upcast_ref()] {
+            filters.append(w);
         }
         let status = util::label(tr("Stopped"), &["dim", "caption"]);
         status.set_margin_start(14);
@@ -187,6 +190,7 @@ impl LogcatPage {
         status.set_margin_bottom(4);
         let root = util::vbox(0);
         root.append(&bar);
+        root.append(&filters);
         root.append(&status);
         root.append(&scroll);
 

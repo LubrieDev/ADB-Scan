@@ -138,7 +138,7 @@ impl QuickPanel {
         hb.pack_start(&settings);
         tv.add_top_bar(&hb);
         tv.set_content(Some(&content));
-        window.set_content(Some(&tv));
+        window.set_content(Some(&crate::anim::light_layer(&window, &tv)));
         window.set_hide_on_close(true);
 
         let (cpu_bar, ram_bar, storage_bar) = (cpu_bar.unwrap(), ram_bar.unwrap(), storage_bar.unwrap());

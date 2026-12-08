@@ -11,7 +11,10 @@ mod embedded {
 }
 
 /// (key, display name, background colour, text colour on the background)
-pub const ACCENTS: [(&str, &str, &str, &str); 8] = [
+pub const ACCENTS: [(&str, &str, &str, &str); 9] = [
+    // A warm earthy red: the default accent. Older settings stored it as
+    // `claude` (see `Settings::sanitize`).
+    ("terracotta", "Terracotta", "#ba5b3c", "#ffffff"),
     ("orange", "Orange", "#e66100", "#ffffff"),
     ("blue", "Blue", "#3584e4", "#ffffff"),
     ("green", "Green", "#2ec27e", "#ffffff"),
@@ -199,6 +202,137 @@ pub fn apply_accent(settings: &Settings) {
     apply_accent_color(&accent_color(settings));
 }
 
+/// Neutral palette of the interface: near-black and near-white grey surfaces,
+/// translucent hairline borders, three levels of text and a high-contrast
+/// neutral primary action. The semantic colours (success, warning, error) are
+/// libadwaita's own defaults (GNOME palette), so they match the rest of the
+/// desktop; the accent is defined apart.
+///
+/// The `ui_*` colours are ours: style.css uses them so a single stylesheet
+/// follows both schemes.
+fn palette(dark: bool) -> String {
+    let tokens: &[(&str, &str)] = if dark {
+        &[
+            ("window_bg_color", "#191919"),
+            ("window_fg_color", "rgba(255,255,255,0.93)"),
+            ("view_bg_color", "#191919"),
+            ("view_fg_color", "rgba(255,255,255,0.93)"),
+            ("headerbar_bg_color", "#191919"),
+            ("headerbar_fg_color", "rgba(255,255,255,0.93)"),
+            ("headerbar_border_color", "rgba(255,255,255,0.08)"),
+            ("headerbar_backdrop_color", "#191919"),
+            ("headerbar_shade_color", "rgba(0,0,0,0)"),
+            ("card_bg_color", "#1f1f1f"),
+            ("card_fg_color", "rgba(255,255,255,0.93)"),
+            ("card_shade_color", "rgba(0,0,0,0)"),
+            ("dialog_bg_color", "#1f1f1f"),
+            ("dialog_fg_color", "rgba(255,255,255,0.93)"),
+            ("popover_bg_color", "#303030"),
+            ("popover_fg_color", "rgba(255,255,255,0.93)"),
+            ("sidebar_bg_color", "#1f1f1f"),
+            ("sidebar_fg_color", "rgba(255,255,255,0.93)"),
+            ("sidebar_backdrop_color", "#1f1f1f"),
+            ("sidebar_shade_color", "rgba(0,0,0,0)"),
+            ("secondary_sidebar_bg_color", "#191919"),
+            ("secondary_sidebar_fg_color", "rgba(255,255,255,0.93)"),
+            ("secondary_sidebar_backdrop_color", "#191919"),
+            ("secondary_sidebar_shade_color", "rgba(0,0,0,0)"),
+            ("shade_color", "rgba(0,0,0,0.36)"),
+            ("scrollbar_outline_color", "rgba(0,0,0,0.50)"),
+            ("success_color", "#8ff0a4"),
+            ("success_bg_color", "#26a269"),
+            ("success_fg_color", "#ffffff"),
+            ("warning_color", "#f8e45c"),
+            ("warning_bg_color", "#cd9309"),
+            ("warning_fg_color", "rgba(0,0,0,0.80)"),
+            ("error_color", "#ff7b63"),
+            ("error_bg_color", "#c01c28"),
+            ("error_fg_color", "#ffffff"),
+            ("destructive_color", "#ff7b63"),
+            ("destructive_bg_color", "#c01c28"),
+            ("destructive_fg_color", "#ffffff"),
+            ("ui_border", "rgba(255,255,255,0.09)"),
+            ("ui_border_strong", "rgba(255,255,255,0.15)"),
+            ("ui_hover", "rgba(255,255,255,0.06)"),
+            ("ui_selected", "rgba(255,255,255,0.10)"),
+            ("ui_field", "rgba(255,255,255,0.06)"),
+            ("ui_field_hover", "rgba(255,255,255,0.09)"),
+            ("ui_text_dim", "rgba(255,255,255,0.58)"),
+            ("ui_text_faint", "rgba(255,255,255,0.40)"),
+            ("ui_card", "#1f1f1f"),
+            ("ui_card_hover", "#232323"),
+            ("ui_primary_bg", "#efefef"),
+            ("ui_primary_fg", "#191919"),
+            ("ui_primary_hover", "#ffffff"),
+            ("ui_term_bg", "#191919"),
+            ("ui_term_header", "rgba(255,255,255,0.05)"),
+            ("ui_term_fg", "rgba(255,255,255,0.82)"),
+        ]
+    } else {
+        &[
+            ("window_bg_color", "#f9f9f9"),
+            ("window_fg_color", "rgba(0,0,0,0.90)"),
+            ("view_bg_color", "#ffffff"),
+            ("view_fg_color", "rgba(0,0,0,0.90)"),
+            ("headerbar_bg_color", "#f9f9f9"),
+            ("headerbar_fg_color", "rgba(0,0,0,0.90)"),
+            ("headerbar_border_color", "rgba(0,0,0,0.08)"),
+            ("headerbar_backdrop_color", "#f9f9f9"),
+            ("headerbar_shade_color", "rgba(0,0,0,0)"),
+            ("card_bg_color", "#ffffff"),
+            ("card_fg_color", "rgba(0,0,0,0.90)"),
+            ("card_shade_color", "rgba(0,0,0,0)"),
+            ("dialog_bg_color", "#ffffff"),
+            ("dialog_fg_color", "rgba(0,0,0,0.90)"),
+            ("popover_bg_color", "#ffffff"),
+            ("popover_fg_color", "rgba(0,0,0,0.90)"),
+            ("sidebar_bg_color", "#fafafa"),
+            ("sidebar_fg_color", "rgba(0,0,0,0.90)"),
+            ("sidebar_backdrop_color", "#fafafa"),
+            ("sidebar_shade_color", "rgba(0,0,0,0)"),
+            ("secondary_sidebar_bg_color", "#f9f9f9"),
+            ("secondary_sidebar_fg_color", "rgba(0,0,0,0.90)"),
+            ("secondary_sidebar_backdrop_color", "#f9f9f9"),
+            ("secondary_sidebar_shade_color", "rgba(0,0,0,0)"),
+            ("shade_color", "rgba(0,0,0,0.075)"),
+            ("scrollbar_outline_color", "rgba(255,255,255,0.50)"),
+            ("success_color", "#1b8553"),
+            ("success_bg_color", "#2ec27e"),
+            ("success_fg_color", "#ffffff"),
+            ("warning_color", "#9c6e03"),
+            ("warning_bg_color", "#e5a50a"),
+            ("warning_fg_color", "rgba(0,0,0,0.80)"),
+            ("error_color", "#c01c28"),
+            ("error_bg_color", "#e01b24"),
+            ("error_fg_color", "#ffffff"),
+            ("destructive_color", "#c01c28"),
+            ("destructive_bg_color", "#e01b24"),
+            ("destructive_fg_color", "#ffffff"),
+            ("ui_border", "rgba(0,0,0,0.10)"),
+            ("ui_border_strong", "rgba(0,0,0,0.17)"),
+            ("ui_hover", "rgba(0,0,0,0.045)"),
+            ("ui_selected", "rgba(0,0,0,0.07)"),
+            ("ui_field", "rgba(0,0,0,0.055)"),
+            ("ui_field_hover", "rgba(0,0,0,0.08)"),
+            ("ui_text_dim", "rgba(0,0,0,0.58)"),
+            ("ui_text_faint", "rgba(0,0,0,0.42)"),
+            ("ui_card", "#ffffff"),
+            ("ui_card_hover", "#fcfcfc"),
+            ("ui_primary_bg", "#191919"),
+            ("ui_primary_fg", "#ffffff"),
+            ("ui_primary_hover", "#303030"),
+            ("ui_term_bg", "#f6f6f6"),
+            ("ui_term_header", "rgba(0,0,0,0.04)"),
+            ("ui_term_fg", "rgba(0,0,0,0.78)"),
+        ]
+    };
+    let mut css = String::with_capacity(2048);
+    for (name, value) in tokens {
+        css.push_str(&format!("@define-color {name} {value};\n"));
+    }
+    css
+}
+
 fn apply_accent_color(bg: &str) {
     CURRENT_ACCENT.with(|c| *c.borrow_mut() = bg.to_string());
     let fg = text_on(bg);
@@ -213,11 +347,8 @@ fn apply_accent_color(bg: &str) {
     } else {
         mix(bg, (0, 0, 0), 0.12)
     };
-    let mut css = format!("@define-color accent_bg_color {bg};\n@define-color accent_fg_color {fg};\n@define-color accent_color {accent_text};\n");
-    if dark {
-        // Sidebar slightly lighter than the content, so it stands out.
-        css.push_str("@define-color sidebar_bg_color #2b2b30;\n@define-color sidebar_backdrop_color #28282c;\n");
-    }
+    let mut css = palette(dark);
+    css.push_str(&format!("@define-color accent_bg_color {bg};\n@define-color accent_fg_color {fg};\n@define-color accent_color {accent_text};\n"));
     ACCENT_PROVIDER.with(|cell| {
         let mut slot = cell.borrow_mut();
         let provider = slot.get_or_insert_with(|| {

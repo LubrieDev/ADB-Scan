@@ -1,13 +1,340 @@
-/* ADB Scan — styles on top of libadwaita. The accent colours are
-   defined at runtime (theme.rs) with @define-color. */
+/* ADB Scan — a quiet, minimal interface: neutral surfaces, hairline
+   borders, soft radii, light type weights and very little colour.
+   The palette and the accent are defined at runtime (theme.rs) with
+   @define-color, so this file follows the light and the dark scheme. */
+
+/* --- Typography ----------------------------------------------------------
+   A neutral grotesque, with body text at a regular weight and headers only
+   slightly heavier. Inter is used when installed; without it Cantarell or
+   Ubuntu keep the layout. */
+window,
+popover,
+menu,
+tooltip {
+  font-family: "Inter", "Inter Display", Cantarell, Ubuntu, sans-serif;
+  font-size: 11pt;
+}
+window {
+  font-weight: 400;
+}
+.dim {
+  opacity: 0.6;
+}
+.caption {
+  font-size: 0.82em;
+}
+.heading {
+  font-weight: 600;
+}
+/* libadwaita's display sizes are very bold; here they stay semibold. */
+.title-1,
+.title-2,
+.title-3,
+.title-4 {
+  font-weight: 600;
+}
+statuspage > scrolledwindow > viewport > box {
+  margin: 28px 12px;
+  border-spacing: 28px;
+}
+statuspage > scrolledwindow > viewport > box > clamp > box > .icon {
+  -gtk-icon-size: 64px;
+  color: alpha(currentColor, 0.35);
+}
+statuspage > scrolledwindow > viewport > box > clamp > box > .icon:not(:last-child) {
+  margin-bottom: 16px;
+}
+statuspage.compact > scrolledwindow > viewport > box > clamp > box > .icon {
+  -gtk-icon-size: 56px;
+}
+statuspage .title {
+  font-weight: 600;
+}
+statuspage .description {
+  opacity: 0.62;
+}
+.numeric {
+  font-feature-settings: "tnum";
+}
+.mono,
+.monospace {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+}
+.section-title {
+  font-size: 1em;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* --- Header bar ---------------------------------------------------------- */
+headerbar {
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  min-height: 48px;
+}
+headerbar windowtitle .title {
+  font-weight: 600;
+  font-size: 1em;
+}
+headerbar windowtitle .subtitle {
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.55;
+}
+/* Header actions: near-square chips with soft corners, rather than flat
+   icons: the header keeps a little material, and they read better on light
+   themes. */
+headerbar button:not(.flat):not(.suggested-action):not(.destructive-action) {
+  background-color: @ui_field;
+  background-image: none;
+  color: @window_fg_color;
+  border: none;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.04);
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+}
+headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):hover,
+headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):checked:hover {
+  background-color: @ui_field_hover;
+}
+headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):active,
+headerbar button:not(.flat):not(.suggested-action):not(.destructive-action):checked {
+  background-color: @ui_selected;
+}
+/* Window controls: small round buttons with a faint fill, no outline and a
+   slightly dimmed glyph that brightens on hover. The `headerbar … :not()`
+   variants outrank the header-action chip rule above. */
+windowcontrols {
+  border-spacing: 12px;
+  margin: 0 4px;
+}
+windowcontrols > button,
+headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destructive-action) {
+  background-color: @ui_field;
+  background-image: none;
+  color: @window_fg_color;
+  border: none;
+  border-radius: 999px;
+  box-shadow: none;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  margin: 0;
+}
+windowcontrols > button:hover,
+headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destructive-action):hover {
+  background-color: @ui_field_hover;
+}
+windowcontrols > button:active,
+headerbar windowcontrols > button:not(.flat):not(.suggested-action):not(.destructive-action):active {
+  background-color: @ui_selected;
+}
+windowcontrols > button > image {
+  opacity: 0.68;
+  transition: opacity 120ms ease-out;
+}
+windowcontrols > button:hover > image,
+windowcontrols > button:active > image {
+  opacity: 1;
+}
+/* Header icon buttons (anim::glow_button): plain icons in a 32 px circle.
+   The hover light is drawn by the overlay, so the button itself stays clear
+   on hover; pressed or open (a menu showing) it keeps a quiet disc. */
+headerbar button.glow-button,
+headerbar .glow-button > button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+}
+headerbar button.glow-button:hover,
+headerbar .glow-button > button:hover {
+  background: transparent;
+}
+headerbar button.glow-button:active,
+headerbar button.glow-button:checked,
+headerbar .glow-button > button:active,
+headerbar .glow-button > button:checked {
+  background-color: @ui_selected;
+}
+/* Private mode is the one header control that may use the accent. */
+headerbar button.privacy-toggle:checked:not(.suggested-action) {
+  background-color: alpha(@accent_bg_color, 0.18);
+  color: @accent_color;
+  box-shadow: none;
+}
+
+/* --- Buttons ------------------------------------------------------------- */
+button {
+  border-radius: 8px;
+  font-weight: 500;
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.sidebar-more) {
+  background-color: @ui_field;
+  box-shadow: inset 0 0 0 1px alpha(currentColor, 0.05);
+}
+button:not(.flat):not(.suggested-action):not(.destructive-action):not(.sidebar-more):hover {
+  background-color: @ui_field_hover;
+}
+/* Primary action: a near-white chip on dark, near-black on light (a
+   high-contrast neutral button, not the accent). */
+button.suggested-action {
+  background-color: @ui_primary_bg;
+  color: @ui_primary_fg;
+  box-shadow: none;
+}
+button.suggested-action:hover {
+  background-color: @ui_primary_hover;
+}
+button.suggested-action.flat {
+  background: transparent;
+  color: @accent_color;
+  box-shadow: none;
+}
+button.suggested-action.flat:hover {
+  background-color: @ui_hover;
+}
+button.destructive-action {
+  background-color: @error_bg_color;
+  color: @error_fg_color;
+  box-shadow: none;
+}
+button.destructive-action:hover {
+  background-color: mix(@error_bg_color, white, 0.10);
+}
+button.flat {
+  background: transparent;
+  box-shadow: none;
+}
+button.flat:hover {
+  background-color: @ui_hover;
+}
+button.flat:checked {
+  background-color: @ui_selected;
+}
+button:disabled {
+  opacity: 0.45;
+}
+/* Some themes put a coloured circle behind the window control icon (or paint
+   the close button with the accent); drop it so the chip stays uniform. */
+windowcontrols > button > image,
+windowcontrols > button:hover > image {
+  background-color: transparent;
+  padding: 0;
+}
+/* Some themes paint the close glyph white (Mint-Y does). The image takes its
+   colour from its own node, not from the button, so set it here. */
+windowcontrols > button.close > image,
+windowcontrols > button.close:hover > image,
+windowcontrols > button.close:active > image,
+windowcontrols > button.close:backdrop > image {
+  color: @window_fg_color;
+}
+/* Selectors and buttons that stay pressed: the chosen one keeps a quiet
+   fill and a hairline, and the others are dimmed. */
+viewswitcher button.toggle {
+  font-size: 0.92em;
+}
+/* The options of a segmented selector share one track. */
+box.segmented {
+  padding: 3px;
+  border-spacing: 3px;
+  border-radius: 11px;
+  background-color: @ui_field;
+  box-shadow: inset 0 0 0 1px @ui_border;
+}
+/* The `box` and `:not()` parts outrank the general button rules above. */
+box.segmented > button.toggle:not(.flat):not(.suggested-action) {
+  min-height: 24px;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background-color: transparent;
+  box-shadow: none;
+}
+viewswitcher button.toggle:checked,
+box.segmented > button.toggle:checked:not(.flat):not(.suggested-action),
+button.toggle-chip:checked:not(.flat):not(.suggested-action):not(.destructive-action) {
+  background-color: @ui_selected;
+  box-shadow: inset 0 0 0 1px @ui_border;
+}
+viewswitcher button.toggle:not(:checked),
+box.segmented > button.toggle:not(:checked),
+button.toggle-chip:not(:checked) > * {
+  opacity: 0.5;
+}
+viewswitcher button.toggle:not(:checked):hover,
+box.segmented > button.toggle:not(:checked):hover,
+button.toggle-chip:not(:checked):hover > * {
+  opacity: 0.85;
+}
+
+/* Text fields: one quiet fill, and the accent only on focus. */
+entry,
+spinbutton {
+  border-radius: 8px;
+  background-color: @ui_field;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+entry:focus,
+entry:focus-within,
+spinbutton:focus-within {
+  background-color: @ui_field_hover;
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.65);
+}
+/* In a spin row the row is the field: the spin button spans it, and a
+   background of its own drew a grey box across the row. */
+row spinbutton,
+row spinbutton:focus-within {
+  background-color: transparent;
+  box-shadow: none;
+}
+dropdown > button,
+menubutton > button {
+  border-radius: 8px;
+}
 
 /* --- Sidebar ------------------------------------------------------------- */
+.navigation-sidebar {
+  background: transparent;
+}
+.navigation-sidebar row {
+  border-radius: 8px;
+  margin: 1px 8px;
+  min-height: 38px;
+  padding: 0 8px;
+  transition: background-color 120ms ease-out;
+}
+.navigation-sidebar row:hover {
+  background-color: @ui_hover;
+}
+.navigation-sidebar row:selected {
+  background-color: @ui_selected;
+  color: @window_fg_color;
+}
+.navigation-sidebar row image,
+.navigation-sidebar row .box-icon {
+  opacity: 0.75;
+}
+.navigation-sidebar row:selected image,
+.navigation-sidebar row:selected .box-icon {
+  opacity: 1;
+  color: inherit;
+}
+.navigation-sidebar row label {
+  font-size: 0.95em;
+}
+
 .sidebar-section {
-  font-size: 0.78em;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 0.82em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
   opacity: 0.55;
-  margin: 8px 12px 2px 14px;
+  margin: 16px 12px 4px 16px;
 }
 /* Sidebar scrollbar: its own 12px column at the panel's edge (not overlaid
    on the rows), with a slim slider and no trough of its own. */
@@ -18,53 +345,60 @@
 }
 .sidebar-scroll > scrollbar.vertical > range > trough {
   min-width: 12px;
+  /* Without this the theme adds its own margins and the column was 24px. */
+  margin: 0;
   background: none;
   border: none;
 }
 .sidebar-scroll > scrollbar.vertical > range > trough > slider {
-  min-width: 6px;
+  min-width: 5px;
   min-height: 40px;
   margin: 2px 3px;
   border: none;
   border-radius: 99px;
-  background-color: alpha(currentColor, 0.25);
+  background-color: alpha(currentColor, 0.20);
 }
 .sidebar-scroll > scrollbar.vertical > range > trough > slider:hover {
-  background-color: alpha(currentColor, 0.4);
+  background-color: alpha(currentColor, 0.32);
 }
 .sidebar-scroll > scrollbar.vertical > range > trough > slider:active {
-  background-color: alpha(currentColor, 0.55);
+  background-color: alpha(currentColor, 0.45);
+}
+/* Nothing to scroll: the column stays (it is part of the panel's width) but
+   the slider is not drawn. */
+.sidebar-scroll.fits > scrollbar.vertical {
+  opacity: 0;
 }
 /* More sections below: gradient towards the sidebar background and an arrow.
    It stops short of the scrollbar column so the slider stays visible. */
 .sidebar-more {
   margin-right: 12px;
   min-height: 34px;
+  border: none;
   border-radius: 0;
   padding: 0;
-  background: linear-gradient(to bottom, alpha(@sidebar_bg_color, 0), @sidebar_bg_color 70%);
+  /* Solid almost at once: only the top few pixels fade, so the half-hidden
+     row underneath does not show through. */
+  background: linear-gradient(to bottom, alpha(@sidebar_bg_color, 0) 0, @sidebar_bg_color 14px);
   box-shadow: none;
 }
 .sidebar-more image {
-  color: @accent_color;
+  color: currentColor;
+  opacity: 0.6;
 }
 .sidebar-more:hover image {
   opacity: 1;
 }
 /* Preferences: like one more sidebar row (same margins as the rows). */
 .sidebar-settings {
-  margin: 6px 6px 8px 6px;
-  padding: 6px 8px 6px 14px;
-  border-radius: 10px;
+  margin: 6px 8px 10px 8px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 8px;
+  min-height: 34px;
   font-weight: normal;
 }
 .sidebar-settings image {
-  opacity: 0.85;
-}
-.navigation-sidebar row {
-  border-radius: 10px;
-  margin: 1px 6px;
-  transition: background-color 180ms ease-out;
+  opacity: 0.8;
 }
 /* Rows of a folded section: they take no space (the section title stays). */
 .navigation-sidebar > row.folded {
@@ -73,28 +407,25 @@
   margin: 0;
   border-width: 0;
 }
-/* Section title that folds and unfolds the section */
+/* Section title that folds and unfolds the section. The spacing is on the
+   button, outside its hover fill, which lines up with the rows and stays
+   centred on the title. */
 .sidebar-section-toggle {
-  padding: 0 6px 0 0;
+  padding: 4px 8px;
   min-height: 0;
-  margin: 0;
+  margin: 10px 8px 2px 8px;
   border-radius: 8px;
 }
-.sidebar-section-toggle .sidebar-section { margin-right: 4px; }
+.sidebar-section-toggle .sidebar-section {
+  margin: 0 4px 0 0;
+}
 .sidebar-chevron {
   opacity: 0.45;
   -gtk-icon-size: 12px;
   transition: -gtk-icon-transform 200ms ease-out;
 }
-.sidebar-chevron.folded { -gtk-icon-transform: rotate(-90deg); }
-.navigation-sidebar row image,
-.navigation-sidebar row .box-icon {
-  opacity: 0.85;
-}
-.navigation-sidebar row:selected image,
-.navigation-sidebar row:selected .box-icon {
-  opacity: 1;
-  color: @accent_color;
+.sidebar-chevron.folded {
+  -gtk-icon-transform: rotate(-90deg);
 }
 /* Favorite star: on hover, or always once the page is a favorite. */
 .navigation-sidebar row button.sidebar-star {
@@ -106,118 +437,163 @@
   transition: opacity 150ms ease-out;
 }
 .navigation-sidebar row:hover button.sidebar-star,
-.navigation-sidebar row button.sidebar-star:focus-visible { opacity: 0.6; }
-.navigation-sidebar row button.sidebar-star:hover { opacity: 1; }
-.navigation-sidebar row button.sidebar-star.on { opacity: 1; }
-.navigation-sidebar row button.sidebar-star.on image { color: @accent_color; opacity: 1; }
+.navigation-sidebar row button.sidebar-star:focus-visible {
+  opacity: 0.6;
+}
+.navigation-sidebar row button.sidebar-star:hover {
+  opacity: 1;
+}
+.navigation-sidebar row button.sidebar-star.on {
+  opacity: 1;
+}
+.navigation-sidebar row button.sidebar-star.on image {
+  color: @accent_color;
+  opacity: 1;
+}
+/* The connected device: one quiet context card at the top of the sidebar. */
 .sidebar-device {
-  margin: 8px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: alpha(@accent_bg_color, 0.10);
+  margin: 10px 10px 6px 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background-color: alpha(currentColor, 0.035);
+  box-shadow: inset 0 0 0 1px @ui_border;
 }
 .sidebar-device .title {
-  font-weight: 700;
+  font-weight: 600;
+  font-size: 0.95em;
+}
+.sidebar-search {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background-color: @ui_field;
+  box-shadow: inset 0 0 0 1px transparent;
+}
+.sidebar-search:focus-within {
+  background-color: @ui_field_hover;
+  box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.6);
 }
 
 /* --- Status pills -------------------------------------------------------- */
 .pill {
-  border-radius: 999px;
-  padding: 3px 10px;
-  font-size: 0.86em;
-  font-weight: 600;
-  background: alpha(currentColor, 0.08);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 0.76em;
+  font-weight: 500;
+  background: @ui_field;
 }
-.pill.ok { color: @success_color; background: alpha(@success_color, 0.14); }
-.pill.warn { color: @warning_color; background: alpha(@warning_color, 0.16); }
-.pill.bad { color: @error_color; background: alpha(@error_color, 0.14); }
-.pill.accent { color: @accent_color; background: alpha(@accent_bg_color, 0.14); }
+.pill.ok {
+  color: @success_color;
+  background: alpha(@success_color, 0.12);
+}
+.pill.warn {
+  color: @warning_color;
+  background: alpha(@warning_color, 0.12);
+}
+.pill.bad {
+  color: @error_color;
+  background: alpha(@error_color, 0.12);
+}
+.pill.accent {
+  color: @accent_color;
+  background: alpha(@accent_bg_color, 0.12);
+}
 /* `.pill` buttons with a suggested or destructive action: the `.pill` rule
-   above removed their colour (e.g. "Open ADB Scan" or "Done" came out grey). */
-button.pill.suggested-action:not(.flat) { background: @accent_bg_color; color: @accent_fg_color; }
-button.pill.suggested-action:not(.flat):hover { background: mix(@accent_bg_color, white, 0.08); }
-button.pill.suggested-action:not(.flat):active { background: mix(@accent_bg_color, black, 0.12); }
-button.pill.destructive-action:not(.flat) { background: @destructive_bg_color; color: @destructive_fg_color; }
-button.pill.destructive-action:not(.flat):hover { background: mix(@destructive_bg_color, white, 0.08); }
+   above removed their colour. */
+button.pill.suggested-action:not(.flat) {
+  background: @ui_primary_bg;
+  color: @ui_primary_fg;
+}
+button.pill.suggested-action:not(.flat):hover {
+  background: @ui_primary_hover;
+}
+button.pill.destructive-action:not(.flat) {
+  background: @error_bg_color;
+  color: @error_fg_color;
+}
+button.pill.destructive-action:not(.flat):hover {
+  background: mix(@error_bg_color, white, 0.08);
+}
 .status-dot {
-  min-width: 9px;
-  min-height: 9px;
+  min-width: 7px;
+  min-height: 7px;
   border-radius: 999px;
-  background: alpha(currentColor, 0.4);
+  background: alpha(currentColor, 0.35);
   transition: background-color 300ms ease-out;
 }
-.status-dot.ok { background: @success_color; }
-.status-dot.warn { background: @warning_color; }
-.status-dot.bad { background: @error_color; }
-.status-dot.accent { background: @accent_color; }
+.status-dot.ok {
+  background: @success_color;
+}
+.status-dot.warn {
+  background: @warning_color;
+}
+.status-dot.bad {
+  background: @error_color;
+}
+.status-dot.accent {
+  background: @accent_color;
+}
 
 /* --- Cards --------------------------------------------------------------- */
+.card,
+list.boxed-list,
+list.content {
+  background-color: @ui_card;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px @ui_border;
+}
 .stat-card {
-  padding: 16px 18px;
-  border-radius: 16px;
-  transition: box-shadow 200ms ease-out, background-color 200ms ease-out;
+  padding: 16px;
+  border-radius: 12px;
+  transition: background-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 .stat-card:hover {
-  box-shadow: 0 0 0 1px alpha(@accent_bg_color, 0.45), 0 4px 14px alpha(black, 0.10);
+  background-color: @ui_card_hover;
+  box-shadow: 0 0 0 1px @ui_border_strong;
 }
 .stat-card .stat-title {
-  font-size: 0.85em;
-  font-weight: 600;
-  opacity: 0.65;
+  font-size: 0.82em;
+  font-weight: 500;
+  opacity: 0.55;
 }
 .stat-card .stat-value {
-  font-size: 1.65em;
-  font-weight: 800;
+  font-size: 1.45em;
+  font-weight: 600;
   font-feature-settings: "tnum";
 }
 .stat-card .stat-sub {
-  font-size: 0.85em;
-  opacity: 0.6;
+  font-size: 0.8em;
+  opacity: 0.5;
 }
 .stat-card .stat-icon {
-  color: @accent_color;
-  opacity: 0.9;
+  color: currentColor;
+  opacity: 0.55;
 }
 
+/* The dashboard header: no gradient, just one quiet card. */
 .hero {
-  padding: 22px 26px;
-  border-radius: 20px;
-  background-image: linear-gradient(135deg, alpha(@accent_bg_color, 0.22), alpha(@accent_bg_color, 0.04) 60%);
-  border: 1px solid alpha(@accent_bg_color, 0.20);
+  padding: 24px;
+  border-radius: 14px;
+  background-color: @ui_card;
+  box-shadow: 0 0 0 1px @ui_border;
 }
 .hero .hero-title {
-  font-size: 1.9em;
-  font-weight: 800;
+  font-size: 1.55em;
+  font-weight: 600;
 }
 .hero .hero-sub {
-  font-size: 1.02em;
-  opacity: 0.7;
+  font-size: 0.95em;
+  opacity: 0.62;
 }
 
 .gauge-value {
-  font-size: 1.9em;
-  font-weight: 800;
+  font-size: 1.5em;
+  font-weight: 600;
   font-feature-settings: "tnum";
 }
 .gauge-caption {
-  font-size: 0.85em;
-  opacity: 0.65;
-}
-
-.section-title {
-  font-size: 1.08em;
-  font-weight: 700;
-  margin-top: 6px;
-}
-
-.numeric {
-  font-feature-settings: "tnum";
-}
-.mono {
-  font-family: monospace;
-}
-.dim {
-  opacity: 0.62;
+  font-size: 0.78em;
+  opacity: 0.55;
 }
 
 /* --- Usage bars ---------------------------------------------------------- */
@@ -228,160 +604,217 @@ levelbar.usage block.filled {
 }
 levelbar.usage block.empty {
   border-radius: 999px;
+  background-color: @ui_field;
 }
-levelbar.usage.high block.filled { background-color: @warning_color; }
-levelbar.usage.critical block.filled { background-color: @error_color; }
+levelbar.usage.high block.filled {
+  background-color: @warning_color;
+}
+levelbar.usage.critical block.filled {
+  background-color: @error_color;
+}
 
 /* --- CPU cores ----------------------------------------------------------- */
 .core-bar {
-  border-radius: 8px;
-  background: alpha(currentColor, 0.06);
+  border-radius: 6px;
+  background: @ui_field;
   padding: 6px 8px;
 }
 
 /* --- Logcat and terminal ------------------------------------------------- */
 .console {
-  font-family: monospace;
-  font-size: 0.92em;
-  padding: 10px;
-  background: alpha(black, 0.04);
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.88em;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: @ui_field;
 }
 .log-row {
-  font-family: monospace;
-  font-size: 0.9em;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.86em;
   padding: 1px 8px;
 }
-.log-V { opacity: 0.55; }
-.log-D { color: #3584e4; }
-.log-I { }
-.log-W { color: #c88800; }
-.log-E { color: #e01b24; }
-.log-F { color: #ffffff; background: #c01c28; }
+.log-V {
+  opacity: 0.55;
+}
+.log-D {
+  color: #3584e4; /* GNOME palette blue 3 */
+}
+.log-I {
+}
+.log-W {
+  color: @warning_color;
+}
+.log-E {
+  color: @error_color;
+}
+.log-F {
+  color: @error_fg_color;
+  background: @error_bg_color;
+}
 .log-level-badge {
-  font-weight: 800;
+  font-weight: 600;
   min-width: 18px;
-  border-radius: 5px;
+  border-radius: 4px;
   padding: 0 4px;
 }
 
 /* --- Security ------------------------------------------------------------ */
-.score-good { color: @success_color; }
-.score-mid { color: @warning_color; }
-.score-bad { color: @error_color; }
-.severity-high { color: @error_color; }
-.severity-medium { color: @warning_color; }
-.severity-low { color: @accent_color; }
-.severity-ok { color: @success_color; }
+.score-good {
+  color: @success_color;
+}
+.score-mid {
+  color: @warning_color;
+}
+.score-bad {
+  color: @error_color;
+}
+.severity-high {
+  color: @error_color;
+}
+.severity-medium {
+  color: @warning_color;
+}
+.severity-low {
+  color: @accent_color;
+}
+.severity-ok {
+  color: @success_color;
+}
 
 /* --- Miscellaneous ------------------------------------------------------- */
 .transfer-bar {
   padding: 10px 14px;
-  border-top: 1px solid alpha(currentColor, 0.1);
-  background: alpha(@accent_bg_color, 0.06);
+  border-top: 1px solid @ui_border;
+  background: alpha(currentColor, 0.03);
 }
 .drop-target {
-  border: 2px dashed alpha(@accent_bg_color, 0.7);
-  border-radius: 16px;
-  background: alpha(@accent_bg_color, 0.08);
+  border: 1px dashed alpha(@accent_bg_color, 0.55);
+  border-radius: 12px;
+  background: alpha(@accent_bg_color, 0.05);
 }
 .breadcrumb button {
   padding: 2px 8px;
   min-height: 26px;
+  border-radius: 6px;
 }
 .screenshot-thumb {
-  border-radius: 12px;
+  border-radius: 8px;
 }
 .kbd {
-  font-family: monospace;
-  font-size: 0.85em;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.82em;
   padding: 1px 6px;
   border-radius: 5px;
-  background: alpha(currentColor, 0.1);
+  background: @ui_field;
 }
 .big-icon {
   color: @accent_color;
+}
+.property {
+  font-size: 0.9em;
+  opacity: 0.8;
 }
 
 /* Virtualised lists (RowList) */
 .rowlist-frame {
   border-radius: 12px;
-  background-color: @card_bg_color;
-  box-shadow: 0 0 0 1px alpha(currentColor, 0.06);
+  background-color: @ui_card;
+  box-shadow: 0 0 0 1px @ui_border;
 }
-.rowlist { background: transparent; }
-.rowlist > row { padding: 0; }
+.rowlist {
+  background: transparent;
+}
+.rowlist > row {
+  padding: 0;
+}
 .rowlist-row {
-  padding: 9px 14px;
-  min-height: 40px;
-  border-bottom: 1px solid alpha(currentColor, 0.06);
+  padding: 8px 14px;
+  min-height: 44px;
+  border-bottom: 1px solid @ui_border;
 }
 .rowlist-row.rowlist-heading {
-  padding-top: 16px;
+  padding-top: 14px;
   min-height: 0;
-  background-color: alpha(currentColor, 0.03);
+  background-color: alpha(currentColor, 0.025);
 }
 
 /* Embedded terminal (VTE) */
 .term-frame {
-  border-radius: 14px;
-  background-color: #1b1b1f;
-  box-shadow: 0 0 0 1px alpha(black, 0.35), 0 6px 22px alpha(black, 0.28);
+  border-radius: 12px;
+  background-color: @ui_term_bg;
+  box-shadow: 0 0 0 1px @ui_border;
 }
 .term-frame > stack,
-.term-frame scrolledwindow { border-radius: 0 0 14px 14px; }
-.term-header {
-  min-height: 34px;
-  padding: 0 14px;
-  border-radius: 14px 14px 0 0;
-  background-color: alpha(white, 0.05);
-  border-bottom: 1px solid alpha(white, 0.06);
+.term-frame scrolledwindow {
+  border-radius: 0 0 12px 12px;
 }
-.term-title { font-weight: 600; font-size: 0.9em; color: alpha(white, 0.75); }
-vte-terminal.embedded-terminal { padding: 10px 14px; }
-.term-frame statuspage { color: alpha(white, 0.8); }
-.term-frame banner > revealer > widget { border-radius: 0; }
-.chip { padding: 4px 14px; min-height: 28px; font-weight: 600; }
-
-/* Light: the frame follows the theme */
-.light .term-frame { background-color: #fbfaf8; box-shadow: 0 0 0 1px alpha(black, 0.10), 0 6px 22px alpha(black, 0.10); }
-.light .term-header { background-color: alpha(black, 0.04); border-bottom-color: alpha(black, 0.07); }
-.light .term-title { color: alpha(black, 0.7); }
-.light .term-frame statuspage { color: alpha(black, 0.75); }
+.term-header {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 12px 12px 0 0;
+  background-color: @ui_term_header;
+  border-bottom: 1px solid @ui_border;
+}
+.term-title {
+  font-weight: 500;
+  font-size: 0.88em;
+  color: @ui_term_fg;
+}
+vte-terminal.embedded-terminal {
+  padding: 10px 14px;
+}
+.term-frame statuspage {
+  color: @ui_term_fg;
+}
+.term-frame banner > revealer > widget {
+  border-radius: 0;
+}
+.chip {
+  padding: 4px 14px;
+  min-height: 28px;
+  font-weight: 500;
+}
 
 /* --- Phone data ---------------------------------------------------------- */
 button.data-choice {
-  padding: 18px 20px;
-  border-radius: 18px;
-  background: alpha(currentColor, 0.04);
-  border: 2px solid alpha(currentColor, 0.06);
-  transition: background-color 180ms ease-out, border-color 180ms ease-out, box-shadow 180ms ease-out;
+  padding: 18px;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px @ui_border;
+  transition: background-color 160ms ease-out, box-shadow 160ms ease-out;
 }
 button.data-choice:hover {
-  background: alpha(currentColor, 0.07);
+  background: @ui_hover;
 }
-button.data-choice:checked {
-  background-image: linear-gradient(135deg, alpha(@accent_bg_color, 0.22), alpha(@accent_bg_color, 0.06) 70%);
-  background-color: transparent;
-  border-color: alpha(@accent_bg_color, 0.85);
-  box-shadow: 0 4px 16px alpha(@accent_bg_color, 0.18);
+button.data-choice:checked:not(.flat):not(.suggested-action):not(.destructive-action) {
+  background-color: @ui_selected;
+  box-shadow: inset 0 0 0 1px @ui_border_strong;
   color: inherit;
+}
+button.data-choice:not(:checked) > * {
+  opacity: 0.5;
+}
+button.data-choice:not(:checked):hover > * {
+  opacity: 0.85;
 }
 .data-choice label {
   font-weight: normal;
 }
 .data-choice .choice-title {
-  font-size: 1.3em;
-  font-weight: 800;
+  font-size: 1.15em;
+  font-weight: 600;
 }
 .data-choice .choice-icon {
-  color: alpha(currentColor, 0.55);
+  color: currentColor;
+  opacity: 0.5;
   margin: 0 8px 8px 0;
 }
 .data-choice:checked .choice-icon {
   color: @accent_color;
+  opacity: 1;
 }
 .data-choice .pill {
-  font-weight: 600;
+  font-weight: 500;
 }
 .choice-badge {
   border-radius: 999px;
@@ -397,23 +830,92 @@ button.data-choice:checked {
   color: @accent_fg_color;
 }
 .privacy-note {
-  padding: 14px 18px;
-  border-radius: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: @ui_card;
+  box-shadow: 0 0 0 1px @ui_border;
 }
 .privacy-note image {
   color: @accent_color;
 }
 .secret-value {
-  font-family: monospace;
+  font-family: "JetBrains Mono", "Fira Code", monospace;
 }
 .secret-value.masked {
   opacity: 0.55;
 }
 
-/* Private mode on: the button stays highlighted so it is noticeable. */
+/* Private mode on: a soft accent tint, not a solid block. */
 button.privacy-toggle:checked {
-  background: alpha(@accent_bg_color, 0.85);
-  color: @accent_fg_color;
+  background: alpha(@accent_bg_color, 0.18);
+  color: @accent_color;
+  box-shadow: none;
+}
+
+/* Basic analysis: optional invitation to the advanced analysis */
+.advanced-invite {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: @ui_card;
+  box-shadow: 0 0 0 1px @ui_border;
+}
+.advanced-invite image.accent {
+  color: @accent_color;
+}
+
+/* Technical sheets (Device and Apps) */
+.probe-missing {
+  font-style: italic;
+}
+.open-component {
+  color: @warning_color;
+}
+
+/* --- Quick panel ----------------------------------------------------------- */
+.quick-panel {
+  background-color: @popover_bg_color;
+  color: @popover_fg_color;
+}
+.panel-hero {
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+.stat-card.compact {
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+.stat-card.compact .stat-value {
+  font-size: 1.25em;
+}
+.stat-card.compact levelbar {
+  margin-top: 4px;
+}
+/* Small, spaced-out text: the panel ring is 88 px wide. */
+.panel-hero .gauge-value {
+  font-size: 1.15em;
+}
+.panel-hero .gauge-caption {
+  font-size: 0.68em;
+  margin-top: 3px;
+}
+button.panel-action {
+  padding: 8px 2px;
+  border-radius: 10px;
+}
+button.panel-action label {
+  font-size: 0.8em;
+  font-weight: 500;
+}
+
+/* --- Scrollbars ----------------------------------------------------------- */
+scrollbar slider {
+  min-width: 6px;
+  min-height: 40px;
+  border-radius: 999px;
+  background-color: alpha(currentColor, 0.20);
+}
+scrollbar slider:hover {
+  background-color: alpha(currentColor, 0.32);
 }
 
 /* --- Animated icons (anim.rs) --------------------------------------------
@@ -441,53 +943,6 @@ button.privacy-toggle:checked {
 }
 button.busy image {
   animation: adb-spin 900ms linear infinite;
-}
-
-/* Basic analysis: optional invitation to the advanced analysis */
-.advanced-invite {
-  padding: 16px 18px;
-  border-radius: 14px;
-}
-.advanced-invite image.accent { color: @accent_color; }
-
-/* Technical sheets (Device and Apps) */
-.probe-missing {
-  font-style: italic;
-}
-.open-component {
-  color: @warning_color;
-}
-
-/* --- Quick panel ----------------------------------------------------------- */
-.panel-hero {
-  padding: 14px 18px;
-  border-radius: 18px;
-}
-.stat-card.compact {
-  padding: 12px 14px;
-  border-radius: 14px;
-}
-.stat-card.compact .stat-value {
-  font-size: 1.3em;
-}
-.stat-card.compact levelbar {
-  margin-top: 4px;
-}
-/* Small, spaced-out text: the panel ring is 88 px wide. */
-.panel-hero .gauge-value {
-  font-size: 1.15em;
-}
-.panel-hero .gauge-caption {
-  font-size: 0.68em;
-  margin-top: 3px;
-}
-button.panel-action {
-  padding: 8px 2px;
-  border-radius: 12px;
-}
-button.panel-action label {
-  font-size: 0.8em;
-  font-weight: 600;
 }
 
 /* --- Section gestures (sidebar) --------------------------------------------
@@ -572,43 +1027,91 @@ button.panel-action label {
 }
 /* Switch to the active variant (and back when leaving) */
 .section-icon.swap .off,
-.section-icon.swap .on { transition: opacity 220ms ease-out; }
-.section-icon.swap .on { opacity: 0; }
-.section-icon.swap.play .on { opacity: 1; }
-.section-icon.swap.play .off { opacity: 0; }
+.section-icon.swap .on {
+  transition: opacity 220ms ease-out;
+}
+.section-icon.swap .on {
+  opacity: 0;
+}
+.section-icon.swap.play .on {
+  opacity: 1;
+}
+.section-icon.swap.play .off {
+  opacity: 0;
+}
 /* Overview: the dashboard rearranges into a grid and jumps */
-.anim-dashboard.play .on { animation: adb-pop 420ms ease-out; }
+.anim-dashboard.play .on {
+  animation: adb-pop 420ms ease-out;
+}
 /* Device: the phone vibrates */
-.anim-device.play .on { animation: adb-buzz 450ms ease-in-out; }
+.anim-device.play .on {
+  animation: adb-buzz 450ms ease-in-out;
+}
 /* Performance: the heart beats twice */
-.anim-performance.play .on { animation: adb-beat 700ms ease-out; }
+.anim-performance.play .on {
+  animation: adb-beat 700ms ease-out;
+}
 /* Network: the Wi-Fi arcs light up from the inside out */
-.anim-network.play .l0 { animation: adb-light-up 200ms ease-out backwards; }
-.anim-network.play .l1 { animation: adb-light-up 200ms ease-out 120ms backwards; }
-.anim-network.play .l2 { animation: adb-light-up 200ms ease-out 240ms backwards; }
-.anim-network.play .l3 { animation: adb-light-up 200ms ease-out 360ms backwards; }
+.anim-network.play .l0 {
+  animation: adb-light-up 200ms ease-out backwards;
+}
+.anim-network.play .l1 {
+  animation: adb-light-up 200ms ease-out 120ms backwards;
+}
+.anim-network.play .l2 {
+  animation: adb-light-up 200ms ease-out 240ms backwards;
+}
+.anim-network.play .l3 {
+  animation: adb-light-up 200ms ease-out 360ms backwards;
+}
 /* Battery: switches to charging with a pulse */
-.anim-battery.play .on { animation: adb-pop 420ms ease-out; }
+.anim-battery.play .on {
+  animation: adb-pop 420ms ease-out;
+}
 /* Files: the folder opens with a jump */
-.anim-files.play .on { animation: adb-hop 480ms ease-out; }
+.anim-files.play .on {
+  animation: adb-hop 480ms ease-out;
+}
 /* Screen: turns on with a flicker */
-.anim-mirror.play .on { animation: adb-flicker 520ms linear; }
+.anim-mirror.play .on {
+  animation: adb-flicker 520ms linear;
+}
 /* Logcat: the text scrolls up the scroll */
-.anim-logcat.play .on { animation: adb-scroll-in 380ms ease-out; }
+.anim-logcat.play .on {
+  animation: adb-scroll-in 380ms ease-out;
+}
 /* Control: the sliders move */
-.anim-control.play { animation: adb-slide 480ms ease-in-out; }
+.anim-control.play {
+  animation: adb-slide 480ms ease-in-out;
+}
 /* Connection: the link plugs in */
-.anim-connection.play { animation: adb-plug 420ms ease-out; }
+.anim-connection.play {
+  animation: adb-plug 420ms ease-out;
+}
 /* Phone data: the padlock closes */
-.anim-data.play { animation: adb-press 320ms ease-out; }
+.anim-data.play {
+  animation: adb-press 320ms ease-out;
+}
 /* Security: the check mark is stamped on the shield */
-.anim-security.play .on { animation: adb-stamp 460ms ease-out; }
+.anim-security.play .on {
+  animation: adb-stamp 460ms ease-out;
+}
 /* History: the clock turns back once */
-.anim-history.play { animation: adb-rewind 650ms ease-out; }
+.anim-history.play {
+  animation: adb-rewind 650ms ease-out;
+}
 /* Flasher: the USB plugs in */
-.anim-flasher.play { animation: adb-plug 420ms ease-out; }
+.anim-flasher.play {
+  animation: adb-plug 420ms ease-out;
+}
 /* Tools: the wrench turns */
-.anim-tools.play { animation: adb-turn 560ms ease-in-out; }
+.anim-tools.play {
+  animation: adb-turn 560ms ease-in-out;
+}
 /* Preferences: the gear turns a little on hover */
-.sidebar-settings image { transition: -gtk-icon-transform 400ms ease-out; }
-.sidebar-settings:hover image { -gtk-icon-transform: rotate(60deg); }
+.sidebar-settings image {
+  transition: -gtk-icon-transform 400ms ease-out;
+}
+.sidebar-settings:hover image {
+  -gtk-icon-transform: rotate(60deg);
+}

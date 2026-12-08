@@ -1,5 +1,6 @@
 /target
 /dist
+/tmp
 *.swp
 # Local editor settings
 /.vscode/
