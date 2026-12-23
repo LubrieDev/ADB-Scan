@@ -133,7 +133,7 @@ impl NodeList {
                 let size = util::label("", &["numeric"]);
                 size.set_xalign(1.0);
                 let bar = share_bar(0, 0);
-                let next = util::icon("go-next-symbolic");
+                let next = util::icon("adb-go-next-symbolic");
                 let del = util::icon_button("adb-edit-delete-symbolic", tr("Delete this file"));
                 del.add_css_class("flat");
                 del.set_valign(gtk::Align::Center);
@@ -515,7 +515,7 @@ impl StoragePage {
             let row = adw::ActionRow::builder().title(p.title).subtitle(glib::markup_escape_text(&format!("{} · {}", p.hint, p.path))).activatable(true).build();
             row.set_subtitle_lines(3);
             row.add_suffix(&util::label(&size(p.kib), &["numeric"]));
-            row.add_suffix(&util::icon("go-next-symbolic"));
+            row.add_suffix(&util::icon("adb-go-next-symbolic"));
             let (w, path) = (self.me.clone(), p.path.clone());
             row.connect_activated(move |_| {
                 if let Some(t) = w.upgrade() {

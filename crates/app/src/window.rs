@@ -137,6 +137,47 @@ impl SidebarIcons {
     }
 }
 
+/// Keeps the window control buttons square, so their 999 px radius draws a
+/// circle. On Windows they could take more room than their 24 px minimum and
+/// turn into pills; centring them and fixing their size stops that. GTK
+/// rebuilds the buttons when the decoration layout changes, so new ones are
+/// fixed as they arrive.
+fn round_window_controls(root: &gtk::Widget) {
+    fn fix(button: &gtk::Widget) {
+        if !button.is::<gtk::Button>() {
+            return;
+        }
+        button.set_halign(gtk::Align::Center);
+        button.set_valign(gtk::Align::Center);
+        button.set_hexpand(false);
+        button.set_vexpand(false);
+        button.set_size_request(24, 24);
+    }
+    let mut child = root.first_child();
+    while let Some(w) = child {
+        if w.css_name() == "windowcontrols" {
+            let mut b = w.first_child();
+            while let Some(button) = b {
+                fix(&button);
+                b = button.next_sibling();
+            }
+            let model = w.observe_children();
+            model.connect_items_changed(|model, pos, _, added| {
+                for i in pos..pos + added {
+                    if let Some(button) = model.item(i).and_downcast::<gtk::Widget>() {
+                        fix(&button);
+                    }
+                }
+            });
+            // The model stops reporting once dropped; keep it with the widget.
+            unsafe { w.set_data("adb-controls-model", model) };
+        } else {
+            round_window_controls(&w);
+        }
+        child = w.next_sibling();
+    }
+}
+
 impl MainWindow {
     pub fn new(ctx: &Rc<Ctx>) -> Rc<Self> {
         let defs = page_defs();
@@ -259,6 +300,7 @@ impl MainWindow {
         side_box.append(&settings_btn);
 
         let side_header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new("ADB Scan", "")).build();
+        round_window_controls(side_header.upcast_ref());
         let side_view = adw::ToolbarView::new();
         side_view.add_top_bar(&side_header);
         side_view.set_content(Some(&side_box));
@@ -274,6 +316,7 @@ impl MainWindow {
         // buttons crowding its right side.
         title.set_margin_start(8);
         let header = adw::HeaderBar::builder().show_title(false).build();
+        round_window_controls(header.upcast_ref());
         let toggle = gtk::ToggleButton::builder().icon_name("adb-panel-left-symbolic").tooltip_text(tr("Sidebar")).build();
         header.pack_start(&crate::anim::glow_button(&toggle));
         header.pack_start(&title);

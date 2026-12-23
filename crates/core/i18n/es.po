@@ -170,8 +170,8 @@ msgid "GTK 4, libadwaita and VTE"
 msgstr "GTK 4, libadwaita y VTE"
 
 #: crates/app/src/help.rs:31
-msgid "Lucide icons (ISC) and Adwaita (CC BY-SA)"
-msgstr "Iconos Lucide (ISC) y Adwaita (CC BY-SA)"
+msgid "Icons of the Design system (GPL-3.0)"
+msgstr "Iconos del sistema Design (GPL-3.0)"
 
 #: crates/app/src/pages/apps.rs:190
 msgid "Search apps…"
@@ -4621,6 +4621,14 @@ msgstr "Animaciones"
 #: crates/app/src/prefs.rs:59
 msgid "Transitions, smooth charts and animated indicators"
 msgstr "Transiciones, gráficas suaves e indicadores animados"
+
+#: crates/app/src/prefs.rs:155
+msgid "Light under the pointer"
+msgstr "Brillo bajo el cursor"
+
+#: crates/app/src/prefs.rs:155
+msgid "Cards, buttons and header icons light up where the pointer passes and when clicked"
+msgstr "Las tarjetas, los botones y los iconos de la barra superior se iluminan al pasar el cursor y al hacer clic"
 
 #: crates/app/src/prefs.rs:63
 msgid "Background"
@@ -12861,8 +12869,8 @@ msgid "Install the package's udev rules or add your user to the plugdev group."
 msgstr "Instala las reglas udev del paquete o añade tu usuario al grupo plugdev."
 
 #: crates/core/src/sandbox.rs
-msgid "The Flatpak cannot install the USB rule. Run this in a terminal of your system, then reconnect the device: {}"
-msgstr "El Flatpak no puede instalar la regla USB. Ejecuta esto en una terminal de tu sistema y vuelve a conectar el dispositivo: {}"
+msgid "This copy of ADB Scan cannot install the USB rule. Run this in a terminal of your system, then reconnect the device: {}"
+msgstr "Esta copia de ADB Scan no puede instalar la regla USB. Ejecuta esto en una terminal de tu sistema y vuelve a conectar el dispositivo: {}"
 
 #: crates/core/src/mtp.rs
 msgid "No access to the USB device: install the USB rule on your system (the command is on the Connection page)"
@@ -12912,3 +12920,7 @@ msgstr "El dispositivo seleccionado es un emulador en este equipo: no hay cable 
 msgctxt "key"
 msgid "Power"
 msgstr "Encendido"
+
+#: crates/app/src/help.rs
+msgid "Fluvent typeface (SIL Open Font License 1.1)"
+msgstr "Tipografía Fluvent (SIL Open Font License 1.1)"

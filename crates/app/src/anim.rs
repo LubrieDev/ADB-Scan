@@ -1,5 +1,5 @@
-//! Icons with meaningful motion, in the Lucide style (2-unit stroke on a 24
-//! grid, round caps and joins).
+//! Icons with meaningful motion, in the style of the Design icons (1.65-unit
+//! stroke on a 28 × 24 canvas, round caps and joins).
 //!
 //! GTK 4 paints symbolic icons as a texture: CSS cannot reach the strokes
 //! inside the SVG. That is why:
@@ -9,10 +9,14 @@
 //!   only blinks the cursor layer.
 //! - [`set_busy`] spins a button's icon (`-gtk-icon-transform`).
 //! - [`SectionIcon`]: when a section opens, its icon switches to the active
-//!   Lucide variant if there is one (folder → open folder, shield → shield with
+//!   variant if there is one (folder → open folder, shield → shield with
 //!   check…) and plays a gesture once that says what it is (the phone vibrates,
 //!   the pulse beats, the USB plugs in…). The Wi-Fi arcs light up one after
 //!   another.
+//!
+//! The light that follows the pointer and the click ripple ([`glow_button`],
+//! [`light_layer`]) have their own switch, “Light under the pointer” ([`set_pointer_glow`]), off by
+//! default.
 //!
 //! No animation moves on its own: all of them respond to a state change
 //! (selection, active page, reload in progress). With “Animations” turned off
@@ -26,26 +30,31 @@ use std::f64::consts::PI;
 use std::rc::Rc;
 
 // ---------------------------------------------------------------------------
-// App box (Lucide “package”) that opens when selected
+// App box (Design's “package”) that opens when selected
 // ---------------------------------------------------------------------------
 
 type Pt = (f64, f64);
 
-// Geometry of Lucide “package” on its 24 × 24 grid.
-const TOP: Pt = (12.0, 1.70);
-const RIGHT: Pt = (21.0, 6.84);
-const RIGHT_LOW: Pt = (21.0, 17.16);
-const BOTTOM: Pt = (12.0, 22.30);
-const LEFT_LOW: Pt = (3.0, 17.16);
-const LEFT: Pt = (3.0, 6.84);
-const FRONT: Pt = (12.0, 12.0);
+// Geometry of Design's “package” on its 28 × 24 canvas.
+const TOP: Pt = (14.0, 3.5);
+const RIGHT: Pt = (22.0, 7.7);
+const RIGHT_LOW: Pt = (22.0, 16.3);
+const BOTTOM: Pt = (14.0, 20.5);
+const LEFT_LOW: Pt = (6.0, 16.3);
+const LEFT: Pt = (6.0, 7.7);
+const FRONT: Pt = (14.0, 12.0);
 /// Seam between the two flaps (halves of the back-left and front-right edges).
-const SEAM_A: Pt = (7.5, 4.27);
-const SEAM_B: Pt = (16.5, 9.42);
-/// Trim of the outline's rounded corners (like Lucide's arcs).
-const CORNER: f64 = 1.15;
+const SEAM_A: Pt = (10.0, 5.6);
+const SEAM_B: Pt = (18.0, 9.85);
+/// End of the tape that hangs from the seam while the box is closed.
+const TAPE: Pt = (18.0, 13.0);
+const STROKE: f64 = 1.65;
+/// Middle of the canvas and side of the square the icons are cut to (`SIDE` in
+/// scripts/import-icons.py).
+const CENTER: Pt = (14.0, 12.0);
+const SIDE: f64 = 21.0;
 /// On-screen height of an upright flap (its projected side).
-const FLAP_UP: f64 = 4.6;
+const FLAP_UP: f64 = 4.1;
 /// Maximum opening of each flap. The front flap turns almost edge-on to the
 /// isometric view: past vertical its projection narrows (at 115° it keeps 39 %
 /// of its area), so it stays raised (100°, ~70 %). The back flap reads well
@@ -87,49 +96,23 @@ fn angles(p: f64) -> (f64, f64) {
     (front, back)
 }
 
-/// Framing (centre, side) in grid units. Closed is Lucide's; open zooms out
-/// just enough for the flaps to fit.
+/// Framing (centre, side) in canvas units. Closed is that of the other icons;
+/// open zooms out just enough for the flaps to fit.
 fn view(p: f64) -> (Pt, f64) {
     static OPEN: std::sync::LazyLock<(Pt, f64)> = std::sync::LazyLock::new(|| {
         let (a, b) = angles(1.0);
         let (fa, fb) = flaps(a, b);
         let pts: Vec<Pt> = fa.iter().chain(fb.iter()).copied().chain([TOP, RIGHT, RIGHT_LOW, BOTTOM, LEFT_LOW, LEFT]).collect();
         // Half a stroke + half a pixel of margin.
-        let m = 1.5;
+        let m = 1.3;
         let (x0, x1) = pts.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.0 - m), hi.max(p.0 + m)));
         let (y0, y1) = pts.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| (lo.min(p.1 - m), hi.max(p.1 + m)));
-        let side = (x1 - x0).max(y1 - y0).max(24.0);
+        let side = (x1 - x0).max(y1 - y0).max(SIDE);
         (((x0 + x1) / 2.0, (y0 + y1) / 2.0), side)
     });
     let t = ease_out_cubic(p);
     let (c, side) = *OPEN;
-    (lerp((12.0, 12.0), c, t), 24.0 + (side - 24.0) * t)
-}
-
-/// Closed polygon with rounded corners (curve through the corner).
-fn rounded_polygon(cr: &cairo::Context, pts: &[Pt], cut: f64) {
-    let n = pts.len();
-    let toward = |from: Pt, to: Pt| {
-        let (dx, dy) = sub(to, from);
-        let len = (dx * dx + dy * dy).sqrt().max(1e-6);
-        let k = (cut / len).min(0.5);
-        (from.0 + dx * k, from.1 + dy * k)
-    };
-    for i in 0..n {
-        let (prev, cur, next) = (pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
-        let (a, b) = (toward(cur, prev), toward(cur, next));
-        if i == 0 {
-            cr.move_to(a.0, a.1);
-        } else {
-            cr.line_to(a.0, a.1);
-        }
-        // Quadratic a → b with its control point at the corner, expressed as a
-        // cubic.
-        let c1 = lerp(a, cur, 2.0 / 3.0);
-        let c2 = lerp(b, cur, 2.0 / 3.0);
-        cr.curve_to(c1.0, c1.1, c2.0, c2.1, b.0, b.1);
-    }
-    cr.close_path();
+    (lerp(CENTER, c, t), SIDE + (side - SIDE) * t)
 }
 
 fn polygon(cr: &cairo::Context, pts: &[Pt]) {
@@ -141,20 +124,21 @@ fn polygon(cr: &cairo::Context, pts: &[Pt]) {
 }
 
 fn draw_box(cr: &cairo::Context, p: f64) {
-    cr.set_line_width(2.0);
+    cr.set_line_width(STROKE);
     cr.set_line_cap(cairo::LineCap::Round);
     cr.set_line_join(cairo::LineJoin::Round);
     // Body: outline, front edges of the lid and centre edge.
-    rounded_polygon(cr, &[TOP, RIGHT, RIGHT_LOW, BOTTOM, LEFT_LOW, LEFT], CORNER);
-    cr.move_to(3.29, 7.0);
+    polygon(cr, &[TOP, RIGHT, RIGHT_LOW, BOTTOM, LEFT_LOW, LEFT]);
+    cr.move_to(LEFT.0, LEFT.1);
     cr.line_to(FRONT.0, FRONT.1);
-    cr.line_to(20.71, 7.0);
+    cr.line_to(RIGHT.0, RIGHT.1);
     cr.move_to(FRONT.0, FRONT.1);
-    cr.line_to(BOTTOM.0, 22.0);
+    cr.line_to(BOTTOM.0, BOTTOM.1);
     if p <= 0.001 {
-        // Closed: exactly the Lucide icon (the seam between the flaps).
+        // Closed: exactly the icon (the seam between the flaps and its tape).
         cr.move_to(SEAM_A.0, SEAM_A.1);
         cr.line_to(SEAM_B.0, SEAM_B.1);
+        cr.line_to(TAPE.0, TAPE.1);
         let _ = cr.stroke();
         return;
     }
@@ -280,7 +264,7 @@ impl TerminalIcon {
 // Gesture of each sidebar section
 // ---------------------------------------------------------------------------
 
-/// Icon of the “active” Lucide variant for a section: the sidebar icon switches
+/// Icon of the “active” variant for a section: the sidebar icon switches
 /// to it while the section is open (the folder opens, the shield shows the
 /// check…).
 fn active_icon(section: &str) -> Option<&'static str> {
@@ -297,8 +281,8 @@ fn active_icon(section: &str) -> Option<&'static str> {
     })
 }
 
-/// Icon of a sidebar section. With the section open (class `play`): if Lucide
-/// has an active variant, it crossfades to it and stays that way for the visit;
+/// Icon of a sidebar section. With the section open (class `play`): if it has
+/// an active variant, it crossfades to it and stays that way for the visit;
 /// it also plays its CSS gesture once (`anim-<section>` in style.css). Network
 /// is layered: the Wi-Fi arcs light up one after another.
 #[derive(Clone)]
@@ -368,10 +352,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn closed_flaps_match_lucide_top_face() {
+    fn closed_flaps_match_the_top_face() {
         let (fa, fb) = flaps(0.0, 0.0);
         let close = |a: Pt, b: Pt| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9;
-        // Lying flat, their free edges match Lucide's seam.
+        // Lying flat, their free edges match the seam.
         assert!(close(fa[2], SEAM_B) && close(fa[3], SEAM_A));
         assert!(close(fb[2], SEAM_B) && close(fb[3], SEAM_A));
     }
@@ -385,9 +369,9 @@ mod tests {
             assert!((p.0 - center.0).abs() + 1.0 <= side / 2.0 && (p.1 - center.1).abs() + 1.0 <= side / 2.0, "{p:?} outside {center:?}/{side}");
         }
         // Closed does not zoom out at all: same size as the other icons.
-        assert_eq!(view(0.0), ((12.0, 12.0), 24.0));
+        assert_eq!(view(0.0), (CENTER, SIDE));
         // Zoom out just enough: less than 25 %.
-        assert!(side < 30.0);
+        assert!(side < SIDE * 1.25);
     }
 
     #[test]
@@ -396,6 +380,35 @@ mod tests {
         assert!(back > front);
         assert_eq!(angles(1.0), (FRONT_MAX, BACK_MAX));
         assert_eq!(angles(0.0), (0.0, 0.0));
+    }
+}
+
+// ---------------------------------------------------------------------------
+// The “Light under the pointer” switch
+// ---------------------------------------------------------------------------
+
+thread_local! {
+    static POINTER_GLOW: Cell<bool> = const { Cell::new(false) };
+}
+
+/// Whether cards, buttons and header icons light up under the pointer, and
+/// clicks send a ripple.
+fn pointer_glow() -> bool {
+    POINTER_GLOW.get()
+}
+
+/// Turns the light under the pointer on or off. Open windows carry the
+/// `pointer-glow` class while it is on: style.css drops the header icons' own
+/// hover background then, since the glow replaces it. Lights already shown
+/// fade out on the next pointer move.
+pub fn set_pointer_glow(on: bool) {
+    POINTER_GLOW.set(on);
+    for w in gtk::Window::list_toplevels() {
+        if on {
+            w.add_css_class("pointer-glow");
+        } else {
+            w.remove_css_class("pointer-glow");
+        }
     }
 }
 
@@ -476,7 +489,9 @@ pub fn glow_button(button: &impl IsA<gtk::Widget>) -> gtk::Overlay {
         let (pos, fade) = (pos.clone(), fade.clone());
         motion.connect_enter(move |_, x, y| {
             pos.set((x, y));
-            fade(1.0, 90);
+            if pointer_glow() {
+                fade(1.0, 90);
+            }
         });
     }
     {
@@ -751,6 +766,9 @@ fn animations_enabled() -> bool {
 /// while nothing is lit.
 pub fn light_layer(window: &impl IsA<gtk::Widget>, content: &impl IsA<gtk::Widget>) -> gtk::Overlay {
     let window = window.as_ref().clone();
+    if pointer_glow() {
+        window.add_css_class("pointer-glow");
+    }
     let state = Rc::new(RefCell::new(LightState::default()));
     let area = light_widget::LightLayer::new(state.clone());
     area.set_can_target(false);
@@ -803,7 +821,8 @@ pub fn light_layer(window: &impl IsA<gtk::Widget>, content: &impl IsA<gtk::Widge
         let (state, kick, to_layer, pick) = (state.clone(), kick.clone(), to_layer.clone(), pick.clone());
         motion.connect_motion(move |_, x, y| {
             let Some(pos) = to_layer(x, y) else { return };
-            let target = pick(x, y);
+            // Switched off: no new light, and the ones lit fade out.
+            let target = if pointer_glow() { pick(x, y) } else { None };
             {
                 let mut st = state.borrow_mut();
                 let mut found = false;
@@ -846,7 +865,7 @@ pub fn light_layer(window: &impl IsA<gtk::Widget>, content: &impl IsA<gtk::Widge
     {
         let (state, kick, window) = (state.clone(), kick.clone(), window.clone());
         clicks.connect_event(move |_, ev| {
-            if ev.event_type() == gtk::gdk::EventType::ButtonPress && animations_enabled() {
+            if ev.event_type() == gtk::gdk::EventType::ButtonPress && pointer_glow() && animations_enabled() {
                 if let (Some((sx, sy)), Some(b)) = (ev.position(), ev.downcast_ref::<gtk::gdk::ButtonEvent>()) {
                     // Raw events are in surface coordinates, which include the
                     // window's shadow margin: move them to the window's own.

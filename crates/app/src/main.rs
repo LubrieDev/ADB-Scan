@@ -6,7 +6,10 @@
 
 mod anim;
 mod app;
+#[cfg(target_os = "linux")]
+mod appimage;
 mod ctx;
+mod fonts;
 mod help;
 mod layout_fix;
 mod pages;
@@ -29,6 +32,8 @@ fn main() -> gtk::glib::ExitCode {
     #[cfg(windows)]
     win::wait_for_previous_instance();
     init_logging();
+    #[cfg(target_os = "linux")]
+    appimage::prepare();
     // Capture mode (development): once Mesa's shader cache is full, the window
     // stops delivering its drawing and screenshots come out empty. Only in that
     // mode; the normal app does not change.
@@ -36,6 +41,7 @@ fn main() -> gtk::glib::ExitCode {
         std::env::set_var("MESA_SHADER_CACHE_DISABLE", "true");
     }
     set_language();
+    fonts::install();
     #[cfg(unix)]
     theme::prefer_mint_palette();
     app::run()

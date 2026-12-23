@@ -96,7 +96,7 @@ impl UsagePage {
         let bar = util::hbox(12);
         bar.append(&screen_total);
         bar.append(&period);
-        let screen = RowList::filling(Some(("go-next-symbolic", tr("Open in Apps"))));
+        let screen = RowList::filling(Some(("adb-go-next-symbolic", tr("Open in Apps"))));
         let sbox = util::vbox(0);
         sbox.append(&clamped(&bar, 12));
         sbox.append(&screen.root);
@@ -104,7 +104,7 @@ impl UsagePage {
 
         let data_total = util::label("", &["dim"]);
         data_total.set_wrap(true);
-        let data = RowList::filling(Some(("go-next-symbolic", tr("Open in Apps"))));
+        let data = RowList::filling(Some(("adb-go-next-symbolic", tr("Open in Apps"))));
         let dbox = util::vbox(0);
         dbox.append(&clamped(&data_total, 12));
         dbox.append(&data.root);
@@ -112,7 +112,7 @@ impl UsagePage {
 
         let notif_total = util::label("", &["dim"]);
         notif_total.set_wrap(true);
-        let notif = RowList::filling(Some(("go-next-symbolic", tr("Open in Apps"))));
+        let notif = RowList::filling(Some(("adb-go-next-symbolic", tr("Open in Apps"))));
         let nbox = util::vbox(0);
         nbox.append(&clamped(&notif_total, 12));
         nbox.append(&notif.root);
@@ -120,7 +120,7 @@ impl UsagePage {
 
         let unused_total = util::label("", &["dim"]);
         unused_total.set_wrap(true);
-        let unused = RowList::filling(Some(("go-next-symbolic", tr("Open in Apps"))));
+        let unused = RowList::filling(Some(("adb-go-next-symbolic", tr("Open in Apps"))));
         let ubox = util::vbox(0);
         ubox.append(&clamped(&unused_total, 12));
         ubox.append(&unused.root);

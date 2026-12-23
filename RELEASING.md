@@ -97,6 +97,23 @@ The package metadata (dependencies, files, the udev scriptlets) is in
 dependencies are Fedora package names, written by hand: the binary is linked
 on Ubuntu, so reading its libraries there would name Ubuntu's.
 
+## AppImage
+
+The **appimage** job of `release.yml` starts once the `.deb` and the `.rpm`
+are published. `scripts/build-appimage.sh` builds the binary with a relative
+library path, copies GTK 4, libadwaita, VTE and what they need from the
+system (Ubuntu 24.04, the oldest supported), and joins them with AppImage's
+runtime, pinned by its SHA-256 sum. The job starts the result in a Fedora
+container without GTK 4 before attaching it.
+
+```sh
+scripts/build-appimage.sh   # → dist/ADB-Scan-<version>-x86_64.AppImage
+```
+
+It needs `squashfs-tools` and downloads the runtime (~1 MB) the first time.
+Publish the one the workflow builds: one built at home has your folder names
+inside the binary.
+
 ## Flatpak
 
 The **flatpak** job of `release.yml` starts once the `.deb` and the `.rpm`

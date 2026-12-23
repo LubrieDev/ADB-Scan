@@ -4,6 +4,7 @@
 //! real outputs captured from a device, without a phone connected.
 
 pub mod adb;
+pub mod appimage;
 pub mod apk;
 pub mod automation;
 pub mod app_inspect;

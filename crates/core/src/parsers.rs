@@ -1127,8 +1127,8 @@ pub fn parse_display_info(size_text: &str, density_text: &str, display_dump: &st
         let line = BASE.captures(display_dump).map(|c| c[1].to_string()).unwrap_or_else(|| display_dump.to_string());
         info.refresh_hz = active_refresh_in_info(&line).or_else(|| FPS.captures(&line).and_then(|c| safe_float(&c[1])));
         if let Some(c) = RATES.captures(&line) {
-            let mut rates: Vec<f64> = c[1].split(',').filter_map(|s| s.trim().parse::<f64>().ok()).map(|v| (v * 100.0).round() / 100.0).collect();
-            rates.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            let mut rates: Vec<f64> = c[1].split(',').filter_map(|s| s.trim().parse::<f64>().ok()).filter(|v| v.is_finite()).map(|v| (v * 100.0).round() / 100.0).collect();
+            rates.sort_by(f64::total_cmp);
             rates.dedup();
             info.supported_refresh = rates;
         }

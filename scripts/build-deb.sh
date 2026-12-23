@@ -17,7 +17,6 @@ install -m 644 packaging/51-adb-scan.rules "$PKG/lib/udev/rules.d/51-adb-scan.ru
 install -m 644 README.md "$PKG/usr/share/doc/adb-scan/README.md"
 install -m 644 docs/USAGE.md "$PKG/usr/share/doc/adb-scan/USAGE.md"
 install -m 644 docs/LIMITATIONS.md "$PKG/usr/share/doc/adb-scan/LIMITATIONS.md"
-install -m 644 assets/icons/LICENSE-lucide "$PKG/usr/share/doc/adb-scan/LICENSE-lucide"
 install -m 755 packaging/debian/postinst packaging/debian/postrm "$PKG/DEBIAN/"
 SIZE=$(du -sk "$PKG/usr" "$PKG/lib" | awk '{s+=$1} END {print s}')
 cat > "$PKG/DEBIAN/control" <<CONTROL

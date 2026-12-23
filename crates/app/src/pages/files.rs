@@ -168,7 +168,7 @@ impl FilesPage {
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Refresh"));
         let mkdir = util::icon_button("adb-list-add-symbolic", tr("New folder"));
         let photos = util::icon_button("adb-images-symbolic", tr("Copy new photos and videos to the laptop"));
-        let upload = util::pill_button("adb-send-to-symbolic", tr("Up"));
+        let upload = util::pill_button("adb-upload-symbolic", tr("Up"));
         upload.add_css_class("suggested-action");
         for w in [
             back.upcast_ref::<gtk::Widget>(),

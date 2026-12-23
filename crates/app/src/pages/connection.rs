@@ -113,7 +113,7 @@ pub fn diagnosis_rows(ctx: &Rc<Ctx>) -> Vec<(u8, String, String)> {
             }
             match usb::node_accessible(u) {
                 Some(true) => rows.push((0, tr("USB permissions").into(), tr("The user can access the device").into())),
-                Some(false) if adbscan_core::sandbox::flatpak() => rows.push((2, tr("USB permissions").into(), adbscan_core::sandbox::usb_permission_hint())),
+                Some(false) if adbscan_core::sandbox::needs_usb_rule() => rows.push((2, tr("USB permissions").into(), adbscan_core::sandbox::usb_permission_hint())),
                 Some(false) => rows.push((2, tr("USB permissions").into(), tr("No access to the USB node: install the udev rules or add your user to plugdev").into())),
                 None => {}
             }
@@ -245,7 +245,7 @@ impl ConnectionPage {
             (tr("All the ways to connect"), tr("USB, basic analysis without debugging, QR or manual pairing"), "root"),
         ] {
             let row = adw::ActionRow::builder().title(title).subtitle(sub).activatable(true).build();
-            row.add_suffix(&util::icon("go-next-symbolic"));
+            row.add_suffix(&util::icon("adb-go-next-symbolic"));
             row.set_action_name(Some("win.connect"));
             row.set_action_target_value(Some(&target.to_variant()));
             wireless.add(&row);

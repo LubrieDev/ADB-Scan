@@ -594,3 +594,9 @@ fn samsung_battery_health() {
     let none = parsers::parse_samsung_battery("  level: 80\n  mSavedBatteryAsoc: [0]\n");
     assert_eq!((none.battery_asoc, none.battery_cycles, none.battery_first_use), (None, None, None));
 }
+
+#[test]
+fn display_info_ignores_refresh_rates_that_are_not_numbers() {
+    let dump = "mBaseDisplayInfo=DisplayInfo{supportedRefreshRates [120.0, NaN, 60.0, inf]}";
+    assert_eq!(parsers::parse_display_info("", "", dump).supported_refresh, vec![60.0, 120.0]);
+}

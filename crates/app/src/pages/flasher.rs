@@ -173,7 +173,7 @@ impl FlasherPage {
         // Sideload
         let side = adw::PreferencesGroup::builder().title(tr("Sideload (recovery)")).description(tr("Sends an OTA update or a recovery ZIP with adb sideload")).build();
         let sideload_row = adw::ActionRow::builder().title(tr("Send ZIP…")).subtitle(tr("The device must be in “Apply update from ADB”")).activatable(true).build();
-        sideload_row.add_suffix(&util::icon("adb-send-to-symbolic"));
+        sideload_row.add_suffix(&util::icon("adb-upload-symbolic"));
         side.add(&sideload_row);
         content.append(&side);
 

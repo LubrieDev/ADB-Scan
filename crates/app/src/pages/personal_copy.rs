@@ -27,7 +27,7 @@ pub fn group(ctx: &Rc<Ctx>) -> adw::PreferencesGroup {
         let icon = match kind {
             Kind::Contacts => "adb-file-text-symbolic",
             Kind::Calls => "adb-call-start-symbolic",
-            Kind::Messages => "adb-send-to-symbolic",
+            Kind::Messages => "adb-chat-symbolic",
         };
         row.add_prefix(&util::icon(icon));
         let button = gtk::Button::with_label(tr("Save…"));

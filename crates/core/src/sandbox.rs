@@ -57,11 +57,17 @@ fn info_value<'a>(info: &'a str, key: &str) -> Option<&'a str> {
     info.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix('=')).map(str::trim)
 }
 
+/// Whether this copy comes without the udev rule: the Flatpak and the AppImage
+/// cannot install it, so the USB hints give the command that does.
+pub fn needs_usb_rule() -> bool {
+    flatpak() || crate::appimage::current().is_some()
+}
+
 /// The rule of this version, as published in the repository.
 const RULE_URL: &str = concat!("https://raw.githubusercontent.com/LubrieDev/ADB-Scan/v", env!("CARGO_PKG_VERSION"), "/packaging/51-adb-scan.rules");
 
 /// The command that installs ADB Scan's udev rule on the system, for a
-/// terminal outside the Flatpak.
+/// terminal of the system.
 pub fn usb_rule_command() -> String {
     format!(
         "curl -fsSL {RULE_URL} | sudo tee /etc/udev/rules.d/51-adb-scan.rules >/dev/null && sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=usb --action=change"
@@ -69,10 +75,10 @@ pub fn usb_rule_command() -> String {
 }
 
 /// What to do when the system does not let ADB Scan open the USB device: the
-/// package's rule, or in the Flatpak the command that installs it.
+/// package's rule, or the command that installs it where no package did.
 pub fn usb_permission_hint() -> String {
-    if flatpak() {
-        t!("The Flatpak cannot install the USB rule. Run this in a terminal of your system, then reconnect the device: {}", usb_rule_command())
+    if needs_usb_rule() {
+        t!("This copy of ADB Scan cannot install the USB rule. Run this in a terminal of your system, then reconnect the device: {}", usb_rule_command())
     } else {
         tr("Install the package's udev rules or add your user to the plugdev group.").into()
     }

@@ -149,7 +149,6 @@ jobs:
           mv "dist-win/scrcpy-tmp/scrcpy-win64-v${SCRCPY_VERSION}" "$out/scrcpy"
 
           cp README.md LICENSE "$out/"
-          cp assets/icons/LICENSE-lucide "$out/"
           echo "Contents:"
           ls "$out"
 

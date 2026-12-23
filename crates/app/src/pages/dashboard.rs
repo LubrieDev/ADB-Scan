@@ -140,7 +140,7 @@ impl Dashboard {
         let temp = StatCard::new("adb-thermometer-symbolic", tr("Temperature"));
         let display = StatCard::new("adb-monitor-symbolic", tr("Screen"));
         let net = StatCard::new("adb-wifi-symbolic", tr("Network"));
-        let uptime = StatCard::new("adb-power-profile-performance-symbolic", tr("Uptime"));
+        let uptime = StatCard::new("adb-timer-symbolic", tr("Uptime"));
         let usb_card = StatCard::new("adb-link-symbolic", tr("USB connection"));
         for c in [&cpu, &ram, &storage, &temp, &display, &net, &uptime, &usb_card] {
             grid.append(&c.root);
@@ -476,7 +476,7 @@ impl Dashboard {
         img.add_css_class(class);
         row.add_prefix(&img);
         row.add_suffix(&util::label(tr("Details"), &["dim"]));
-        row.add_suffix(&util::icon("go-next-symbolic"));
+        row.add_suffix(&util::icon("adb-go-next-symbolic"));
         self.diag.append(&row);
     }
 }

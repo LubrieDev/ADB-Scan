@@ -103,7 +103,7 @@ fn text(t: &str, classes: &[&str]) -> gtk::Label {
 fn nav_row(title: &str, subtitle: &str, icon: &str) -> adw::ActionRow {
     let row = adw::ActionRow::builder().title(title).subtitle(subtitle).activatable(true).build();
     row.add_prefix(&util::icon(icon));
-    row.add_suffix(&util::icon("go-next-symbolic"));
+    row.add_suffix(&util::icon("adb-go-next-symbolic"));
     row
 }
 
@@ -383,7 +383,7 @@ impl Ui {
                                 .subtitle(format!("{} · {}", me.ctx.shown(&s.address), if pairing { tr("waiting for pairing: pair with its code") } else { tr("ready to connect") }))
                                 .activatable(true)
                                 .build();
-                            row.add_suffix(&util::icon(if pairing { "go-next-symbolic" } else { "adb-link-symbolic" }));
+                            row.add_suffix(&util::icon(if pairing { "adb-go-next-symbolic" } else { "adb-link-symbolic" }));
                             let me2 = me.clone();
                             let (status, addr) = (status.clone(), addr.clone());
                             row.connect_activated(move |_| {

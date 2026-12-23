@@ -237,7 +237,7 @@ root.
   runtime.
 
   ```bash
-  flatpak install --user ./ADB-Scan-1.8.0-x86_64.flatpak
+  flatpak install --user ./ADB-Scan-1.8.1-x86_64.flatpak
   ```
 
   A Flatpak cannot install udev rules: if the system does not allow access
@@ -245,6 +245,20 @@ root.
   Scan's rule. Network capture (TShark) is only in the `.deb` and `.rpm`. It
   can also be built locally (see
   [packaging/flatpak](packaging/flatpak/README.md)).
+
+- **Any distribution, as an AppImage**: a single file, nothing to install. It
+  needs a system with glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40
+  and later). `adb`, scrcpy and the other tools are the system's, or the ones
+  the tools assistant downloads.
+
+  ```bash
+  chmod +x ADB-Scan-1.8.1-x86_64.AppImage
+  ./ADB-Scan-1.8.1-x86_64.AppImage
+  ```
+
+  It cannot install udev rules either: the Connection page shows the command.
+  “Start with the session” points to the file, so turn it off and on again if
+  you move it.
 
 ## Updates
 
@@ -259,6 +273,8 @@ checks it and installs it:
   install it, so ADB Scan shows the `flatpak install` command, with a button
   to copy it, to run in a terminal of the system; then close ADB Scan and
   open it again. The downloaded file is deleted at the next start.
+- **AppImage**: the notice opens the release page; download the new file and
+  replace the old one.
 - **Windows**: it downloads the installer and runs it. ADB Scan closes and
   opens again by itself a few seconds later, already updated.
 
@@ -436,4 +452,6 @@ code is its own.
 
 ## License
 
-GPL-3.0-or-later (see [LICENSE](LICENSE)). Lucide icons under the ISC license (`assets/icons/LICENSE-lucide`).
+GPL-3.0-or-later (see [LICENSE](LICENSE)). The interface icons come from the Design system (GPL-3.0-only).
+The Fluvent typeface is under the SIL Open Font License 1.1
+([assets/fonts/OFL.txt](assets/fonts/OFL.txt)).

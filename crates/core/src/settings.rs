@@ -138,6 +138,10 @@ pub struct Settings {
     /// the colour as chosen).
     pub accent_intensity: u32,
     pub animations: bool,
+    /// Cards, buttons and header icons light up where the pointer passes, and
+    /// clicks send a ripple (`anim::light_layer`, `anim::glow_button`). Off by default; a new key,
+    /// so installs from before it start with it off too.
+    pub pointer_glow: bool,
     /// Hides serial numbers, IPs, MACs, Wi-Fi networks and nicknames on screen.
     /// Display only: it does not change data, queries or logs.
     pub privacy_mode: bool,
@@ -224,8 +228,8 @@ impl Default for Settings {
             retain_session_days: 90,
             audit_log: true,
             check_updates: true,
-            window_width: 1050,
-            window_height: 850,
+            window_width: 1232,
+            window_height: 842,
             window_maximized: false,
             last_module: "dashboard".into(),
             last_device: String::new(),
@@ -235,6 +239,7 @@ impl Default for Settings {
             accent_custom: "#ba5b3c".into(),
             accent_intensity: 100,
             animations: true,
+            pointer_glow: false,
             privacy_mode: false,
             sidebar_visible: true,
             sidebar_folded: Vec::new(),
@@ -246,7 +251,7 @@ impl Default for Settings {
             capture_filter: String::new(),
             terminal_history: Vec::new(),
             terminal_scrollback_lines: 5000,
-            terminal_font: "Monospace 11".into(),
+            terminal_font: "Fluvent Mono 11".into(),
             scrcpy_presets: vec![ScrcpyPreset::balanced(), ScrcpyPreset::quality(), ScrcpyPreset::light()],
             scrcpy_active_preset: tr("Balanced").into(),
             nicknames: BTreeMap::new(),
@@ -266,7 +271,7 @@ const HISTORY_MAX: usize = 200;
 /// The smallest the main window can be. Narrower, some pages no longer fit and
 /// their cards and bars end up outside the window; the height can be less than
 /// the default because pages scroll.
-pub const MIN_WINDOW_WIDTH: i32 = 1050;
+pub const MIN_WINDOW_WIDTH: i32 = 1024;
 pub const MIN_WINDOW_HEIGHT: i32 = 600;
 
 impl Settings {
@@ -290,6 +295,10 @@ impl Settings {
         }
         if self.scrcpy_presets.is_empty() {
             self.scrcpy_presets = Settings::default().scrcpy_presets;
+        }
+        // The terminal's font before 1.8.1, saved by every version.
+        if self.terminal_font == "Monospace 11" {
+            self.terminal_font = Settings::default().terminal_font;
         }
         // Accent keys were Spanish words before 1.0.
         let renamed = match self.accent.as_str() {

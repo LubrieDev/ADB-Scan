@@ -46,6 +46,30 @@ pub fn install_icons() {
     if let Some(display) = gdk::Display::default() {
         gtk::IconTheme::for_display(&display).add_search_path(&root);
     }
+    use_own_icon_theme(&root);
+}
+
+/// Folder and name of the icon theme with our drawings of GTK's own icons.
+const ICON_THEME: &str = "ADB-Scan";
+
+/// The arrows of the lists, the search fields and the other icons GTK asks for
+/// by name come from the desktop's icon theme. Ours goes first, only in this
+/// process, and inherits the desktop's for everything else (file types).
+fn use_own_icon_theme(root: &std::path::Path) {
+    let Some(settings) = gtk::Settings::default() else { return };
+    let desktop = settings.gtk_icon_theme_name().filter(|n| !n.is_empty() && n != ICON_THEME).map(|n| format!("{n},")).unwrap_or_default();
+    let index = format!(
+        "[Icon Theme]\nName={ICON_THEME}\nComment=Design icons\nInherits={desktop}Adwaita,hicolor\nDirectories=scalable/actions\n\n\
+         [scalable/actions]\nContext=Actions\nSize=16\nMinSize=8\nMaxSize=512\nType=Scalable\n"
+    );
+    let path = root.join(ICON_THEME).join("index.theme");
+    if std::fs::read_to_string(&path).map(|s| s != index).unwrap_or(true) {
+        if let Err(e) = std::fs::write(&path, index) {
+            log::warn!("icons: {}: {e}", path.display());
+            return;
+        }
+    }
+    settings.set_gtk_icon_theme_name(Some(ICON_THEME));
 }
 
 thread_local! {
@@ -184,6 +208,7 @@ pub fn apply(settings: &Settings) {
         ThemeMode::Dark => adw::ColorScheme::ForceDark,
     });
     apply_accent(settings);
+    crate::anim::set_pointer_glow(settings.pointer_glow);
     if let Some(gs) = gtk::Settings::default() {
         // Also respects the system preference if they are turned off.
         if !settings.animations {

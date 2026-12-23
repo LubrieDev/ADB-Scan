@@ -152,6 +152,8 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     look.add(&intensity_row);
     let anim = adw::SwitchRow::builder().title(tr("Animations")).subtitle(tr("Transitions, smooth charts and animated indicators")).active(s.animations).build();
     look.add(&anim);
+    let glow = adw::SwitchRow::builder().title(tr("Light under the pointer")).subtitle(tr("Cards, buttons and header icons light up where the pointer passes and when clicked")).active(s.pointer_glow).build();
+    look.add(&glow);
     general.add(&look);
 
     let resid = adw::PreferencesGroup::builder().title(tr("Background")).build();
@@ -492,6 +494,14 @@ pub fn show(ctx: &Rc<Ctx>, parent: &gtk::Widget) {
     bind_switch!(lc_save, logcat_save_sessions);
     {
         let c = ctx.clone();
+        glow.connect_active_notify(move |r| {
+            c.settings.borrow_mut().pointer_glow = r.is_active();
+            crate::anim::set_pointer_glow(r.is_active());
+            c.save_settings();
+        });
+    }
+    {
+        let c = ctx.clone();
         anim.connect_active_notify(move |r| {
             c.settings.borrow_mut().animations = r.is_active();
             if let Some(gs) = gtk::Settings::default() {
@@ -632,7 +642,10 @@ pub fn set_autostart(enable: bool) -> std::io::Result<()> {
         }
         return Ok(());
     }
-    let exe = std::env::current_exe()?;
+    let exe = match adbscan_core::appimage::current() {
+        Some(image) => image.file.clone(),
+        None => std::env::current_exe()?,
+    };
     // If it is installed, the system launcher is used.
     let exec = if exe.starts_with("/usr") { "adb-scan".to_string() } else { format!("\"{}\"", exe.display()) };
     let icon = paths::ICON_APP;

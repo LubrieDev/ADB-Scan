@@ -66,7 +66,7 @@ impl StabilityPage {
         let tabs = adw::ViewStack::new();
         let switcher = adw::ViewSwitcher::builder().stack(&tabs).policy(adw::ViewSwitcherPolicy::Wide).build();
         switcher.set_halign(gtk::Align::Center);
-        let apps = RowList::filling(Some(("go-next-symbolic", tr("Open in Apps"))));
+        let apps = RowList::filling(Some(("adb-go-next-symbolic", tr("Open in Apps"))));
         tabs.add_titled_with_icon(&apps.root, Some("apps"), tr("By app"), "adb-package-symbolic");
         let incidents = RowList::filling(None);
         tabs.add_titled_with_icon(&incidents.root, Some("all"), tr("Every incident"), "adb-list-symbolic");

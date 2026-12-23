@@ -5,13 +5,13 @@
 
 /* --- Typography ----------------------------------------------------------
    A neutral grotesque, with body text at a regular weight and headers only
-   slightly heavier. Inter is used when installed; without it Cantarell or
-   Ubuntu keep the layout. */
+   slightly heavier. Fluvent comes inside the program (fonts.rs); characters
+   it lacks, such as Greek or Cyrillic, come from the fonts after it. */
 window,
 popover,
 menu,
 tooltip {
-  font-family: "Inter", "Inter Display", Cantarell, Ubuntu, sans-serif;
+  font-family: "Fluvent Sans Serif", "Inter", "Inter Display", Cantarell, Ubuntu, sans-serif;
   font-size: 11pt;
 }
 window {
@@ -58,7 +58,7 @@ statuspage .description {
 }
 .mono,
 .monospace {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: "Fluvent Mono", "JetBrains Mono", "Fira Code", monospace;
 }
 .section-title {
   font-size: 1em;
@@ -140,6 +140,35 @@ windowcontrols > button:hover > image,
 windowcontrols > button:active > image {
   opacity: 1;
 }
+/* Window control glyphs are ADB Scan's own (assets/icons, adb-window-*), so
+   they look the same with any desktop icon theme. GTK asks that theme for
+   `window-*-symbolic` by name, so its glyph is shrunk away and ours is painted
+   on the same node, which keeps the colour and the dimming above. */
+windowcontrols > button.minimize > image,
+windowcontrols > button.maximize > image,
+windowcontrols > button.close > image {
+  -gtk-icon-size: 16px;
+  -gtk-icon-transform: scale(0);
+  min-width: 16px;
+  min-height: 16px;
+  margin: 0;
+  padding: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+}
+windowcontrols > button.minimize > image {
+  background-image: -gtk-icontheme("adb-window-minimize-symbolic");
+}
+windowcontrols > button.maximize > image {
+  background-image: -gtk-icontheme("adb-window-maximize-symbolic");
+}
+window.maximized windowcontrols > button.maximize > image {
+  background-image: -gtk-icontheme("adb-window-restore-symbolic");
+}
+windowcontrols > button.close > image {
+  background-image: -gtk-icontheme("adb-window-close-symbolic");
+}
 /* Header icon buttons (anim::glow_button): plain icons in a 32 px circle.
    The hover light is drawn by the overlay, so the button itself stays clear
    on hover; pressed or open (a menu showing) it keeps a quiet disc. */
@@ -152,8 +181,13 @@ headerbar .glow-button > button {
   background: transparent;
   box-shadow: none;
 }
+/* Without the light under the pointer, a plain hover disc. */
 headerbar button.glow-button:hover,
 headerbar .glow-button > button:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+.pointer-glow headerbar button.glow-button:hover,
+.pointer-glow headerbar .glow-button > button:hover {
   background: transparent;
 }
 headerbar button.glow-button:active,
@@ -622,14 +656,14 @@ levelbar.usage.critical block.filled {
 
 /* --- Logcat and terminal ------------------------------------------------- */
 .console {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: "Fluvent Mono", "JetBrains Mono", "Fira Code", monospace;
   font-size: 0.88em;
   padding: 10px 12px;
   border-radius: 10px;
   background: @ui_field;
 }
 .log-row {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: "Fluvent Mono", "JetBrains Mono", "Fira Code", monospace;
   font-size: 0.86em;
   padding: 1px 8px;
 }
@@ -701,7 +735,7 @@ levelbar.usage.critical block.filled {
   border-radius: 8px;
 }
 .kbd {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: "Fluvent Mono", "JetBrains Mono", "Fira Code", monospace;
   font-size: 0.82em;
   padding: 1px 6px;
   border-radius: 5px;
@@ -839,7 +873,7 @@ button.data-choice:not(:checked):hover > * {
   color: @accent_color;
 }
 .secret-value {
-  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-family: "Fluvent Mono", "JetBrains Mono", "Fira Code", monospace;
 }
 .secret-value.masked {
   opacity: 0.55;
@@ -905,6 +939,13 @@ button.panel-action {
 button.panel-action label {
   font-size: 0.8em;
   font-weight: 500;
+}
+
+/* --- Check marks ---------------------------------------------------------
+   libadwaita paints this one from its own file, not from the icon theme. */
+checkbutton > check:checked,
+.check:checked {
+  -gtk-icon-source: -gtk-icontheme("check-symbolic");
 }
 
 /* --- Scrollbars ----------------------------------------------------------- */

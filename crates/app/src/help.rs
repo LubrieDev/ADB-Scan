@@ -58,7 +58,13 @@ pub fn about(parent: &gtk::Widget) {
         .build();
     about.add_credit_section(Some(tr("Special thanks")), &[tr("Claude Desktop: inspiration for the interface design")]);
     about.add_credit_section(Some(tr("Inspired by")), &["ADBKit"]);
-    about.add_credit_section(Some(tr("Components")), &[tr("GTK 4, libadwaita and VTE"), "Android platform-tools (adb, fastboot)", "scrcpy (Genymobile)", tr("Lucide icons (ISC) and Adwaita (CC BY-SA)")]);
+    about.add_credit_section(Some(tr("Components")), &[tr("GTK 4, libadwaita and VTE"), "Android platform-tools (adb, fastboot)", "scrcpy (Genymobile)", tr("Icons of the Design system (GPL-3.0)"), tr("Fluvent typeface (SIL Open Font License 1.1)")]);
+    about.add_legal_section(
+        "Fluvent",
+        Some("Copyright 2026 The Fluvent Project Authors (https://github.com/LubrieDev/Fluvent)"),
+        gtk::License::Custom,
+        Some("This Font Software is licensed under the <a href=\"https://openfontlicense.org\">SIL Open Font License, Version 1.1</a>."),
+    );
     about.add_legal_section(
         "Claude",
         None,

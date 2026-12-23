@@ -72,7 +72,6 @@ assets = [
     ["../../README.md", "usr/share/doc/adb-scan/", "644"],
     ["../../docs/USAGE.md", "usr/share/doc/adb-scan/", "644"],
     ["../../docs/LIMITATIONS.md", "usr/share/doc/adb-scan/", "644"],
-    ["../../assets/icons/LICENSE-lucide", "usr/share/doc/adb-scan/", "644"],
 ]
 
 # RPM package for Fedora: `cargo generate-rpm -p crates/app` after the release
@@ -108,7 +107,6 @@ assets = [
     { source = "README.md", dest = "/usr/share/doc/adb-scan/README.md", mode = "644", doc = true },
     { source = "docs/USAGE.md", dest = "/usr/share/doc/adb-scan/USAGE.md", mode = "644", doc = true },
     { source = "docs/LIMITATIONS.md", dest = "/usr/share/doc/adb-scan/LIMITATIONS.md", mode = "644", doc = true },
-    { source = "assets/icons/LICENSE-lucide", dest = "/usr/share/licenses/adb-scan/LICENSE-lucide", mode = "644", doc = true },
     { source = "LICENSE", dest = "/usr/share/licenses/adb-scan/LICENSE", mode = "644", doc = true },
 ]
 

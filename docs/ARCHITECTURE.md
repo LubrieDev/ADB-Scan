@@ -32,6 +32,7 @@ screen: the tests use real outputs captured from a REDMAGIC 11S Pro
 | `privacy.rs` | Private mode: `Redactor` hides, in text already prepared for display, the learned serial numbers and networks (literals of 4+ characters) and the IPs/MACs recognised by their shape (without confusing times, dates or versions). Display only. |
 | `security.rs` | Audit script (read-only) and its evaluation: findings, severity, packages involved and score. |
 | `battery_usage.rs` | Per-app usage (`dumpsys batterystats --usage`, only the periods on battery), wakelocks and background tasks (the `Job …` lines; summary of `--charged` filtered on the phone) and the alarms that wake the phone per app (`dumpsys alarm`, its `Alarm Stats` since Android started). Three read-only queries in parallel; UID → package with `pm list packages -U`. |
+| `appimage.rs` | Running from an AppImage: the `.AppImage` file that restarting and autostart use. The app side (`appimage.rs` in `crates/app`) points GLib and GdkPixbuf at the bundled files at startup, without leaving variables for the programs ADB Scan starts. |
 | `apk.rs` | APK reader: binary manifest and `resources.arsc` for the display name (in the interface language when available), version, SDK and ABIs. `manifest_summary` reads the components (activities, services, receivers, providers) with their effective export and permission. |
 | `link.rs` | **The physical link** (read-only). PC side from sysfs: speed, lanes, the port and its USB 3 companion (`peer`), hubs, controller (PCI name from `pci.ids`), ACPI location, over-current, LPM and, when Linux has a `typec` class for the port, the cable's e-marker (USB PD cable VDOs: passive/active, copper/optical, rated speed, current, length). Phone side from `dumpsys usb`/`dumpsys battery`/properties: roles, modes, moisture detection, compliance warnings, current offered and the USB event log (`stability`). `assess` turns both into deductions marked as read or probable and a list of findings; `LinkWatch` counts drops off the bus and compares each phone's speed with the best it reached. The speed test (`Adb::speed_test`) sends 128 MB of incompressible data to `/data/local/tmp` and back; `SpeedRecord` keeps the latest ones in the settings. `charge_now` reads the battery's live current and voltage and the charge limit (`charge_control_end_threshold`) to tell charging, paused at the limit, full and on battery apart. |
 | `controls.rs` | **Controls that change the phone** (also the private DNS, the readability settings of Settings → Accessibility and the control profiles, see below) (Wi-Fi, mobile data, Bluetooth, airplane mode, location, brightness, volume, Do Not Disturb…), kept apart from everything else. Read-only state reading (~0.2 s); fixed commands chosen by Android version, without user text; after each change the state is read again to confirm Android applied it. |
@@ -354,23 +355,35 @@ They only move when the state changes, never permanently:
 
 | Icon | State | Technique |
 | --- | --- | --- |
-| Box (Apps) | Selected → open | `PackageIcon`: Lucide `package` geometry drawn with Cairo; the flaps rotate on their hinges (`AdwTimedAnimation`, 320/220 ms). Closed is identical to the icon. |
+| Box (Apps) | Selected → open | `PackageIcon`: the geometry of Design's `package` drawn with Cairo; the flaps rotate on their hinges (`AdwTimedAnimation`, 320/220 ms). Closed is identical to the icon. |
 | Terminal | Section open → the `_` blinks | `TerminalIcon`: frame and cursor SVGs stacked; opacity `@keyframes` only on the cursor layer. |
 | Refresh | Reload in progress → they spin | `busy` class and `-gtk-icon-transform`. |
-| Sections with an active Lucide variant | Section open → switches to it and plays its gesture | `SectionIcon`: the two stacked SVGs crossfade (opacity, 220 ms) and the active one plays a `@keyframes` (class `play`). Overview → grid, Device → vibrating, Performance → beating heart, Battery → charging, Files → open folder (jump), Screen → monitor with “play” (flicker), Logcat → scroll with text (rises), Security → shield with a check mark (stamped). |
+| Sections with an active variant | Section open → switches to it and plays its gesture | `SectionIcon`: the two stacked SVGs crossfade (opacity, 220 ms) and the active one plays a `@keyframes` (class `play`). Overview → grid, Device → vibrating, Performance → beating heart, Battery → charging, Files → open folder (jump), Screen → monitor with “play” (flicker), Logcat → page with text (rises), Security → shield with a check mark (stamped). |
 | Network | Section open → the arcs light up from the inside out | Wi-Fi in four layers (`adb-wifi-dot/arc1/arc2/arc3`) with `animation-delay`. |
 | Other sections | Section open → a gesture | Controls slide, Remote and Data get pressed, History turns back once, Flasher (USB) plugs in, Tools (wrench) turns. |
 | Preferences | Hover → the gear turns 60° | `transition` of `-gtk-icon-transform`. |
 
 GTK paints symbolic SVGs as textures, so CSS cannot animate an inner stroke:
 that is why the cursor and the Wi-Fi arcs are separate SVGs, the box is drawn
-and state changes crossfade two icons. The new icons come from
-`lucide-static@1.77.0` converted with `picosvg` (stroke to outline, `#bebebe`
-fill), like the others. With “Animations” turned off or the system's reduced
+and state changes crossfade two icons. The icons come from the
+Design repository: `scripts/import-icons.py <path to Design>` turns their
+strokes into outlines (GTK only colours fills) and writes them under the names
+the code uses; the tables at its start say which drawing is which. The icons
+GTK and libadwaita ask for by name (list arrows, search and number fields)
+come from the same drawings, as an icon theme (`assets/icons/ADB-Scan`) that
+`theme.rs` puts before the desktop's in this process only. With “Animations” turned off or the system's reduced
 motion (`gtk-enable-animations`) libadwaita jumps to the final state and GTK
 does not run CSS animations. GTK 4.14 does not support the
 `prefers-reduced-motion` CSS query; that system setting arrives through
 `gtk-enable-animations`.
+
+### Typeface
+
+`fonts.rs` embeds Fluvent (`assets/fonts`), writes it to the cache with its
+license and adds it to the process: with Fontconfig on Linux, with Pango
+(1.56 or newer) on Windows. Nothing is installed on the system. To update it,
+copy the files from the Fluvent repository; `*-Variable.ttf` are its
+`fonts/variable/*[wght].ttf`.
 
 ## Building without `-dev` packages
 

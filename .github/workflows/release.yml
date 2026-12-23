@@ -2,7 +2,7 @@
 # checks that the tag matches Cargo.toml, builds the .deb with cargo-deb and
 # the .rpm (Fedora) with cargo-generate-rpm from the same binary, installs the
 # .rpm once in a Fedora container, and attaches both to a new GitHub Release.
-# Then it builds the Flatpak and attaches the .flatpak file to that release.
+# Then it builds the Flatpak and the AppImage and attaches them to that release.
 name: Release
 
 on:
@@ -106,6 +106,59 @@ jobs:
           generate_release_notes: true
           # v1.2.0-beta.1 and the like are published as pre-releases, which
           # the app's update check does not offer.
+          prerelease: ${{ contains(github.ref_name, '-') }}
+
+  appimage:
+    name: Build the AppImage and attach it to the release
+    # After the job above, which checks the tag against Cargo.toml.
+    needs: linux
+    # The libraries of this Ubuntu go inside: a newer one would need a newer
+    # glibc on the user's system.
+    runs-on: ubuntu-24.04
+    permissions:
+      # Upload the AppImage to the release.
+      contents: write
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config squashfs-tools \
+            libgtk-4-dev libadwaita-1-dev libvte-2.91-gtk4-dev \
+            libglib2.0-bin libglib2.0-dev-bin librsvg2-common webp-pixbuf-loader dconf-gsettings-backend
+
+      - name: Build the AppImage
+        run: scripts/build-appimage.sh
+
+      # A clean Fedora without GTK 4: a library missing from the AppImage
+      # stops here. Extracted, since the container has no FUSE.
+      - name: Start it on Fedora
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" fedora:latest sh -euc '
+            dnf install -y --setopt=install_weak_deps=False libX11 libX11-xcb libxcb libwayland-client \
+              fontconfig freetype harfbuzz fribidi libglvnd-egl libglvnd-glx mesa-libgbm libdrm \
+              expat zlib-ng-compat gmp libgpg-error libcom_err libstdc++
+            if rpm -q gtk4; then exit 1; fi
+            cd /tmp
+            /dist/*.AppImage --appimage-extract >/dev/null
+            squashfs-root/AppRun --version
+          '
+
+      - name: Attach it to the release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: ADB Scan ${{ github.ref_name }}
+          files: dist/*.AppImage
+          fail_on_unmatched_files: true
           prerelease: ${{ contains(github.ref_name, '-') }}
 
   flatpak:

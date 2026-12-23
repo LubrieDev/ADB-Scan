@@ -309,9 +309,13 @@ fn linux_package() -> Option<Platform> {
     }
 }
 
-/// The running executable. On Linux, once the package is replaced, the
+/// The running executable (in an AppImage, the `.AppImage` file). On Linux, once the package is replaced, the
 /// kernel reports the old file as “… (deleted)”.
 pub fn running_exe() -> Option<PathBuf> {
+    // The program inside an AppImage goes away with its mount.
+    if let Some(image) = crate::appimage::current() {
+        return Some(image.file.clone());
+    }
     let exe = std::env::current_exe().ok()?;
     let text = exe.to_string_lossy();
     Some(match text.strip_suffix(" (deleted)") {
