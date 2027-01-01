@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only
+     The pictures of docs/images/. render.py opens it as ?plate=cover&theme=dark&design=file:///…/Design&fonts=file:///…/Fluvent/fonts
+     A picture is a window over a capture: data-box holds the CSS pixels it shows, x0 y0 x1 y1. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADB Scan: plates</title>
+<style>
+  body { margin: 0; }
+  .plate { zoom: 1.25; position: relative; box-sizing: border-box; width: 1280px; padding: 80px; overflow: hidden; background: var(--ds-window); color: var(--ds-text); }
+  .plate:not(.on) { display: none; }
+  h1 { margin: 0 0 0 -4px; font: 500 144px/1 "Fluvent Serif", serif; white-space: nowrap; }
+  p { margin: 24px 0 0; color: var(--ds-text-dim); font: 32px/1.35 "Fluvent Sans Serif", sans-serif; }
+  .tag { position: absolute; top: 80px; right: 80px; margin: 0; color: var(--ds-text-dim); font: 24px "Fluvent Mono", monospace; }
+  .picture { position: relative; flex: none; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--ds-border-strong), var(--ds-shadow-float); }
+  .wide { margin-top: 56px; }
+  .side { display: flex; align-items: center; justify-content: space-between; }
+
+  [data-plate="cover"] { height: 960px; }
+  [data-plate="cover"] h1 { font-size: 168px; }
+  [data-plate="cover"] .picture { position: absolute; }
+  [data-plate="cover"] .back { left: 80px; top: 376px; }
+  [data-plate="cover"] .front { left: 300px; top: 468px; }
+
+  /* GitHub asks for 1280 x 640. The window runs off the bottom and the right. */
+  [data-plate="social"] { zoom: 1; height: 640px; }
+  [data-plate="social"] h1 { margin-top: 96px; font-size: 118px; }
+  [data-plate="social"] .picture { position: absolute; left: 660px; top: 80px; }
+
+  [data-plate="themes"] img + img { clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%); }
+</style>
+</head>
+<body>
+<section class="plate" data-plate="cover">
+  <h1>ADB Scan</h1>
+  <p>Your Android device on the desktop, over ADB and fastboot</p>
+  <div class="tag">Linux · Windows</div>
+  <div class="picture back" data-capture="performance" data-scheme="other" data-box="0 0 1232 842" data-width="860"></div>
+  <div class="picture front" data-capture="overview" data-box="0 0 1232 842" data-width="900"></div>
+</section>
+
+<section class="plate" data-plate="social">
+  <h1>ADB Scan</h1>
+  <p>Android devices over<br>ADB and fastboot</p>
+  <div class="picture" data-capture="overview" data-box="0 0 1232 842" data-width="900"></div>
+</section>
+
+<section class="plate" data-plate="themes">
+  <h1>Light &amp; dark</h1>
+  <p>It follows the desktop, or the theme you choose</p>
+  <div class="picture wide" data-capture="overview" data-scheme="both" data-box="0 0 1232 842" data-width="1120"></div>
+</section>
+
+<section class="plate" data-plate="live">
+  <h1>Live</h1>
+  <p>Processor, memory, storage and temperature as they change</p>
+  <div class="tag">every 500 ms</div>
+  <div class="picture wide" data-capture="overview" data-box="308 276 1220 630" data-width="1120"></div>
+</section>
+
+<section class="plate" data-plate="apps">
+  <div class="side">
+    <div><h1>Apps</h1><p>Stop, disable, extract<br>or remove them</p></div>
+    <div class="picture" data-capture="apps" data-box="720 60 1232 598" data-width="560"></div>
+  </div>
+</section>
+
+<section class="plate" data-plate="control">
+  <h1>Control</h1>
+  <p>Its quick settings, from the desktop</p>
+  <div class="picture wide" data-capture="control" data-box="334 382 1194 812" data-width="1120"></div>
+</section>
+
+<section class="plate" data-plate="screen">
+  <h1>Screen</h1>
+  <p>Mirror and record it with scrcpy</p>
+  <div class="picture wide" data-capture="screen" data-box="340 74 1188 508" data-width="1120"></div>
+</section>
+
+<section class="plate" data-plate="security">
+  <h1>Security</h1>
+  <p>An audit with a score and each risk explained</p>
+  <div class="tag">no root</div>
+  <div class="picture wide" data-capture="security" data-box="308 56 1220 462" data-width="1120"></div>
+</section>
+
+<script>
+const params = new URLSearchParams(location.search);
+const theme = params.get('theme');
+document.documentElement.dataset.theme = theme;
+document.head.insertAdjacentHTML('afterbegin', `<link rel="stylesheet" href="${params.get('design')}/tokens/web/design.css">`);
+// Design carries its own copy of the typefaces, which may be older.
+for (const name of ['Serif', 'Sans Serif', 'Mono']) {
+  const file = `${params.get('fonts')}/Fluvent${name.replace(' ', '')}[wght].ttf`;
+  document.fonts.add(new FontFace(`Fluvent ${name}`, `url("${file}")`, { weight: '400 700' }));
+}
+document.querySelector(`[data-plate="${params.get('plate')}"]`).classList.add('on');
+const other = theme === 'dark' ? 'light' : 'dark';
+for (const box of document.querySelectorAll('.on [data-capture]')) {
+  const [x0, y0, x1, y1] = box.dataset.box.split(' ').map(Number);
+  const s = box.dataset.width / (x1 - x0);
+  box.style.width = `${box.dataset.width}px`;
+  box.style.height = `${Math.round((y1 - y0) * s)}px`;
+  const schemes = { other: [other], both: ['light', 'dark'] }[box.dataset.scheme] ?? [theme];
+  for (const scheme of schemes) {
+    const img = document.createElement('img');
+    img.src = `../../docs/images/app/${box.dataset.capture}-${scheme}.png`;
+    img.style.cssText = `position:absolute; max-width:none; width:${1232 * s}px; left:${-x0 * s}px; top:${-y0 * s}px`;
+    box.append(img);
+  }
+}
+</script>
+</body>
+</html>

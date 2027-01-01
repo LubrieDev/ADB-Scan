@@ -1141,7 +1141,7 @@ button.busy image {
 .anim-history.play {
   animation: adb-rewind 650ms ease-out;
 }
-/* Flasher: the USB plugs in */
+/* Flasher: the image goes into the chip */
 .anim-flasher.play {
   animation: adb-plug 420ms ease-out;
 }

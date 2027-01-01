@@ -132,3 +132,10 @@ The screenshots in the metainfo point to `docs/screenshots/` at the release's
 tag: if they change, update the tag in their URLs. They are taken from an
 Android emulator in capture mode (see `docs/ARCHITECTURE.md`), at twice the
 size (`ADB_SCAN_SHOT_SCALE=2`), so they show no personal data.
+
+The pictures of the README and the social preview are in `docs/images/`. They
+are plates (`scripts/showcase/plates.html`) over captures of an emulator. To
+take them again: `python3 scripts/showcase/capture.py`, then
+`python3 scripts/showcase/render.py` (each script says what it needs).
+`docs/images/social-preview.png` is uploaded by hand, in the repository
+settings on GitHub.

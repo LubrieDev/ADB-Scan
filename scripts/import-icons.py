@@ -29,14 +29,14 @@ SIDE = 21.0
 ICONS = {
     "activity": "performance", "airplane-mode": "airplane", "alarm": "alarm", "arrow-left": "back",
     "arrow-up": "arrow_up", "audio-volume-high": "volume", "audio-volume-low": "volume_low",
-    "battery": "battery", "battery-full": "battery", "battery-warning": "battery_low", "battery-charging": "battery_charging", "battery-low": "battery_low",
+    "battery": "battery", "battery-full": "battery", "battery-warning": "battery_low", "battery-charging": "battery_charging",
     "battery-medium": "battery", "bell-ring": "bell", "bluetooth": "bluetooth", "call-start": "call",
     "call-stop": "call_end", "channel-secure": "lock", "camera-photo": "camera", "camera-video": "video", "chart-line": "chart",
     "chevron-down": "chevron_down", "circle-x": "error", "copy": "copy", "cpu": "cpu",
     "dialog-information": "info", "dialog-warning": "warning", "display-brightness": "sun", "document-edit": "edit",
-    "document-open-recent": "clock", "document-save": "save", "edit-clear": "eraser",
+    "document-save": "save", "edit-clear": "eraser",
     "edit-delete": "trash", "edit-find": "search", "edit-paste": "clipboard", "ellipsis-vertical": "more",
-    "emblem-important": "bell_off", "emblem-ok": "check", "eraser": "eraser", "eye-off": "eye_off",
+    "emblem-ok": "check", "eye-off": "eye_off",
     "file-text": "file_text", "folder": "folder", "folder-open": "folder_open", "globe": "globe",
     "go-home": "home", "go-next": "chevron", "go-previous": "back", "go-up": "arrow_up",
     "hard-drive": "storage", "heart-pulse": "stability", "history": "history", "house": "home",
@@ -46,7 +46,7 @@ ICONS = {
     "media-playback-pause": "pause", "media-playback-start": "play", "media-playback-stop": "stop", "media-record": "record",
     "media-skip-backward": "skip_previous", "media-skip-forward": "skip_next", "memory-stick": "memory",
     "monitor": "monitor", "monitor-play": "mirror", "monitor-smartphone": "devices", "network": "network", "network-wired": "network",
-    "night-light": "moon", "object-rotate-right": "redo", "package": "package", "palette": "palette",
+    "night-light": "moon", "package": "package", "palette": "palette",
     "panel-left": "panel_left", "power-profile-performance": "rocket", "refresh-cw": "refresh",
     "save": "save", "screen-shared": "cast", "scroll": "log", "scroll-text": "file_text", "search": "search",
     "security-high": "shield_check", "security-low": "shield", "security-medium": "shield", "send-to": "send", "settings": "settings", "shield": "shield",
@@ -56,10 +56,22 @@ ICONS = {
     "star": "star", "starred": "star_on", "system-lock-screen": "lock", "system-reboot": "restore",
     "system-shutdown": "power", "system-software-install": "download", "tablet-smartphone": "devices",
     "thermometer": "thermometer", "triangle-alert": "warning", "usb": "usb", "vibrate": "vibrate",
-    "video-display": "mirror", "view-app-grid": "grid", "view-more": "more", "view-reveal": "eye", "weather-clear": "sun",
-    "timer": "timer", "upload": "upload", "chat": "chat",
+    "video-display": "mirror", "view-more": "more", "view-reveal": "eye",
+    "timer": "timer", "upload": "upload",
     "wifi": "wifi", "wifi-arc1": ("wifi", 0), "wifi-arc2": ("wifi", 1), "wifi-arc3": ("wifi", 2),
     "wifi-dot": ("wifi", 3), "wrench": "wrench",
+    # Named after their drawing; "night-light" was already the moon.
+    "accessibility": "accessibility", "archive": "archive", "auto-rotate": "auto_rotate", "automation": "automation", "autoscroll": "autoscroll",
+    "battery-saver": "battery_saver", "block": "block", "brightness-auto": "brightness_auto", "calendar": "calendar", "chat-text": "chat_text",
+    "clear-cache": "clear_cache", "clear-data": "clear_data", "close-all": "close_all", "code": "code", "contact": "contact", "critical": "critical",
+    "data-saver": "data_saver", "default-apps": "default_apps", "device-unauthorized": "device_unauthorized", "diagnosis": "diagnosis", "diff":
+    "diff", "do-not-disturb": "do_not_disturb", "fastboot": "fastboot", "flash-image": "flash_image", "flashlight": "flashlight", "folder-add":
+    "folder_add", "frame-rate": "frame_rate", "frequency": "frequency", "gauge": "gauge", "gpu": "gpu", "hotspot": "hotspot", "layers": "layers",
+    "link-off": "link_off", "microphone": "microphone", "mobile-data": "mobile_data", "music": "music", "nfc": "nfc", "night-light-warm":
+    "night_light", "overlay": "overlay", "package-extract": "package_extract", "package-install": "package_install", "package-remove":
+    "package_remove", "processes": "processes", "recents": "recents", "recovery": "recovery", "remote-control": "remote_control", "screen-off":
+    "screen_off", "screen-timeout": "screen_timeout", "screen-wake": "screen_wake", "send-to-device": "send_to_device", "sensors": "sensors",
+    "superuser": "superuser", "text-size": "text_size", "touch-hold": "touch_hold",
 }
 
 # Icons that GTK and libadwaita ask for by name: arrows of the lists, search

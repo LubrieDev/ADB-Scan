@@ -213,9 +213,9 @@ impl MirrorPage {
             ("adb-audio-volume-low-symbolic", "Vol −", "KEYCODE_VOLUME_DOWN"),
             ("adb-go-home-symbolic", tr("Home"), "KEYCODE_HOME"),
             ("adb-go-previous-symbolic", tr("Back"), "KEYCODE_BACK"),
-            ("adb-view-app-grid-symbolic", tr("Recent"), "KEYCODE_APP_SWITCH"),
-            ("adb-weather-clear-symbolic", tr("Wake up"), "KEYCODE_WAKEUP"),
-            ("adb-night-light-symbolic", tr("Sleep"), "KEYCODE_SLEEP"),
+            ("adb-recents-symbolic", tr("Recent"), "KEYCODE_APP_SWITCH"),
+            ("adb-screen-wake-symbolic", tr("Wake up"), "KEYCODE_WAKEUP"),
+            ("adb-screen-off-symbolic", tr("Sleep"), "KEYCODE_SLEEP"),
         ] {
             let b = util::pill_button(icon, text);
             let c = ctx.clone();

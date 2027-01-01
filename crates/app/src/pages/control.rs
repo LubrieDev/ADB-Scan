@@ -22,8 +22,8 @@ pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
     switcher.set_margin_top(10);
     let tabs: Vec<(&'static str, Rc<dyn Page>)> = vec![("controls", super::controls::build(ctx)), ("remote", super::remote::build(ctx)), ("automations", super::automations::build(ctx))];
     stack.add_titled_with_icon(&tabs[0].1.widget(), Some("controls"), tr("Quick settings"), "adb-sliders-horizontal-symbolic");
-    stack.add_titled_with_icon(&tabs[1].1.widget(), Some("remote"), tr("Remote"), "adb-monitor-smartphone-symbolic");
-    stack.add_titled_with_icon(&tabs[2].1.widget(), Some("automations"), tr("Automations"), "adb-alarm-symbolic");
+    stack.add_titled_with_icon(&tabs[1].1.widget(), Some("remote"), tr("Remote"), "adb-remote-control-symbolic");
+    stack.add_titled_with_icon(&tabs[2].1.widget(), Some("automations"), tr("Automations"), "adb-automation-symbolic");
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     root.append(&switcher);
     root.append(&stack);

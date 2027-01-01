@@ -47,7 +47,7 @@ fn sev_icon(s: Severity) -> (&'static str, &'static str) {
         Severity::Info => ("adb-info-symbolic", "dim"),
         Severity::Low => ("adb-info-symbolic", "severity-low"),
         Severity::Medium => ("adb-dialog-warning-symbolic", "severity-medium"),
-        Severity::High => ("adb-triangle-alert-symbolic", "severity-high"),
+        Severity::High => ("adb-critical-symbolic", "severity-high"),
     }
 }
 

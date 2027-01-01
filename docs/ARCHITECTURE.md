@@ -360,7 +360,7 @@ They only move when the state changes, never permanently:
 | Refresh | Reload in progress → they spin | `busy` class and `-gtk-icon-transform`. |
 | Sections with an active variant | Section open → switches to it and plays its gesture | `SectionIcon`: the two stacked SVGs crossfade (opacity, 220 ms) and the active one plays a `@keyframes` (class `play`). Overview → grid, Device → vibrating, Performance → beating heart, Battery → charging, Files → open folder (jump), Screen → monitor with “play” (flicker), Logcat → page with text (rises), Security → shield with a check mark (stamped). |
 | Network | Section open → the arcs light up from the inside out | Wi-Fi in four layers (`adb-wifi-dot/arc1/arc2/arc3`) with `animation-delay`. |
-| Other sections | Section open → a gesture | Controls slide, Remote and Data get pressed, History turns back once, Flasher (USB) plugs in, Tools (wrench) turns. |
+| Other sections | Section open → a gesture | Controls slide, Remote and Data get pressed, History turns back once, Flasher (chip) plugs in, Tools (wrench) turns. |
 | Preferences | Hover → the gear turns 60° | `transition` of `-gtk-icon-transform`. |
 
 GTK paints symbolic SVGs as textures, so CSS cannot animate an inner stroke:

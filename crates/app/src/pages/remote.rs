@@ -106,7 +106,7 @@ impl RemotePage {
             .description(tr("The SMS opens already written in the messaging app: Android does not allow sending it over ADB, so you send it on the device"))
             .build();
         let url = adw::EntryRow::builder().title(tr("Link (https://…)")).input_purpose(gtk::InputPurpose::Url).build();
-        let open = util::pill_button("adb-send-to-symbolic", tr("Open on the device"));
+        let open = util::pill_button("adb-send-to-device-symbolic", tr("Open on the device"));
         open.set_valign(gtk::Align::Center);
         url.add_suffix(&open);
         send.add(&url);

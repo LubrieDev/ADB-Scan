@@ -59,7 +59,7 @@ impl FlasherPage {
         // Status
         let status = adw::PreferencesGroup::builder().title(tr("Status")).build();
         let state_row = adw::ActionRow::builder().title(tr("No device in fastboot")).build();
-        state_row.add_prefix(&util::icon("adb-system-software-install-symbolic"));
+        state_row.add_prefix(&util::icon("adb-fastboot-symbolic"));
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Read variables"));
         refresh.add_css_class("flat");
         refresh.set_valign(gtk::Align::Center);
@@ -173,7 +173,7 @@ impl FlasherPage {
         // Sideload
         let side = adw::PreferencesGroup::builder().title(tr("Sideload (recovery)")).description(tr("Sends an OTA update or a recovery ZIP with adb sideload")).build();
         let sideload_row = adw::ActionRow::builder().title(tr("Send ZIP…")).subtitle(tr("The device must be in “Apply update from ADB”")).activatable(true).build();
-        sideload_row.add_suffix(&util::icon("adb-upload-symbolic"));
+        sideload_row.add_suffix(&util::icon("adb-send-to-device-symbolic"));
         side.add(&sideload_row);
         content.append(&side);
 

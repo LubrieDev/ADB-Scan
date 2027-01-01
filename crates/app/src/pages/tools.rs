@@ -73,7 +73,7 @@ impl ToolsPage {
         pbox.append(&ptop);
         pbox.append(&proc_info);
         pbox.append(&proc_list.root);
-        stack.add_titled_with_icon(&tab(&pbox), Some("procs"), tr("Processes"), "adb-activity-symbolic");
+        stack.add_titled_with_icon(&tab(&pbox), Some("procs"), tr("Processes"), "adb-processes-symbolic");
 
         // Sensors
         let sbox = util::vbox(10);
@@ -84,7 +84,7 @@ impl ToolsPage {
         sensors.set_selection_mode(gtk::SelectionMode::None);
         sbox.append(&srefresh);
         sbox.append(&sensors);
-        stack.add_titled_with_icon(&tab(&sbox), Some("sensors"), tr("Sensors"), "adb-thermometer-symbolic");
+        stack.add_titled_with_icon(&tab(&sbox), Some("sensors"), tr("Sensors"), "adb-sensors-symbolic");
 
         // Services
         let svbox = util::vbox(10);
@@ -92,11 +92,11 @@ impl ToolsPage {
         let service_list = crate::widgets::RowList::new(None);
         svbox.append(&service_search);
         svbox.append(&service_list.root);
-        stack.add_titled_with_icon(&tab(&svbox), Some("services"), tr("Services"), "adb-list-symbolic");
+        stack.add_titled_with_icon(&tab(&svbox), Some("services"), tr("Services"), "adb-layers-symbolic");
 
         // Developer
         let developer = super::developer::build(ctx);
-        stack.add_titled_with_icon(&developer.widget(), Some("developer"), tr("Developer"), "adb-square-terminal-symbolic");
+        stack.add_titled_with_icon(&developer.widget(), Some("developer"), tr("Developer"), "adb-code-symbolic");
 
         let root = util::vbox(0);
         root.append(&switcher);

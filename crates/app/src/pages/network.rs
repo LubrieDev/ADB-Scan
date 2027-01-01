@@ -293,7 +293,7 @@ impl NetworkPage {
             let icon = if i.name.starts_with("wlan") {
                 "adb-wifi-symbolic"
             } else if i.name.starts_with("rmnet") || i.name.starts_with("ccmni") {
-                "adb-activity-symbolic"
+                "adb-mobile-data-symbolic"
             } else {
                 "adb-network-symbolic"
             };

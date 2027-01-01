@@ -206,7 +206,7 @@ impl ConnectionPage {
             .title(tr("Measure the transfer speed"))
             .subtitle(tr("Sends 128 MB to the device and reads them back. Nothing is left on the device."))
             .build();
-        let speed_button = util::pill_button("adb-activity-symbolic", tr("Measure"));
+        let speed_button = util::pill_button("adb-gauge-symbolic", tr("Measure"));
         speed_button.set_valign(gtk::Align::Center);
         speed_row.add_suffix(&speed_button);
         speed.add(&speed_row);
@@ -295,7 +295,7 @@ impl ConnectionPage {
         server.add(&reconnect);
         server.add(&server_info);
         diag_box.append(&server);
-        stack.add_titled_with_icon(&tab(&diag_box), Some("diagnosis"), tr("Diagnosis"), "adb-heart-pulse-symbolic");
+        stack.add_titled_with_icon(&tab(&diag_box), Some("diagnosis"), tr("Diagnosis"), "adb-diagnosis-symbolic");
 
         let root = util::vbox(0);
         root.append(&switcher);

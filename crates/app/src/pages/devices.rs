@@ -151,7 +151,7 @@ fn connected_row(ctx: &Rc<Ctx>, d: &AdbDevice) -> adw::ActionRow {
     row.add_prefix(&util::icon(if d.is_wireless() { "adb-wifi-symbolic" } else { "adb-smartphone-symbolic" }));
     view_suffix(ctx, &row, &d.serial);
     if d.is_wireless() {
-        let b = util::icon_button("adb-circle-x-symbolic", tr("Disconnect"));
+        let b = util::icon_button("adb-link-off-symbolic", tr("Disconnect"));
         b.add_css_class("flat");
         b.set_valign(gtk::Align::Center);
         let (ctx, serial) = (ctx.clone(), d.serial.clone());

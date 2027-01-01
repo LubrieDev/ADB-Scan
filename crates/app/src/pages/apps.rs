@@ -391,7 +391,7 @@ impl AppsPage {
         filter_dd.add_css_class("flat");
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Reload"));
         bar.append(&refresh);
-        let install = util::pill_button("adb-list-add-symbolic", tr("Install APK"));
+        let install = util::pill_button("adb-package-install-symbolic", tr("Install APK"));
         install.add_css_class("suggested-action");
         bar.append(&install);
         bar.append(&super::bulk::menu_button(ctx));
@@ -443,10 +443,10 @@ impl AppsPage {
         batch_box.append(&spacer);
         let batch_buttons: Vec<(gtk::Button, &str)> = vec![
             (util::icon_button("adb-media-playback-stop-symbolic", tr("Force stop")), "stop"),
-            (util::icon_button("adb-edit-clear-symbolic", tr("Clear cache")), "cache"),
-            (util::icon_button("adb-eye-off-symbolic", tr("Disable")), "disable"),
+            (util::icon_button("adb-clear-cache-symbolic", tr("Clear cache")), "cache"),
+            (util::icon_button("adb-block-symbolic", tr("Disable")), "disable"),
             (util::icon_button("adb-emblem-ok-symbolic", tr("Enable")), "enable"),
-            (util::icon_button("adb-save-symbolic", tr("Extract APK")), "pull"),
+            (util::icon_button("adb-package-extract-symbolic", tr("Extract APK")), "pull"),
             (util::icon_button("adb-edit-delete-symbolic", tr("Uninstall")), "uninstall"),
         ];
         for (b, _) in &batch_buttons {
@@ -903,14 +903,14 @@ impl AppsPage {
         };
         add("adb-media-playback-start-symbolic", tr("Open"), "launch", false);
         add("adb-media-playback-stop-symbolic", tr("Stop"), "stop", false);
-        add("adb-edit-clear-symbolic", tr("Clear cache"), "cache", false);
-        add("adb-eraser-symbolic", tr("Clear data"), "clear", true);
+        add("adb-clear-cache-symbolic", tr("Clear cache"), "cache", false);
+        add("adb-clear-data-symbolic", tr("Clear data"), "clear", true);
         if info.enabled == Some(false) {
             add("adb-emblem-ok-symbolic", tr("Enable"), "enable", false);
         } else {
-            add("adb-eye-off-symbolic", tr("Disable"), "disable", false);
+            add("adb-block-symbolic", tr("Disable"), "disable", false);
         }
-        add("adb-save-symbolic", tr("Extract APK"), "pull", false);
+        add("adb-package-extract-symbolic", tr("Extract APK"), "pull", false);
         if info.is_system {
             add("adb-edit-delete-symbolic", tr("Remove (user 0)"), "uninstall-user", true);
         } else {

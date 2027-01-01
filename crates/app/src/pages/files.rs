@@ -74,11 +74,11 @@ pub fn icon_for(e: &FileEntry) -> &'static str {
     }
     let ext = e.name.rsplit('.').next().unwrap_or("").to_lowercase();
     match ext.as_str() {
-        "jpg" | "jpeg" | "png" | "webp" | "gif" | "heic" | "bmp" => "adb-camera-photo-symbolic",
+        "jpg" | "jpeg" | "png" | "webp" | "gif" | "heic" | "bmp" => "adb-images-symbolic",
         "mp4" | "mkv" | "webm" | "3gp" | "mov" => "adb-camera-video-symbolic",
-        "mp3" | "m4a" | "ogg" | "opus" | "flac" | "wav" | "aac" => "adb-audio-volume-high-symbolic",
+        "mp3" | "m4a" | "ogg" | "opus" | "flac" | "wav" | "aac" => "adb-music-symbolic",
         "apk" | "apks" | "xapk" => "adb-package-symbolic",
-        "zip" | "rar" | "7z" | "tar" | "gz" | "xz" => "adb-hard-drive-symbolic",
+        "zip" | "rar" | "7z" | "tar" | "gz" | "xz" => "adb-archive-symbolic",
         "txt" | "log" | "json" | "xml" | "csv" | "md" | "prop" | "conf" | "ini" => "adb-file-text-symbolic",
         _ => "adb-file-text-symbolic",
     }
@@ -166,7 +166,7 @@ impl FilesPage {
         let hidden_btn = gtk::ToggleButton::builder().icon_name("adb-view-reveal-symbolic").tooltip_text(tr("Show hidden files")).active(show_hidden.get()).build();
         hidden_btn.add_css_class("toggle-chip");
         let refresh = util::icon_button("adb-refresh-cw-symbolic", tr("Refresh"));
-        let mkdir = util::icon_button("adb-list-add-symbolic", tr("New folder"));
+        let mkdir = util::icon_button("adb-folder-add-symbolic", tr("New folder"));
         let photos = util::icon_button("adb-images-symbolic", tr("Copy new photos and videos to the laptop"));
         let upload = util::pill_button("adb-upload-symbolic", tr("Up"));
         upload.add_css_class("suggested-action");

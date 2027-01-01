@@ -158,8 +158,8 @@ impl LogcatPage {
         filters.set_margin_top(8);
         let start_btn = gtk::Button::with_label(tr("Start"));
         start_btn.add_css_class("suggested-action");
-        let pause_btn = gtk::ToggleButton::builder().icon_name("adb-media-playback-stop-symbolic").tooltip_text(tr("Pause view")).build();
-        let autoscroll = gtk::ToggleButton::builder().icon_name("adb-arrow-up-symbolic").tooltip_text(tr("Autoscroll")).active(ctx.settings.borrow().logcat_autoscroll).build();
+        let pause_btn = gtk::ToggleButton::builder().icon_name("adb-media-playback-pause-symbolic").tooltip_text(tr("Pause view")).build();
+        let autoscroll = gtk::ToggleButton::builder().icon_name("adb-autoscroll-symbolic").tooltip_text(tr("Autoscroll")).active(ctx.settings.borrow().logcat_autoscroll).build();
         for b in [&pause_btn, &autoscroll] {
             b.add_css_class("toggle-chip");
         }

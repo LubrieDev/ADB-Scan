@@ -54,22 +54,22 @@ pub fn page_defs() -> Vec<PageDef> {
         PageDef { id: "files", title: tr("Files"), icon: "adb-folder-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::files::build },
         PageDef { id: "mirror", title: tr("Screen"), icon: "adb-monitor-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::mirror::build },
         PageDef { id: "control", title: tr("Control"), icon: "adb-sliders-horizontal-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::control::build },
-        PageDef { id: "debloat", title: tr("Preinstalled apps"), icon: "adb-eraser-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::debloat::build },
+        PageDef { id: "debloat", title: tr("Preinstalled apps"), icon: "adb-package-remove-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::debloat::build },
         PageDef { id: "permissions", title: tr("Permissions"), icon: "adb-key-round-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::permissions::build },
         PageDef { id: "storage", title: tr("Storage"), icon: "adb-hard-drive-symbolic", section: tr("Manage"), need: Need::Adb, build: pages::storage::build },
         // Without ADB: always available.
         PageDef { id: "basic", title: tr("Basic analysis"), icon: "adb-search-symbolic", section: tr("Data"), need: Need::Any, build: pages::basic::build },
         PageDef { id: "data", title: tr("Device data"), icon: "adb-smartphone-lock-symbolic", section: tr("Data"), need: Need::Adb, build: pages::data::build },
         PageDef { id: "security", title: tr("Security"), icon: "adb-shield-symbolic", section: tr("Data"), need: Need::Adb, build: pages::security::build },
-        PageDef { id: "changes", title: tr("Device changes"), icon: "adb-document-open-recent-symbolic", section: tr("Data"), need: Need::Adb, build: pages::changes::build },
+        PageDef { id: "changes", title: tr("Device changes"), icon: "adb-diff-symbolic", section: tr("Data"), need: Need::Adb, build: pages::changes::build },
         PageDef { id: "usage", title: tr("Usage"), icon: "adb-chart-line-symbolic", section: tr("Data"), need: Need::Adb, build: pages::usage::build },
         PageDef { id: "stability", title: tr("Stability"), icon: "adb-heart-pulse-symbolic", section: tr("Data"), need: Need::Adb, build: pages::stability::build },
         PageDef { id: "history", title: tr("History"), icon: "adb-history-symbolic", section: tr("Data"), need: Need::Any, build: pages::history::build },
         PageDef { id: "terminal", title: "Terminal", icon: "adb-square-terminal-symbolic", section: tr("Advanced"), need: Need::Any, build: pages::terminal::build },
         PageDef { id: "logcat", title: "Logcat", icon: "adb-scroll-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::logcat::build },
         PageDef { id: "tools", title: tr("Tools"), icon: "adb-wrench-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::tools::build },
-        PageDef { id: "flasher", title: "Flasher", icon: "adb-usb-symbolic", section: tr("Advanced"), need: Need::Any, build: pages::flasher::build },
-        PageDef { id: "root", title: "Root", icon: "adb-key-round-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::root::build },
+        PageDef { id: "flasher", title: "Flasher", icon: "adb-flash-image-symbolic", section: tr("Advanced"), need: Need::Any, build: pages::flasher::build },
+        PageDef { id: "root", title: "Root", icon: "adb-superuser-symbolic", section: tr("Advanced"), need: Need::Adb, build: pages::root::build },
     ]
 }
 
@@ -300,7 +300,6 @@ impl MainWindow {
         side_box.append(&settings_btn);
 
         let side_header = adw::HeaderBar::builder().title_widget(&adw::WindowTitle::new("ADB Scan", "")).build();
-        round_window_controls(side_header.upcast_ref());
         let side_view = adw::ToolbarView::new();
         side_view.add_top_bar(&side_header);
         side_view.set_content(Some(&side_box));
@@ -316,7 +315,6 @@ impl MainWindow {
         // buttons crowding its right side.
         title.set_margin_start(8);
         let header = adw::HeaderBar::builder().show_title(false).build();
-        round_window_controls(header.upcast_ref());
         let toggle = gtk::ToggleButton::builder().icon_name("adb-panel-left-symbolic").tooltip_text(tr("Sidebar")).build();
         header.pack_start(&crate::anim::glow_button(&toggle));
         header.pack_start(&title);
@@ -409,6 +407,9 @@ impl MainWindow {
             .build();
         split.bind_property("show-sidebar", &toggle, "active").bidirectional().sync_create().build();
         window.set_content(Some(&crate::anim::light_layer(&window, &split)));
+        // Only now: the header bars create their window controls once they are
+        // inside a window.
+        round_window_controls(window.upcast_ref());
 
         let bp = adw::Breakpoint::new(adw::BreakpointCondition::new_length(adw::BreakpointConditionLengthType::MaxWidth, 820.0, adw::LengthUnit::Sp));
         bp.add_setter(&split, "collapsed", Some(&true.to_value()));
@@ -643,7 +644,7 @@ impl MainWindow {
         }
         match self.ctx.selected_device().map(|d| d.state) {
             Some(DeviceState::Unauthorized) => {
-                (tr("Waiting for authorisation").into(), tr("Unlock the device and accept “Allow USB debugging?”. Tick “Always allow from this computer”.").into(), "adb-key-round-symbolic")
+                (tr("Waiting for authorisation").into(), tr("Unlock the device and accept “Allow USB debugging?”. Tick “Always allow from this computer”.").into(), "adb-device-unauthorized-symbolic")
             }
             Some(DeviceState::NoPermissions) => {
                 let how = if cfg!(windows) {
@@ -654,16 +655,16 @@ impl MainWindow {
                 (tr("No USB permissions").into(), how, "adb-triangle-alert-symbolic")
             }
             Some(DeviceState::Offline) => {
-                (tr("Device offline").into(), tr("Unplug and replug the cable, or restart the ADB server from Tools.").into(), "adb-triangle-alert-symbolic")
+                (tr("Device offline").into(), tr("Unplug and replug the cable, or restart the ADB server from Tools.").into(), "adb-link-off-symbolic")
             }
             Some(s) if s.is_fastboot() => {
-                (tr("The device is in fastboot mode").into(), tr("This section needs Android running. Use the Flasher or reboot into the system.").into(), "adb-system-software-install-symbolic")
+                (tr("The device is in fastboot mode").into(), tr("This section needs Android running. Use the Flasher or reboot into the system.").into(), "adb-fastboot-symbolic")
             }
             Some(DeviceState::Recovery) | Some(DeviceState::Sideload) => {
-                (tr("The device is in recovery").into(), tr("You can send a ZIP from the Flasher (sideload) or reboot into the system.").into(), "adb-system-reboot-symbolic")
+                (tr("The device is in recovery").into(), tr("You can send a ZIP from the Flasher (sideload) or reboot into the system.").into(), "adb-recovery-symbolic")
             }
             _ if self.ctx.usb_devices().iter().any(|u| u.has_adb_interface()) => {
-                (tr("Device detected over USB").into(), tr("USB debugging is on: accept the “Allow USB debugging?” prompt on the device.").into(), "adb-key-round-symbolic")
+                (tr("Device detected over USB").into(), tr("USB debugging is on: accept the “Allow USB debugging?” prompt on the device.").into(), "adb-device-unauthorized-symbolic")
             }
             _ if !self.ctx.usb_devices().is_empty() => (
                 tr("Advanced analysis section").into(),
@@ -812,7 +813,7 @@ impl MainWindow {
                 row.add_suffix(&util::icon("adb-emblem-ok-symbolic"));
             }
             if d.is_wireless() {
-                let disc = util::icon_button("adb-circle-x-symbolic", tr("Disconnect"));
+                let disc = util::icon_button("adb-link-off-symbolic", tr("Disconnect"));
                 disc.add_css_class("flat");
                 disc.set_valign(gtk::Align::Center);
                 let ctx = self.ctx.clone();

@@ -110,7 +110,12 @@ impl DevicePage {
         let power = adw::PreferencesGroup::builder().title(tr("Reboot")).description(tr("Asks for confirmation before rebooting")).build();
         let flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(6).column_spacing(8).row_spacing(8).build();
         for mode in RebootMode::ALL {
-            let b = util::pill_button("adb-system-reboot-symbolic", mode.label());
+            let icon = match mode {
+                RebootMode::Recovery | RebootMode::Sideload => "adb-recovery-symbolic",
+                RebootMode::Bootloader | RebootMode::Fastbootd => "adb-fastboot-symbolic",
+                _ => "adb-system-reboot-symbolic",
+            };
+            let b = util::pill_button(icon, mode.label());
             b.add_css_class("pill");
             let ctx2 = ctx.clone();
             let key = format!("{mode:?}").to_lowercase();

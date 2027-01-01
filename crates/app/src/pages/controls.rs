@@ -66,16 +66,16 @@ pub fn build(ctx: &Rc<Ctx>) -> Rc<dyn Page> {
 fn toggle_icon(t: Toggle) -> &'static str {
     match t {
         Toggle::Wifi => "adb-wifi-symbolic",
-        Toggle::MobileData => "adb-network-symbolic",
+        Toggle::MobileData => "adb-mobile-data-symbolic",
         Toggle::Bluetooth => "adb-bluetooth-symbolic",
         Toggle::Airplane => "adb-airplane-mode-symbolic",
         Toggle::Location => "adb-mark-location-symbolic",
         Toggle::DarkMode => "adb-night-light-symbolic",
-        Toggle::AutoRotate => "adb-object-rotate-right-symbolic",
-        Toggle::AutoBrightness => "adb-display-brightness-symbolic",
-        Toggle::BatterySaver => "adb-battery-low-symbolic",
-        Toggle::DataSaver => "adb-globe-symbolic",
-        Toggle::NightLight => "adb-weather-clear-symbolic",
+        Toggle::AutoRotate => "adb-auto-rotate-symbolic",
+        Toggle::AutoBrightness => "adb-brightness-auto-symbolic",
+        Toggle::BatterySaver => "adb-battery-saver-symbolic",
+        Toggle::DataSaver => "adb-data-saver-symbolic",
+        Toggle::NightLight => "adb-night-light-warm-symbolic",
     }
 }
 
@@ -153,9 +153,9 @@ impl ControlsPage {
         add_switch(&net, Toggle::Bluetooth, "");
         add_switch(&net, Toggle::Airplane, tr("Cuts off the mobile network, Wi-Fi and Bluetooth"));
         add_switch(&net, Toggle::Location, "");
-        let (hotspot_row, hotspot, hotspot_open) = open_row(tr("Wi-Fi hotspot"), tr("Android only lets you turn it on from the device (without root)"), "adb-link-symbolic");
+        let (hotspot_row, hotspot, hotspot_open) = open_row(tr("Wi-Fi hotspot"), tr("Android only lets you turn it on from the device (without root)"), "adb-hotspot-symbolic");
         net.add(&hotspot_row);
-        let (nfc_row, nfc, nfc_open) = open_row("NFC", tr("Android does not allow changing it over ADB on this device"), "adb-smartphone-symbolic");
+        let (nfc_row, nfc, nfc_open) = open_row("NFC", tr("Android does not allow changing it over ADB on this device"), "adb-nfc-symbolic");
         net.add(&nfc_row);
         content.append(&net);
 
@@ -184,7 +184,7 @@ impl ControlsPage {
         add_switch(&screen, Toggle::AutoRotate, "");
         add_switch(&screen, Toggle::NightLight, tr("Warmer colours, easier on the eyes at night"));
         let timeout = adw::ComboRow::builder().title(tr("Turn off the screen after")).model(&gtk::StringList::new(&controls::SCREEN_TIMEOUTS.iter().map(|(_, l)| tr(l)).collect::<Vec<_>>())).build();
-        timeout.add_prefix(&util::icon("adb-document-open-recent-symbolic"));
+        timeout.add_prefix(&util::icon("adb-screen-timeout-symbolic"));
         screen.add(&timeout);
         content.append(&screen);
 
@@ -194,7 +194,7 @@ impl ControlsPage {
             .description(tr("To set up the device of someone who sees less or finds it hard to use: the same options as in Settings → Accessibility, so they can be undone there too."))
             .build();
         let font_scale = adw::ComboRow::builder().title(tr("Text size")).model(&gtk::StringList::new(&controls::FONT_SCALES.iter().map(|(_, l)| tr(l)).collect::<Vec<_>>())).build();
-        font_scale.add_prefix(&util::icon("adb-file-text-symbolic"));
+        font_scale.add_prefix(&util::icon("adb-text-size-symbolic"));
         read.add(&font_scale);
         let mut access = Vec::new();
         for t in AccessToggle::ALL {
@@ -203,7 +203,7 @@ impl ControlsPage {
             access.push((t, row));
         }
         let long_press = adw::ComboRow::builder().title(tr("Touch and hold delay")).subtitle(tr("Longer: fewer accidental long presses")).model(&gtk::StringList::new(&controls::LONG_PRESS.iter().map(|(_, l)| tr(l)).collect::<Vec<_>>())).build();
-        long_press.add_prefix(&util::icon("adb-document-open-recent-symbolic"));
+        long_press.add_prefix(&util::icon("adb-touch-hold-symbolic"));
         read.add(&long_press);
         content.append(&read);
 
@@ -215,7 +215,7 @@ impl ControlsPage {
         sound.add(&media.0);
         sound.add(&ring.0);
         let dnd = adw::ComboRow::builder().title(tr("Do Not Disturb")).model(&gtk::StringList::new(&Dnd::ALL.iter().map(|d| d.label()).collect::<Vec<_>>())).build();
-        dnd.add_prefix(&util::icon("adb-emblem-important-symbolic"));
+        dnd.add_prefix(&util::icon("adb-do-not-disturb-symbolic"));
         sound.add(&dnd);
         content.append(&sound);
 
@@ -232,11 +232,11 @@ impl ControlsPage {
             .build();
         let flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(5).column_spacing(8).row_spacing(8).build();
         let panel_buttons: Vec<(gtk::Button, Action, &str)> = vec![
-            (util::pill_button("adb-weather-clear-symbolic", tr("Quick settings (flashlight)")), Action::QuickSettings, tr("Quick settings opened on the device")),
-            (util::pill_button("adb-list-symbolic", tr("Notifications")), Action::Notifications, tr("Notifications opened on the device")),
+            (util::pill_button("adb-flashlight-symbolic", tr("Quick settings (flashlight)")), Action::QuickSettings, tr("Quick settings opened on the device")),
+            (util::pill_button("adb-bell-ring-symbolic", tr("Notifications")), Action::Notifications, tr("Notifications opened on the device")),
             (util::pill_button("adb-chevron-down-symbolic", tr("Close panels")), Action::ClosePanels, tr("Panels closed")),
-            (util::pill_button("adb-weather-clear-symbolic", tr("Turn screen on")), Action::ScreenOn, tr("Screen turned on")),
-            (util::pill_button("adb-system-lock-screen-symbolic", tr("Turn screen off")), Action::ScreenOff, tr("Screen turned off")),
+            (util::pill_button("adb-screen-wake-symbolic", tr("Turn screen on")), Action::ScreenOn, tr("Screen turned on")),
+            (util::pill_button("adb-screen-off-symbolic", tr("Turn screen off")), Action::ScreenOff, tr("Screen turned off")),
         ];
         for (b, _, _) in &panel_buttons {
             flow.append(b);

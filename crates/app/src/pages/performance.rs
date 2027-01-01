@@ -79,11 +79,11 @@ impl Performance {
         let content = util::vbox(16);
         let top = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).homogeneous(true).max_children_per_line(3).min_children_per_line(2).column_spacing(12).row_spacing(12).build();
         let load = StatCard::new("adb-cpu-symbolic", tr("CPU usage"));
-        let freq = StatCard::new("adb-activity-symbolic", tr("Frequency"));
+        let freq = StatCard::new("adb-frequency-symbolic", tr("Frequency"));
         let temp = StatCard::new("adb-thermometer-symbolic", tr("CPU temperature"));
         let loadavg = StatCard::new("adb-chart-line-symbolic", tr("Load average"));
-        let gpu = StatCard::new("adb-video-display-symbolic", "GPU");
-        let fps = StatCard::new("adb-activity-symbolic", tr("Smoothness"));
+        let gpu = StatCard::new("adb-gpu-symbolic", "GPU");
+        let fps = StatCard::new("adb-frame-rate-symbolic", tr("Smoothness"));
         for c in [&load, &freq, &temp, &loadavg, &gpu, &fps] {
             top.append(&c.root);
         }

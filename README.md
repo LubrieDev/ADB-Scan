@@ -7,10 +7,33 @@ Ubuntu, Debian), an `.rpm` (Fedora) and a Flatpak (any distribution), and it
 also runs on Windows 10 and 11, with its own installer (see
 [Windows](#windows)).
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
-  <img alt="Overview of a connected device" src="docs/screenshots/overview.png">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/cover-dark.png"><img src="docs/images/cover-light.png" alt="ADB Scan: the overview and performance pages of a connected device" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/themes-dark.png"><img src="docs/images/themes-light.png" alt="The overview of a connected device, half in light and half in dark" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/live-dark.png"><img src="docs/images/live-light.png" alt="Processor, memory, storage, temperature, screen and network, read live" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/apps-dark.png"><img src="docs/images/apps-light.png" alt="The actions on one app: open, stop, clear, disable, extract and remove" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/control-dark.png"><img src="docs/images/control-light.png" alt="The quick settings of the device: Wi-Fi, mobile data, Bluetooth and more" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screen-dark.png"><img src="docs/images/screen-light.png" alt="Screen mirroring and recording with scrcpy" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/security-dark.png"><img src="docs/images/security-light.png" alt="The security audit, with its score and findings" width="100%"></picture>
+
+<br><br><br><br><br><br><br><br>
 
 ## Features
 
@@ -237,7 +260,7 @@ root.
   runtime.
 
   ```bash
-  flatpak install --user ./ADB-Scan-1.8.1-x86_64.flatpak
+  flatpak install --user ./ADB-Scan-1.8.2-x86_64.flatpak
   ```
 
   A Flatpak cannot install udev rules: if the system does not allow access
@@ -252,8 +275,8 @@ root.
   the tools assistant downloads.
 
   ```bash
-  chmod +x ADB-Scan-1.8.1-x86_64.AppImage
-  ./ADB-Scan-1.8.1-x86_64.AppImage
+  chmod +x ADB-Scan-1.8.2-x86_64.AppImage
+  ./ADB-Scan-1.8.2-x86_64.AppImage
   ```
 
   It cannot install udev rules either: the Connection page shows the command.
